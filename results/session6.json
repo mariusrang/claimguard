@@ -1,0 +1,530 @@
+{
+  "oracle2": {
+    "setting": {
+      "k": 3,
+      "aggregation": "noisy_or",
+      "temperature": 2.4190300082343583
+    },
+    "n_with_evidence": 188,
+    "on_claims_with_evidence": {
+      "retrieved": {
+        "accuracy": {
+          "value": 0.75,
+          "low": 0.680718085106383,
+          "high": 0.8085106382978723
+        },
+        "macro_f1_all_claims": {
+          "value": 0.675532396099079,
+          "low": 0.6203826571505835,
+          "high": 0.7260773793312998
+        },
+        "errors": 47
+      },
+      "gold_plus_distractors": {
+        "accuracy": {
+          "value": 0.851063829787234,
+          "low": 0.7978723404255319,
+          "high": 0.9042553191489362
+        },
+        "macro_f1_all_claims": {
+          "value": 0.7386560132360804,
+          "low": 0.6862764534450706,
+          "high": 0.7855580933496868
+        },
+        "errors": 28,
+        "mcnemar_vs_retrieved": {
+          "b": 21,
+          "c": 2,
+          "p_value": 6.604194641113281e-05
+        },
+        "errors_fixed": 21,
+        "errors_created": 2
+      },
+      "gold_only": {
+        "accuracy": {
+          "value": 0.851063829787234,
+          "low": 0.8031914893617021,
+          "high": 0.898936170212766
+        },
+        "macro_f1_all_claims": {
+          "value": 0.7431697087837438,
+          "low": 0.6909387884815278,
+          "high": 0.7901314381721487
+        },
+        "errors": 28,
+        "mcnemar_vs_retrieved": {
+          "b": 24,
+          "c": 5,
+          "p_value": 0.0005461126565933228
+        },
+        "errors_fixed": 24,
+        "errors_created": 5
+      }
+    }
+  },
+  "a2_four_conditions": {
+    "setting": {
+      "k": 3,
+      "aggregation": "noisy_or",
+      "temperature": 2.4190300082343583
+    },
+    "conditions": {
+      "rerank+ce_sentences": {
+        "accuracy": {
+          "value": 0.6833333333333333,
+          "low": 0.6333333333333333,
+          "high": 0.7333333333333333
+        },
+        "macro_f1_all_claims": {
+          "value": 0.675532396099079,
+          "low": 0.6203826571505835,
+          "high": 0.7260773793312998
+        },
+        "errors": 95,
+        "main_metrics": {
+          "k": 3,
+          "aggregation": "noisy_or",
+          "n": 300,
+          "accuracy": {
+            "value": 0.6833333333333333,
+            "low": 0.6333333333333333,
+            "high": 0.7333333333333333
+          },
+          "macro_f1": {
+            "value": 0.675532396099079,
+            "low": 0.6203826571505835,
+            "high": 0.7260773793312998
+          },
+          "fever_score": 0.6633333333333333,
+          "evidence_sentences": {
+            "precision": 0.22303921568627452,
+            "recall": 0.4972677595628415,
+            "f1": 0.3079526226734349
+          },
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 0.6923076923076923,
+              "recall": 0.7983870967741935,
+              "f1": 0.7415730337078652,
+              "support": 124
+            },
+            "REFUTED": {
+              "precision": 0.6774193548387096,
+              "recall": 0.65625,
+              "f1": 0.6666666666666667,
+              "support": 64
+            },
+            "NEI": {
+              "precision": 0.6736842105263158,
+              "recall": 0.5714285714285714,
+              "f1": 0.6183574879227053,
+              "support": 112
+            }
+          },
+          "confusion_matrix": [
+            [
+              99,
+              7,
+              18
+            ],
+            [
+              9,
+              42,
+              13
+            ],
+            [
+              35,
+              13,
+              64
+            ]
+          ]
+        }
+      },
+      "rerank+lexical_sentences": {
+        "accuracy": {
+          "value": 0.6833333333333333,
+          "low": 0.63,
+          "high": 0.7333333333333333
+        },
+        "macro_f1_all_claims": {
+          "value": 0.6800519074386803,
+          "low": 0.6252940516202347,
+          "high": 0.7291364989452959
+        },
+        "errors": 95,
+        "mcnemar_vs_rerank+ce_sentences": {
+          "b": 17,
+          "c": 17,
+          "p_value": 1.0
+        },
+        "errors_fixed": 17,
+        "errors_created": 17,
+        "main_metrics": {
+          "k": 3,
+          "aggregation": "noisy_or",
+          "n": 300,
+          "accuracy": {
+            "value": 0.6833333333333333,
+            "low": 0.63,
+            "high": 0.7333333333333333
+          },
+          "macro_f1": {
+            "value": 0.6800519074386803,
+            "low": 0.6252940516202347,
+            "high": 0.7291364989452959
+          },
+          "fever_score": 0.6666666666666666,
+          "evidence_sentences": {
+            "precision": 0.21805555555555556,
+            "recall": 0.42896174863387976,
+            "f1": 0.289134438305709
+          },
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 0.6865671641791045,
+              "recall": 0.7419354838709677,
+              "f1": 0.7131782945736433,
+              "support": 124
+            },
+            "REFUTED": {
+              "precision": 0.7272727272727273,
+              "recall": 0.625,
+              "f1": 0.6722689075630253,
+              "support": 64
+            },
+            "NEI": {
+              "precision": 0.6576576576576577,
+              "recall": 0.6517857142857143,
+              "f1": 0.6547085201793722,
+              "support": 112
+            }
+          },
+          "confusion_matrix": [
+            [
+              92,
+              7,
+              25
+            ],
+            [
+              11,
+              40,
+              13
+            ],
+            [
+              31,
+              8,
+              73
+            ]
+          ]
+        }
+      },
+      "no_rerank+ce_sentences": {
+        "accuracy": {
+          "value": 0.7033333333333334,
+          "low": 0.6533333333333333,
+          "high": 0.7533333333333333
+        },
+        "macro_f1_all_claims": {
+          "value": 0.697055911189211,
+          "low": 0.6460991317730973,
+          "high": 0.7470659895724302
+        },
+        "errors": 89,
+        "mcnemar_vs_rerank+ce_sentences": {
+          "b": 17,
+          "c": 11,
+          "p_value": 0.34492845088243484
+        },
+        "errors_fixed": 17,
+        "errors_created": 11,
+        "main_metrics": {
+          "k": 3,
+          "aggregation": "noisy_or",
+          "n": 300,
+          "accuracy": {
+            "value": 0.7033333333333334,
+            "low": 0.6533333333333333,
+            "high": 0.7533333333333333
+          },
+          "macro_f1": {
+            "value": 0.697055911189211,
+            "low": 0.6460991317730973,
+            "high": 0.7470659895724302
+          },
+          "fever_score": 0.67,
+          "evidence_sentences": {
+            "precision": 0.22137404580152673,
+            "recall": 0.47540983606557374,
+            "f1": 0.3020833333333333
+          },
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 0.7218045112781954,
+              "recall": 0.7741935483870968,
+              "f1": 0.7470817120622568,
+              "support": 124
+            },
+            "REFUTED": {
+              "precision": 0.7,
+              "recall": 0.65625,
+              "f1": 0.6774193548387096,
+              "support": 64
+            },
+            "NEI": {
+              "precision": 0.6822429906542056,
+              "recall": 0.6517857142857143,
+              "f1": 0.6666666666666667,
+              "support": 112
+            }
+          },
+          "confusion_matrix": [
+            [
+              96,
+              7,
+              21
+            ],
+            [
+              9,
+              42,
+              13
+            ],
+            [
+              28,
+              11,
+              73
+            ]
+          ]
+        }
+      },
+      "no_rerank+lexical_sentences": {
+        "accuracy": {
+          "value": 0.6866666666666666,
+          "low": 0.6333333333333333,
+          "high": 0.7366666666666667
+        },
+        "macro_f1_all_claims": {
+          "value": 0.6764447958741994,
+          "low": 0.6237908868934638,
+          "high": 0.7267191794096888
+        },
+        "errors": 94,
+        "mcnemar_vs_rerank+ce_sentences": {
+          "b": 21,
+          "c": 20,
+          "p_value": 1.0
+        },
+        "errors_fixed": 21,
+        "errors_created": 20,
+        "main_metrics": {
+          "k": 3,
+          "aggregation": "noisy_or",
+          "n": 300,
+          "accuracy": {
+            "value": 0.6866666666666666,
+            "low": 0.6333333333333333,
+            "high": 0.7366666666666667
+          },
+          "macro_f1": {
+            "value": 0.6764447958741994,
+            "low": 0.6237908868934638,
+            "high": 0.7267191794096888
+          },
+          "fever_score": 0.6633333333333333,
+          "evidence_sentences": {
+            "precision": 0.2197962154294032,
+            "recall": 0.412568306010929,
+            "f1": 0.28679962013295346
+          },
+          "per_class": {
+            "SUPPORTED": {
+              "precision": 0.7377049180327869,
+              "recall": 0.7258064516129032,
+              "f1": 0.7317073170731708,
+              "support": 124
+            },
+            "REFUTED": {
+              "precision": 0.6666666666666666,
+              "recall": 0.59375,
+              "f1": 0.628099173553719,
+              "support": 64
+            },
+            "NEI": {
+              "precision": 0.6446280991735537,
+              "recall": 0.6964285714285714,
+              "f1": 0.6695278969957081,
+              "support": 112
+            }
+          },
+          "confusion_matrix": [
+            [
+              90,
+              8,
+              26
+            ],
+            [
+              9,
+              38,
+              17
+            ],
+            [
+              23,
+              11,
+              78
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "conflict": {
+    "temperature": 2.4190300082343583,
+    "groups": {
+      "disputed": {
+        "n": 154,
+        "conflict_rate_by_min_prob": {
+          "0.4": 0.2922077922077922,
+          "0.5": 0.23376623376623376,
+          "0.6": 0.2012987012987013
+        }
+      },
+      "two_supports": {
+        "n": 471,
+        "conflict_rate_by_min_prob": {
+          "0.4": 0.04246284501061571,
+          "0.5": 0.03397027600849257,
+          "0.6": 0.029723991507430998
+        }
+      },
+      "two_refutes": {
+        "n": 165,
+        "conflict_rate_by_min_prob": {
+          "0.4": 0.03636363636363636,
+          "0.5": 0.012121212121212121,
+          "0.6": 0.0
+        }
+      }
+    }
+  },
+  "contrast_v2": {
+    "vitaminc": {
+      "n_pairs": 200,
+      "systems": {
+        "finetuned": {
+          "originals_supported": 0.945,
+          "edits_not_supported": {
+            "value": 0.685,
+            "low": 0.615,
+            "high": 0.75
+          },
+          "pairs_fully_right": 0.63
+        },
+        "finetuned+quantity_check": {
+          "originals_supported": 0.1,
+          "edits_not_supported": {
+            "value": 0.935,
+            "low": 0.9,
+            "high": 0.965
+          },
+          "pairs_fully_right": 0.1
+        },
+        "zeroshot": {
+          "originals_supported": 0.74,
+          "edits_not_supported": {
+            "value": 0.915,
+            "low": 0.875,
+            "high": 0.95
+          },
+          "pairs_fully_right": 0.66
+        },
+        "zeroshot+quantity_check": {
+          "originals_supported": 0.075,
+          "edits_not_supported": {
+            "value": 0.99,
+            "low": 0.975,
+            "high": 1.0
+          },
+          "pairs_fully_right": 0.075
+        },
+        "lexical": {
+          "originals_supported": 0.095,
+          "edits_not_supported": {
+            "value": 0.895,
+            "low": 0.85,
+            "high": 0.935
+          },
+          "pairs_fully_right": 0.095
+        },
+        "lexical+quantity_check": {
+          "originals_supported": 0.09,
+          "edits_not_supported": {
+            "value": 0.895,
+            "low": 0.85,
+            "high": 0.935
+          },
+          "pairs_fully_right": 0.09
+        }
+      }
+    },
+    "climate_rule_edits": {
+      "n_pairs": 39,
+      "n_rows": 81,
+      "systems": {
+        "finetuned": {
+          "originals_supported": 0.46153846153846156,
+          "edits_not_supported": {
+            "value": 0.8333333333333334,
+            "low": 0.7142857142857143,
+            "high": 0.9285714285714286
+          },
+          "pairs_fully_right": 0.28205128205128205
+        },
+        "finetuned+quantity_check": {
+          "originals_supported": 0.358974358974359,
+          "edits_not_supported": {
+            "value": 0.9761904761904762,
+            "low": 0.9285714285714286,
+            "high": 1.0
+          },
+          "pairs_fully_right": 0.3333333333333333
+        },
+        "zeroshot": {
+          "originals_supported": 0.15384615384615385,
+          "edits_not_supported": {
+            "value": 1.0,
+            "low": 1.0,
+            "high": 1.0
+          },
+          "pairs_fully_right": 0.15384615384615385
+        },
+        "zeroshot+quantity_check": {
+          "originals_supported": 0.1282051282051282,
+          "edits_not_supported": {
+            "value": 1.0,
+            "low": 1.0,
+            "high": 1.0
+          },
+          "pairs_fully_right": 0.1282051282051282
+        },
+        "lexical": {
+          "originals_supported": 0.1282051282051282,
+          "edits_not_supported": {
+            "value": 1.0,
+            "low": 1.0,
+            "high": 1.0
+          },
+          "pairs_fully_right": 0.1282051282051282
+        },
+        "lexical+quantity_check": {
+          "originals_supported": 0.1282051282051282,
+          "edits_not_supported": {
+            "value": 1.0,
+            "low": 1.0,
+            "high": 1.0
+          },
+          "pairs_fully_right": 0.1282051282051282
+        }
+      },
+      "note": "before the hand check; scripts/contrast_v2_review.py rescored after it"
+    }
+  }
+}

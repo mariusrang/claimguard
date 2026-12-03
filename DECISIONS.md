@@ -268,3 +268,16 @@ to be able to explain without notes.
     sentences visible.* The first annotation is withdrawn (`results/annotation/README.md`).
   - *Docker* has a full image (`--build-arg FULL=1`) and a non-root user. The weights are
     published on the hub with a SHA-256 check. The lock file now resolves on Python 3.11.
+- **3 Dec, session 6 results changed two conclusions again.**
+  - *Oracle with the same distractors* reaches the same accuracy as gold sentences alone (0.851).
+    For the 22 errors where every gold sentence had been read, cutting the gold passage down to
+    its gold sentences fixes 10, and removing the other passages adds only 2. So the verifier is
+    misled by the extra sentences read next to the gold one, not by other passages. The draft's
+    "distraction by other passages" is corrected.
+  - *A2, 2 x 2:* none of the three variants differs from the main system (no document reranker:
+    0.697, p = 0.34). The reranker's retrieval gain does not reach the verdicts.
+  - *Quantity check v1 failed on VitaminC:* it rejects 90% of the correct claims, because they are
+    bounded or rounded. v2 compares values with their bound, scale and precision. It was written
+    after reading v1's failures, is scored on VitaminC dev first (session 6b), then once on test.
+  - *Retraining with the cross-encoder picker* ran out of GPU memory (two models on one GPU). The
+    picker now runs on the second T4 (session 6b).

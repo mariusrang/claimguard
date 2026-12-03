@@ -191,3 +191,15 @@ def test_quantities_skip_names_and_read_units_and_bounds():
     assert quantities("GATA-3 and COVID-19 and MEK 1/2 and 3-kinase") == []
     q = quantities("a contribution of at least 10% and fees of 900 euros")
     assert [(x["value"], x["unit"], x["bound"]) for x in q] == [("10", "%", "lower"), ("900", "eur", None)]
+
+
+def test_quantity_check_accepts_bounds_and_rounding_but_not_wrong_values():
+    from claimguard.guards import quantity_problem
+
+    passage = "With 21,811,600 speakers in 2007, the minimum contribution is 10% and fees are 900 euros."
+    assert quantity_problem("Fewer than 30 million people spoke it in 2007.", [passage]) == ""
+    assert quantity_problem("About 21.8 million people spoke it.", [passage]) == ""
+    assert quantity_problem("Fees are at most 1,000 euros.", [passage]) == ""
+    assert quantity_problem("Fees are at most 800 euros.", [passage]) != ""
+    assert quantity_problem("The contribution is at most 10%.", [passage]) != ""  # the passage says minimum
+    assert quantity_problem("The contribution is 10,000 euros.", [passage]) != ""

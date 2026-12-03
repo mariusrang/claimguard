@@ -5,8 +5,8 @@ geometry: margin=2.2cm
 fontsize: 10.5pt
 ---
 
-> **Draft status (remove before export).** Values marked **[S6]** come from Kaggle session 6
-> (`results/session6.json`). Values marked **[ANN]** come from my own annotation
+> **Draft status (remove before export).** Values marked **[S6b]** come from Kaggle session 6b
+> (`results/session6.json`), **[HAND CHECK]** from my check of `results/contrast_v2_review.xlsx`. Values marked **[ANN]** come from my own annotation
 > (`results/annotation/pass1.xlsx`, then `make annotation`). Every sentence of this draft must be
 > reread and rewritten in my own words before export.
 
@@ -26,13 +26,15 @@ Three results matter more than the headline score:
 - Combining several passages brings no measurable gain over reading only the best one, once each
   method is tuned on dev. Reading one passage gives 0.678, noisy-OR 0.676.
 - 22 of the 47 errors on claims with evidence happen although the verifier read every gold
-  sentence. Removing the distractor passages fixes about half of them, so the main problem is
-  distraction, not missed sentences.
+  sentence. Keeping the same passages but cutting the gold one down to its gold sentences fixes 10
+  of them; also removing the other passages fixes only 2 more. The verifier is misled by the
+  extra sentences read next to the right one, not by the other passages.
 - Temperature scaling halves the calibration error (0.260 → 0.141). But at the threshold chosen on
   dev the system abstains on only 2% of the claims, and the risk-coverage area gets slightly worse.
 
-On a numeric contrast set the verifier misses most changed quantities **[S6]**. A rule-based
-quantity check catches **[S6]** of them. On HoVer multi-hop claims, reading the gold articles
+On real contrast pairs from VitaminC, where only a quantity changes, the fine-tuned verifier
+misses 32% of the changes. My first rule-based quantity check catches almost all of them, but it
+also rejects 90% of the correct claims, so I report it as a failed fix. On HoVer multi-hop claims, reading the gold articles
 together instead of one by one raises zero-shot accuracy from 0.61 to 0.72.
 
 ## 1. Introduction
@@ -188,10 +190,10 @@ GATA-5.5. I withdrew it for numbers. Version 2 only uses quantities with a unit,
 
 - *VitaminC.* Real contrast pairs (Schuster et al., 2021): the same evidence with one claim it
   supports and one it refutes, written by annotators. I keep the pairs where the two claims differ
-  in a quantity with a unit; there are **[S6]** of them.
+  in a quantity with a unit, and draw 200 of them at random (seed 13).
 - *Climate-FEVER.* Rule-made edits of 39 supported claims: a value changed or a bound flipped,
   only for quantities that the evidence also contains. I checked every edit by hand
-  (`results/contrast_v2_review.xlsx`) and kept **[S6]** valid pairs.
+  (`results/contrast_v2_review.xlsx`) and kept **[HAND CHECK]** valid pairs.
 
 **Negation and direction edits.** These come from the first contrast set (64 negation and 41
 direction edits). They are made by rules and were not checked by hand.
@@ -316,15 +318,25 @@ Table 3 – Ablations of the main system (macro-F1 on test unless stated).
 
 | Ablation | Conditions | Result |
 | --- | --- | --- |
-| A2 reranker × sentence selector | doc rerank (yes/no) × sentence picker (cross-encoder/lexical) | **[S6]** |
+| A2 reranker × sentence picker | rerank + cross-encoder / rerank + lexical / no rerank + cross-encoder / no rerank + lexical | 0.676 / 0.680 / 0.697 / 0.676 |
 | A3 passages k | 1 / 3 / 5 / 10 | 0.678 / 0.676 / 0.675 / 0.667 |
 | A4 aggregation, each tuned on dev | mean (k=1) / most decisive (k=3) / noisy-OR (k=3) | 0.678 / 0.681 / 0.676 |
 | A5 starting checkpoint | plain DeBERTa-v3 / NLI checkpoint, both fine-tuned on SciFact | 0.509 / 0.693 (3 seeds) |
-| A6 evidence (accuracy, 188 claims with evidence) | retrieved / gold sentences + same distractors / gold sentences only | 0.750 / **[S6]** / 0.851 |
+| A6 evidence (accuracy, 188 claims with evidence) | retrieved / gold sentences + same distractors / gold sentences only | 0.750 / 0.851 / 0.851 |
 
-**A2.** In my first draft, removing the reranker also switched the sentence selector from the
-cross-encoder to the lexical one, so two things changed at once. The 2 × 2 design separates them:
-**[S6: one sentence per factor, with McNemar p-values]**.
+**A2. The reranker brings no measurable end-to-end gain.** In my first draft, removing the
+reranker also switched the sentence picker from the cross-encoder to the lexical one, so two things
+changed at once. The 2 × 2 design separates them. None of the three variants differs from the main
+system:
+
+- lexical sentence picker: 0.680 (McNemar b = 17, c = 17, p = 1.0);
+- no document reranker: 0.697 (b = 17, c = 11, p = 0.34);
+- both removed: 0.676 (p = 1.0).
+
+So the reranker's gain in retrieval (+0.02 to +0.05 R@5, Table 1) does not reach the verdicts.
+With k = 3 and a hybrid first stage, the gold abstract is usually among the passages anyway. The
+reranker costs 5.1 of the 5.9 s per claim on CPU, so a CPU deployment could drop it. I keep it in
+the main system because that system was chosen on dev before this test.
 
 **A4. No measurable gain from combining passages.** My first draft compared the three methods at
 the k and T tuned for noisy-OR. The mean then scored 0.369, and I called aggregation "the biggest
@@ -342,8 +354,11 @@ present it as one.
 
 **A6.** NEI claims have no gold evidence, so perfect evidence cannot change them; I compare on the
 188 claims that have some. Gold sentences alone fix 24 of the 47 errors and create 5 (0.851,
-p = 0.0005). Section 4.4 shows that this oracle mixes two effects, and the middle condition
-separates them: **[S6]**.
+p = 0.0005). My first oracle changed two things at once: it gave the gold sentences and removed the
+other passages. The middle condition keeps the same k passages and only replaces each gold
+abstract's passage by its gold sentences (or puts the gold sentences in place of the last passage
+when no gold abstract was retrieved). It reaches the same 0.851 (21 errors fixed, 2 created,
+p < 0.001). Removing the other passages therefore adds nothing.
 
 ### 4.4 Where the remaining errors come from (RQ1)
 
@@ -358,16 +373,22 @@ Table 4 – The 188 claims with evidence, grouped by what the verifier actually 
 
 On average the verifier reads 67% of the gold sentences. The largest group of errors, 22 of 47,
 comes from claims where it had **every** gold sentence. Missing sentences explain only 15 errors
-(6 + 9). The gold-sentence oracle still fixes 12 of the 22. Since nothing was added for those
-claims, the fix can only come from **removing the two distractor passages**. So my first draft's
-conclusion, "the errors are in sentence selection", was wrong. Three findings support a different
-reading:
+(6 + 9). For the 22, the three oracle conditions separate the causes:
 
-- Distraction by related passages accounts for at least as many errors as sentence selection
-  (Table 4).
-- The oracle with gold sentences plus the same distractors gives **[S6]**.
-- Retraining with the cross-encoder as the sentence picker changes test macro-F1 by **[S6]**
-  (3 seeds). This answers the train/test mismatch of Section 3.2.
+- Keeping the same passages but cutting the gold passage down to its gold sentences fixes 10 of
+  them (accuracy 0.768 → 0.874 on the 95 claims of the group).
+- Also removing the other two passages fixes only 2 more (0.895).
+
+So the verifier is not mainly distracted by the other passages. It is misled by the one or two
+sentences that the picker adds **next to** the gold sentence in the same passage. My first draft
+said "the errors are in sentence selection" because the gold-only oracle helps; that was half
+right. The picker finds the right sentences, but it also adds sentences that change the verdict.
+Two consequences:
+
+- Precision of the picked sentences matters as much as their recall. A smaller passage, or the
+  verifier scoring each sentence before they are joined, is the most promising fix.
+- **[S6b]** Retraining with the cross-encoder as the sentence picker, as at test time, changes test
+  macro-F1 by [value] (3 seeds). This answers the train/test mismatch of Section 3.2.
 
 **Train/test overlap.** 177 of the 300 test claims cite an abstract that a training claim also
 cites. They get 0.723 macro-F1, against 0.607 for the others. 76 claims have a near-duplicate
@@ -400,18 +421,28 @@ have a confidence of at least 0.8. A confidence threshold alone will not catch c
 
 ### 4.6 Stress tests (RQ3)
 
-Table 6 – Numeric contrast set v2. The first two columns of each block are the share of originals
-still SUPPORTED and the share of edits no longer SUPPORTED. **[S6]**
+Table 6 – Numeric contrast set v2, verifier given the evidence. "Originals" is the share of
+supported claims still SUPPORTED; "edits" is the share of edited claims no longer SUPPORTED.
+VitaminC: 200 human-written pairs (95% interval about ±0.06 on edits).
 
 | System | VitaminC: originals | VitaminC: edits caught | Climate: originals | Climate: edits caught |
 | --- | --- | --- | --- | --- |
-| Fine-tuned | [S6] | [S6] | [S6] | [S6] |
-| Fine-tuned + quantity check | [S6] | [S6] | [S6] | [S6] |
-| Zero-shot NLI | [S6] | [S6] | [S6] | [S6] |
-| Rules | [S6] | [S6] | [S6] | [S6] |
+| Fine-tuned | 0.945 | 0.685 [0.615, 0.750] | [HAND CHECK] | [HAND CHECK] |
+| Fine-tuned + quantity check v1 | 0.100 | 0.935 | [HAND CHECK] | [HAND CHECK] |
+| Zero-shot NLI | 0.740 | 0.915 [0.875, 0.950] | [HAND CHECK] | [HAND CHECK] |
+| Rules | 0.095 | 0.895 | [HAND CHECK] | [HAND CHECK] |
 
-**[S6: two or three sentences. Does the fine-tuned model miss most quantity edits? How many does
-the check recover, and what does it cost on originals?]**
+On real pairs, the fine-tuned verifier keeps 95% of the correct claims but lets 32% of the changed
+quantities through. Zero-shot NLI catches more changes (92%) but rejects 26% of the correct claims.
+Counting a pair as right only when both claims are, the two are close (0.63 vs 0.66). Fine-tuning on
+SciFact made the verifier more willing to say SUPPORTED, which helps on SciFact and hurts here.
+
+My quantity check v1 fails on VitaminC. Most VitaminC claims state a bound or a rounded value
+("less than 30 million speakers" for 21,811,600). The check looks for the same number in the
+passage, so it rejects 90% of the correct claims. On SciFact it did no harm (Section 5.4), because
+SciFact claims rarely give numbers. **[S6b]** A v2 that compares values with their bounds and scales
+("30 million" > 21,811,600) is designed on VitaminC dev pairs only, then applied once to these test
+pairs: originals [value], edits caught [value].
 
 On the rule-made negation and direction edits, the fine-tuned model flags 97% and 88%
 (zero-shot: 92% and 98%). These edits were not checked by hand, so I only report them as an
@@ -512,10 +543,8 @@ errors differ?]**
 ### 5.3 Qualitative analysis: one example per category
 
 **[ANN: for each phenomenon category, choose one error from your sheet and describe it in 2–3
-sentences: the claim, what the verifier read, why it failed. Check every fact in the sheet.
-The facts of the first draft for claims 3 and 128 were wrong: claim 3 did read one of its 3 gold
-sentences in the gold abstract, and claim 128's passages are about cerebral arterioles, not the
-aorta.]**
+sentences: the claim, what the verifier read, why it failed. Check every fact in the sheet: the decisive passage is the one with the highest
+probability for the predicted label, not always the first one.]**
 
 - *Quantity.* [ANN]
 - *Negation or direction.* [ANN]
@@ -534,35 +563,42 @@ saved predictions, with no new training:
 - **Quantity check, SciFact test.** It turns 2 SUPPORTED verdicts into UNSURE, and both were errors
   (gold NEI): claim 491 ("by the age of 14 years") and claim 514 ("above 75 nmol/liter"). No correct
   verdict is lost. The effect is small because SciFact rarely hinges on a value.
-- **Quantity check, numeric contrast set v2.** Edits caught go from **[S6]** to **[S6]**; originals
-  kept SUPPORTED go from **[S6]** to **[S6]** (Table 6).
+- **Quantity check, VitaminC pairs.** v1 raises the edits caught from 0.685 to 0.935 but drops
+  the correct claims kept from 0.945 to 0.100 (Table 6). It is unusable as it is. **[S6b: v2]**
 - **Conflict check, SciFact test.** It fires on 7 claims, all predicted SUPPORTED. 5 of them were
   errors (3 gold REFUTED, 2 gold NEI). The decision tells the user to read both passages instead of
   showing a confident SUPPORTED.
-- **Conflict check, Climate-FEVER.** On DISPUTED claims (one supporting and one refuting sentence)
-  it fires for **[S6]**%, against **[S6]**% for controls with two sentences of the same label.
+- **Conflict check, Climate-FEVER.** On DISPUTED claims, given one supporting and one refuting
+  sentence, it fires for 23% (36 of 154). With two sentences of the same label it fires for 3.4%
+  (SUPPORTS, 471 claims) and 1.2% (REFUTES, 165 claims). It is specific but misses most conflicts,
+  because the verifier often reads the refuting sentence as NEI.
 
 Neither check changes the macro-F1, which is computed on the labels. They change what the user is
 told.
 
 ### 5.5 What the errors tell me
 
-1. **Related passages distract the verifier more than missing sentences do.** A third fix is still
-   open: train with hard negatives taken from the gold abstract itself, so that the model learns
-   that the right topic is not enough. **[ANN: support with Table 8.]**
+1. **The verifier takes the right topic for proof.** For NEI claims it reads a related passage as
+   support; for claims with evidence, extra sentences next to the gold one change its verdict
+   (Section 4.4). Both point to the same fix, still open: train with hard negatives taken from the
+   gold abstract itself, so that the model learns that the right topic is not enough.
+   **[ANN: support with Table 8.]**
 2. **Confident errors need evidence shown, not a threshold.** The demo always shows the passage
    behind the verdict.
-3. **Quantities are a hidden risk.** They are rare in SciFact errors but central in banking
-   documents. A rule that warns, rather than decides, recovers **[S6]** of the edits.
+3. **Quantities are a hidden risk, and a naive rule does not fix them.** They are rare in SciFact
+   errors but central in banking documents. The verifier lets a third of real quantity changes
+   through, and an exact-match rule rejects correct rounded claims. **[S6b: v2 result]**
 
 ## 6. Discussion
 
 **What the project shows.** Retrieval works well on SciFact. The verifier has the right abstract
-for 92% of the claims that have one, and the remaining errors happen after retrieval: in
-distraction by related passages and in the verifier's own judgement. Fine-tuning a 184M-parameter
+for 92% of the claims that have one, and the reranker brings no measurable end-to-end gain. The
+remaining errors happen after retrieval: extra sentences around the right one, and passages on the
+right topic read as proof. Fine-tuning a 184M-parameter
 NLI model on 687 claims gives a verifier that I cannot separate from a 7B LLM judge on this test
 set, at a quarter of the time. Two results of my first draft did not survive a fair comparison:
-aggregation gives no measurable gain, and the oracle gain is not mainly about sentence selection.
+aggregation gives no measurable gain, and the oracle gain is not about finding the gold sentences,
+since the picker usually finds them. It comes from removing the sentences read next to them.
 
 **Ethical considerations.** **[Your text, kept word for word. Two things to fix yourself: it says
 "we" while the rest says "I", and "we wrote the 60 claims ourselves" is not accurate, because the
@@ -593,20 +629,23 @@ when that time is up.
 
 ## 7. Conclusion
 
-- **RQ1.** Retrieval is not the bottleneck on SciFact. The errors come from distraction by related
-  passages and from the verifier itself (Section 4.4). Combining passages brings no measurable
-  gain over reading the best one (A4).
+- **RQ1.** Retrieval is not the bottleneck on SciFact, and the reranker adds nothing measurable end
+  to end (A2). Giving the verifier exactly the gold sentences fixes half of its errors, even with
+  the same distractor passages: what limits it is the extra sentences picked next to the gold
+  ones, and passages on the right topic taken as proof (Section 4.4). Combining passages brings no
+  measurable gain over reading the best one (A4).
 - **RQ2.** Calibration helps the numbers (ECE −46%) but not the decision. The dev threshold
   abstains on 2% of test claims, and half of the errors are made with a confidence of 0.8 or more.
   Showing the passage is more useful than a threshold.
-- **RQ3.** The verifier catches most negation and direction edits, but misses most quantity edits
-  **[S6]**. A simple quantity check recovers **[S6]** of them, without losing correct SciFact
-  verdicts.
+- **RQ3.** Partly. The verifier catches most negation and direction edits, but lets 32% of real
+  quantity changes through. An exact-match rule catches them but rejects correct rounded claims;
+  **[S6b: v2]**.
 - **RQ4.** Yes. Reading the articles one by one fails on multi-hop claims. Reading them together
   raises zero-shot accuracy from 0.61 to 0.72, but end to end, retrieval of the 3rd and 4th article
   remains the limit.
 
-**Future work.** Training with hard negatives drawn from the gold abstract; calibration per claim
+**Future work.** Smaller passages, or scoring each sentence before joining them; training with hard
+negatives drawn from the gold abstract; calibration per claim
 type (a confidence on an amount is not the same as on a description); a small LLM to split answers
 into claims and resolve pronouns; multi-hop dense retrieval (Xiong et al., 2021); and a comparison
 with MiniCheck on the full LLM-AggreFact benchmark.

@@ -196,11 +196,12 @@ The main system (seed 13, T = 2.42), used for every analysis below, gets 0.676 [
    dev, the scores are: mean (k = 1) 0.678, most decisive passage 0.681, noisy-OR 0.676. Reading
    only the best passage gives 0.678 (McNemar p = 1.0). The 0.369 of my first draft compared the
    mean at noisy-OR's own settings.
-3. **Errors happen after retrieval, mostly by distraction.** On the 188 claims with evidence there
-   are 47 errors. In 22 of them the verifier had read every gold sentence. The gold-sentence oracle
-   fixes 12 of those 22, and since it added nothing for them, the fix comes from removing the
-   distractor passages. A gold abstract is missing for only 9 errors. The oracle with gold
-   sentences plus the same distractors gives **[S6]**.
+3. **Errors happen after retrieval, and the reranker adds nothing measurable.** On the 188 claims
+   with evidence there are 47 errors. In 22 of them the verifier had read every gold sentence.
+   Keeping the same passages but cutting the gold one down to its gold sentences fixes 10 of these
+   22. Also removing the other passages fixes only 2 more. So the verifier is misled by the extra
+   sentences read next to the right one, not by the other passages. A gold abstract is missing for
+   only 9 errors. Removing the document reranker gives 0.697 against 0.676 (p = 0.34).
 4. **Calibration lowers the ECE but abstention barely acts.** Temperature scaling takes the ECE
    from 0.260 to 0.141, while the AURC moves from 0.142 to 0.153. At the threshold chosen on dev,
    the system abstains on 2% of the test claims, and 43 of the 95 errors have a confidence of 0.8
@@ -213,13 +214,19 @@ The main system (seed 13, T = 2.42), used for every analysis below, gets 0.676 [
 | Test set | Fine-tuned | Zero-shot DeBERTa | Rules |
 | --- | --- | --- | --- |
 | Climate-FEVER, macro-F1 (1,381) | **0.522** | 0.405 | 0.386 |
-| Numeric contrast v2, VitaminC: edits caught | [S6] | [S6] | [S6] |
-| ... with the quantity check | [S6] | – | – |
+| VitaminC quantity pairs (200): correct claims kept / changes caught | 0.95 / 0.69 | 0.74 / 0.92 | 0.10 / 0.90 |
 | Rule-made negation / direction edits caught | 0.97 / 0.88 | 0.92 / 0.98 | 0.94 / 0.63 |
 | LLM-AggreFact, balanced accuracy (1,100) | 0.709 | **0.721** | 0.634 |
 
 My first contrast set edited any digit, so it also edited the digits inside names (GATA-3 became
-GATA-5.5). I withdrew it for numbers. Version 2 only edits quantities that have a unit.
+GATA-5.5). I withdrew it for numbers. Version 2 only uses quantities that have a unit, mostly from
+VitaminC's real contrast pairs. The fine-tuned verifier lets 32% of the changed quantities
+through.
+
+My first quantity check required the same value in the passage. It caught 94% of the changes but
+rejected 90% of the correct claims, because those claims are bounded or rounded ("less than 30
+million" for 21,811,600). Version 2 compares values with their bound, scale and precision.
+**[S6b: v2 result]**
 
 **Multi-hop claims (HoVer, gold articles given).** The fair comparison uses the zero-shot NLI
 reader, since nothing in it was trained on HoVer. Reading the articles together instead of one by
@@ -322,7 +329,7 @@ docker run --rm -p 7860:7860 -v "$(pwd)/models:/app/models" -v "$(pwd)/data/proc
 
 On Windows PowerShell, use `${PWD}` instead of `$(pwd)`.
 
-**[Tested on: fill in after `docker build` of both images on your machine.]**
+Tested on Windows 11 with Docker Desktop, 3 Dec 2026: the light image builds in 2 minutes, reports *healthy* and runs as `app`. **[Full image: to fill after its build.]**
 
 ## Project Structure
 

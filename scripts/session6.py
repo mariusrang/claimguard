@@ -202,18 +202,23 @@ def cmd_a2(args) -> None:
 # --------------------------------------------------------------------------- contrast v2
 
 
-def load_vitaminc() -> list[dict]:
-    """VitaminC test split from the Hugging Face hub."""
+def load_vitaminc(split: str = "test") -> list[dict]:
+    """A VitaminC split from the Hugging Face hub."""
     try:
         from datasets import load_dataset
 
-        return list(load_dataset("tals/vitaminc", split="test"))
+        return list(load_dataset("tals/vitaminc", split=split))
     except Exception as err:  # the hub layout can change: fall back to the raw file
         print("load_dataset failed:", err)
         from huggingface_hub import hf_hub_download
 
-        path = hf_hub_download("tals/vitaminc", "test.jsonl", repo_type="dataset")
-        return read_jsonl(path)
+        names = [f"{split}.jsonl"] + (["dev.jsonl"] if split == "validation" else [])
+        for name in names:
+            try:
+                return read_jsonl(hf_hub_download("tals/vitaminc", name, repo_type="dataset"))
+            except Exception as err2:  # try the next file name
+                print(name, "not found:", err2)
+        raise
 
 
 def climate_pairs() -> list[dict]:
@@ -322,6 +327,42 @@ def cmd_contrast(args) -> None:
     save_part("contrast_v2", out)
 
 
+def cmd_contrast_dev(args) -> None:
+    """VitaminC DEV pairs with the verifiers' labels. The quantity check v1 failed on the test
+    pairs (it rejects bounded or rounded claims, "less than 30 million"); its v2 is designed on
+    these dev pairs only, then applied once to the saved test predictions (CPU)."""
+    cfg = ev.apply_overrides(load_config(args.config), args)
+    vpairs = vitaminc_numeric_pairs(load_vitaminc("validation"), n_pairs=args.n_pairs, seed=13)
+    rows = []
+    for p in vpairs:
+        rows.append(
+            {
+                "id": p["id"] + "-s",
+                "pair": p["id"],
+                "claim": p["supported"],
+                "evidence": p["evidence"],
+                "expected": "SUPPORTED",
+                "kind": "original",
+            }
+        )
+        rows.append(
+            {
+                "id": p["id"] + "-r",
+                "pair": p["id"],
+                "claim": p["refuted"],
+                "evidence": p["evidence"],
+                "expected": "NOT_SUPPORTED",
+                "kind": "value",
+            }
+        )
+    preds = run_verifiers(rows, cfg)
+    write_jsonl(
+        OUTDIR / "contrast_v2_vitaminc_dev.jsonl",
+        [{**r, **{s: preds[s][i] for s in preds}} for i, r in enumerate(rows)],
+    )
+    save_part("contrast_v2_dev", {"n_pairs": len(vpairs), "systems": score_contrast(rows, preds)})
+
+
 # --------------------------------------------------------------------------- conflict
 
 
@@ -369,6 +410,10 @@ def cmd_retrain(args) -> None:
     for seed in seeds:
         folder = f"models/verifier_ce-seed{seed}"
         summary = tv.run_one(cfg, seed, folder)
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
         run_cfg = ev.apply_overrides(
             load_config("configs/default.yaml"), argparse.Namespace(verifier_model=folder, verifier_kind=None)
         )
@@ -402,7 +447,7 @@ def cmd_retrain(args) -> None:
 def main() -> None:
     """Command line."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["oracle2", "a2", "contrast", "conflict", "retrain", "all"])
+    parser.add_argument("command", choices=["oracle2", "a2", "contrast", "contrast_dev", "conflict", "retrain", "all"])
     parser.add_argument("--config", default="configs/default.yaml")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--n-pairs", type=int, default=200)
@@ -414,7 +459,13 @@ def main() -> None:
     global OUTDIR
     OUTDIR = Path(args.out)
     OUTDIR.mkdir(parents=True, exist_ok=True)
-    commands = {"oracle2": cmd_oracle2, "a2": cmd_a2, "contrast": cmd_contrast, "conflict": cmd_conflict}
+    commands = {
+        "oracle2": cmd_oracle2,
+        "a2": cmd_a2,
+        "contrast": cmd_contrast,
+        "conflict": cmd_conflict,
+        "contrast_dev": cmd_contrast_dev,
+    }
     if args.command == "all":
         for name, fn in commands.items():
             try:

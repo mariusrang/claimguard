@@ -100,7 +100,7 @@ def load_pipeline() -> tuple[ClaimGuard, str]:
         # missing weights or data, no internet... the page still starts, and says why
         print(f"[claimguard] full system not loaded: {type(err).__name__}: {err}", file=sys.stderr)
         pipeline = build_pipeline(load_config("configs/offline.yaml"))
-        note = f"The full system could not be loaded: {err} " + OFFLINE_NOTE.format(n=len(pipeline.corpus))
+        note = f"The full system could not be loaded: {str(err).rstrip('.')}. " + OFFLINE_NOTE.format(n=len(pipeline.corpus))
         return pipeline, note
 
 

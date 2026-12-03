@@ -1,0 +1,38 @@
+[
+  {
+    "step": "data",
+    "ok": true,
+    "minutes": 0.0,
+    "error": null
+  },
+  {
+    "step": "oracle2",
+    "ok": true,
+    "minutes": 1.6,
+    "error": null
+  },
+  {
+    "step": "a2",
+    "ok": true,
+    "minutes": 5.2,
+    "error": null
+  },
+  {
+    "step": "conflict",
+    "ok": true,
+    "minutes": 0.5,
+    "error": null
+  },
+  {
+    "step": "contrast",
+    "ok": true,
+    "minutes": 0.8,
+    "error": null
+  },
+  {
+    "step": "retrain",
+    "ok": false,
+    "minutes": 1.2,
+    "error": "   rel_embeddings=rel_embeddings,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/transformers/models/deberta_v2/modeling_deberta_v2.py\", line 246, in forward\n    rel_att = self.disentangled_attention_bias(\n        query_layer, key_layer, relative_pos, rel_embeddings, scale_factor\n    )\n  File \"/usr/local/lib/python3.13/dist-packages/transformers/models/deberta_v2/modeling_deberta_v2.py\", line 337, in disentangled_attention_bias\n    p2c_att = torch.bmm(key_layer, pos_query_layer.transpose(-1, -2))\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 144.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 98.81 MiB is free. Including non-PyTorch memory, this process has 14.46 GiB memory in use. Of the allocated memory 13.11 GiB is allocated by PyTorch, and 1.22 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"
+  }
+]

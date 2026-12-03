@@ -29,9 +29,17 @@ def make_pairs(cfg: dict, seed: int):
     t = cfg["train"]
     selector = None  # lexical (default, used for the verifiers of the report)
     if t.get("sentence_selector", "lexical") == "cross_encoder":
+        import torch
+
         from claimguard.retrieval.rerank import CrossEncoderReranker
 
-        selector = CrossEncoderReranker(cfg.get("rerank", {}).get("model", "cross-encoder/ms-marco-MiniLM-L-6-v2"))
+        # The verifier trains on cuda:0 and needs almost all of its 15 GB at batch 16 (session 6
+        # ran out of memory with the cross-encoder on the same GPU). On a T4 x2 the cross-encoder
+        # goes on the second GPU; otherwise it is freed before training (see below).
+        device = "cuda:1" if torch.cuda.device_count() > 1 else None
+        selector = CrossEncoderReranker(
+            cfg.get("rerank", {}).get("model", "cross-encoder/ms-marco-MiniLM-L-6-v2"), device=device
+        )
     kwargs = dict(
         selector=selector,
         retriever=bm25,
@@ -41,6 +49,12 @@ def make_pairs(cfg: dict, seed: int):
     )
     train_pairs = build_training_pairs(train_claims, corpus, seed=seed, **kwargs)
     dev_pairs = build_training_pairs(dev_claims, corpus, seed=seed, **kwargs)
+    if selector is not None:  # free the cross-encoder's GPU memory before training
+        import torch
+
+        del selector, kwargs
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
     return train_pairs, dev_pairs
 
 
