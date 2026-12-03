@@ -55,9 +55,7 @@ def mcnemar_test(correct_a: np.ndarray, correct_b: np.ndarray) -> dict:
     return {"b": b, "c": c, "p_value": float(p)}
 
 
-def paired_permutation_test(
-    scores_a: np.ndarray, scores_b: np.ndarray, n_perm: int = 10000, seed: int = 13
-) -> dict:
+def paired_permutation_test(scores_a: np.ndarray, scores_b: np.ndarray, n_perm: int = 10000, seed: int = 13) -> dict:
     """Paired permutation (sign-flip) test on the mean difference of per-example scores."""
     diff = np.asarray(scores_a, dtype=float) - np.asarray(scores_b, dtype=float)
     observed = float(diff.mean()) if len(diff) else 0.0

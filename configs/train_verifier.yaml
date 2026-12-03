@@ -14,6 +14,7 @@ train:
   n_neg: 1                # hard negative documents (label NEI) per claim
   n_sentences: 3
   augment_with_selected: true
+  sentence_selector: lexical   # lexical (report) | cross_encoder (same picker as at test time, session 6)
   seeds: [13, 42, 2026]   # 3 runs to report mean +- std
 
 # hyperparameter search (scripts/train_verifier.py --sweep), 1 seed per combination.

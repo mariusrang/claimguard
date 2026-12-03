@@ -23,6 +23,7 @@ from claimguard.utils import save_json
 
 
 def main() -> None:
+    """Claim-only baseline on HoVer (TF-IDF + logistic regression, no article)."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--hover-dir", required=True)
     ap.add_argument("--per-cell", type=int, default=100)
@@ -44,8 +45,15 @@ def main() -> None:
     correct = (pred == y_dev).astype(float)
     ci = bootstrap_ci(np.mean, correct)
     by_hops = {str(h): float(correct[[c.num_hops == h for c in dev]].mean()) for h in sorted({c.num_hops for c in dev})}
-    out = {"n_train": len(train), "n_dev": len(dev), "accuracy": float(correct.mean()), "ci95": ci, "accuracy_by_hops": by_hops,
-           "chance": 0.5, "model": "tf-idf (1-2 grams) + logistic regression, claim text only"}
+    out = {
+        "n_train": len(train),
+        "n_dev": len(dev),
+        "accuracy": float(correct.mean()),
+        "ci95": ci,
+        "accuracy_by_hops": by_hops,
+        "chance": 0.5,
+        "model": "tf-idf (1-2 grams) + logistic regression, claim text only",
+    }
     save_json(Path(args.out), out)
     print(out)
 

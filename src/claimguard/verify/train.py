@@ -37,6 +37,7 @@ def build_training_pairs(
     n_neg: int = 1,
     augment_with_selected: bool = True,
     seed: int = 13,
+    selector=None,
 ) -> list[Pair]:
     """Turn SciFact claims into (claim, evidence, label) training pairs.
 
@@ -44,9 +45,14 @@ def build_training_pairs(
     - NEI claim          -> top sentences of its cited docs, label = NEI
     - hard negatives     -> a retrieved doc that is NOT gold evidence, label = NEI
       (this teaches the model that "same topic" does not mean "supports")
+
+    `selector` picks the sentences of the non-gold pairs. The verifiers of the report were
+    trained with the lexical picker (default) while the pipeline picks sentences with the
+    cross-encoder at test time; passing the cross-encoder here removes that mismatch
+    (session 6 measures the difference, see results/session6.json).
     """
     rng = random.Random(seed)
-    selector = LexicalReranker()  # cheap sentence picker, good enough for training data
+    selector = selector or LexicalReranker()
     label_to_idx = {name: i for i, name in enumerate(LABELS)}
     pairs: list[Pair] = []
     for claim in claims:
@@ -168,6 +174,7 @@ def train_verifier(
 
     def lr_lambda(step: int) -> float:
         # goes 0 -> 1 during warmup, then linearly back to 0
+        """Linear warm-up, then linear decay to 0 (multiplier of the base learning rate)."""
         if step < warmup_steps:
             return step / max(1, warmup_steps)
         return max(0.0, (total_steps - step) / max(1, total_steps - warmup_steps))

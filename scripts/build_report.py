@@ -30,6 +30,7 @@ code{font-size:9pt} h2#appendix{page-break-before:always}
 
 
 def find_chrome() -> str:
+    """Path of a Chrome / Chromium binary, used to print the HTML report to PDF."""
     for name in ("google-chrome", "chromium", "chromium-browser", "chrome"):
         if shutil.which(name):
             return shutil.which(name)
@@ -37,6 +38,7 @@ def find_chrome() -> str:
 
 
 def main() -> None:
+    """Markdown draft -> HTML (pandoc) -> report.pdf (headless Chrome)."""
     text = (ROOT / "report" / "report_draft.md").read_text(encoding="utf-8")
     text = re.sub(r"> \*\*Draft status\.\*\*.*?PDF\.\n", "", text, flags=re.S)  # note to myself
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
@@ -45,15 +47,32 @@ def main() -> None:
         md.write_text(text, encoding="utf-8")
         subprocess.run(
             # no fancy lists: a wrapped line starting with "64)" or "(4)" must stay text
-            ["pandoc", str(md), "-f", "markdown-fancy_lists", "-o", str(page), "--standalone", "--embed-resources",
-             f"--resource-path={ROOT / 'report'}"],
+            [
+                "pandoc",
+                str(md),
+                "-f",
+                "markdown-fancy_lists",
+                "-o",
+                str(page),
+                "--standalone",
+                "--embed-resources",
+                f"--resource-path={ROOT / 'report'}",
+            ],
             check=True,
         )
         page.write_text(page.read_text(encoding="utf-8").replace("</head>", CSS + "</head>"), encoding="utf-8")
         subprocess.run(
-            [find_chrome(), "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
-             f"--print-to-pdf={ROOT / 'report.pdf'}", page.as_uri()],
-            check=True, capture_output=True,
+            [
+                find_chrome(),
+                "--headless",
+                "--no-sandbox",
+                "--disable-gpu",
+                "--no-pdf-header-footer",
+                f"--print-to-pdf={ROOT / 'report.pdf'}",
+                page.as_uri(),
+            ],
+            check=True,
+            capture_output=True,
         )
     print("written", ROOT / "report.pdf")
 

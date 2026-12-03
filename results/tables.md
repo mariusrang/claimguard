@@ -2,14 +2,14 @@
 
 ## A1/A2 Retrieval (n=188 claims with evidence)
 
-| Retriever | R@1 | R@5 | R@20 | P@5 | MRR |
-| --- | --- | --- | --- | --- | --- |
-| bm25 | 0.712 | 0.859 | 0.943 | 0.182 | 0.798 |
-| bm25+rerank | 0.750 | 0.913 | 0.945 | 0.196 | 0.840 |
-| dense | 0.744 | 0.898 | 0.979 | 0.195 | 0.834 |
-| dense+rerank | 0.760 | 0.935 | 0.975 | 0.201 | 0.856 |
-| hybrid | 0.741 | 0.912 | 0.966 | 0.195 | 0.836 |
-| hybrid+rerank | 0.755 | 0.934 | 0.972 | 0.200 | 0.850 |
+| Retriever | R@1 | R@5 | R@20 | P@1 | P@3 | P@5 | MRR |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| bm25 | 0.712 | 0.859 | 0.943 | 0.729 | 0.285 | 0.182 | 0.798 |
+| bm25+rerank | 0.750 | 0.913 | 0.945 | 0.771 | 0.307 | 0.196 | 0.840 |
+| dense | 0.744 | 0.898 | 0.979 | 0.766 | 0.309 | 0.195 | 0.834 |
+| dense+rerank | 0.760 | 0.935 | 0.975 | 0.782 | 0.312 | 0.201 | 0.856 |
+| hybrid | 0.741 | 0.912 | 0.966 | 0.766 | 0.301 | 0.195 | 0.836 |
+| hybrid+rerank | 0.755 | 0.934 | 0.972 | 0.777 | 0.312 | 0.200 | 0.850 |
 
 Paired permutation test on recall@5, against BM25:
 
@@ -60,13 +60,16 @@ Macro-F1 over 3 seeds: 0.693 ± 0.012 (sample std)
 | k=5 | 0.683 [0.633, 0.733] | 0.675 [0.620, 0.725] | 0.667 | 0.283 |
 | k=10 | 0.680 [0.630, 0.730] | 0.667 [0.613, 0.718] | 0.663 | 0.232 |
 
-## A4 Aggregation
+## A4 Aggregation (each method with its own k and T chosen on dev)
 
-| System | Accuracy [95% CI] | Macro-F1 [95% CI] | FEVER score | Evidence F1 |
+| Aggregation | k (dev) | Dev macro-F1 | Test macro-F1 [95% CI] | McNemar p vs k=1 |
 | --- | --- | --- | --- | --- |
-| majority | 0.453 [0.400, 0.510] | 0.369 [0.311, 0.428] | 0.440 | 0.120 |
-| max_conf | 0.687 [0.637, 0.737] | 0.681 [0.625, 0.731] | 0.667 | 0.308 |
-| noisy_or | 0.683 [0.633, 0.733] | 0.676 [0.620, 0.726] | 0.663 | 0.308 |
+| majority | 1 | 0.795 | 0.678 [0.621, 0.728] | 1.00 |
+| max_conf | 3 | 0.822 | 0.681 [0.625, 0.731] | 1.00 |
+| noisy_or | 3 | 0.825 | 0.676 [0.620, 0.726] | 1.00 |
+| k = 1 (no aggregation) | 1 | 0.795 | 0.678 [0.621, 0.728] | - |
+
+First draft (all methods at k = 3 and the T of noisy-OR, unfair to the mean): majority 0.369, max_conf 0.681, noisy_or 0.676
 
 ## A6 Oracle evidence
 

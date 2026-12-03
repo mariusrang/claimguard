@@ -1,0 +1,111 @@
+claim_id,dataset,stage,phenomenon,note
+3,SciFact,S5_label_questionable,P3_specificity,"The gold sentences explain why rare variants can look common in a study. They never compare penetrance or mention the 1,000 Genomes Project."
+5,SciFact,S3_verifier,P1_quantity,"493 per million works out to about 1 in 2,000."
+36,SciFact,S4_nei_distractor,P3_specificity,B12 stayed the same while folate went up and homocysteine went down.
+48,SciFact,S2_sentences_missed,P1_quantity,The model missed the estimate of 493 carriers per million. The 177 cases it saw were diagnosed cases.
+54,SciFact,S1_not_retrieved,P2_negation_direction,The missing lung study says fibrosis went down when AMPK was activated.
+56,SciFact,S5_label_questionable,P6_causal_hedge,"The neurons showed all three changes, but the study doesn't say the first two caused the cells to die."
+70,SciFact,S1_not_retrieved,P3_specificity,The passages discuss other ways to suppress p53. The missing paper looks at PPM1D itself.
+72,SciFact,S4_nei_distractor,P3_specificity,Blocking a signal on the dorsal side doesn't tell us where the pair comes from.
+75,SciFact,S4_nei_distractor,P3_specificity,The six-part structure belongs to the urea channel. The claim is about the urease enzyme.
+115,SciFact,S5_label_questionable,P3_specificity,The paper studies what happened after contamination. It doesn't test how easily the spores could be removed.
+128,SciFact,S4_nei_distractor,P3_specificity,The passage compares the aorta with coronary arteries. It never compares arterioles with venules.
+132,SciFact,S4_nei_distractor,P3_specificity,The aspirin passage talks about prostaglandins as a group. The passage measuring PGE2 used other inhibitors.
+183,SciFact,S3_verifier,P3_specificity,The paper separates everyday turnover from what happens after a bone marrow transplant.
+213,SciFact,S5_label_questionable,P2_negation_direction,Higher CRP before bypass surgery was linked to higher mortality afterward. That makes the blanket negative claim hard to defend.
+237,SciFact,S4_nei_distractor,P3_specificity,"The screen found lots of sporulation defects, but the passage doesn't name clpC as one of them."
+239,SciFact,S1_not_retrieved,P5_several_sentences,"The missing study links how old people looked to a marker of cell aging, even after accounting for their actual age."
+268,SciFact,S4_nei_distractor,P3_specificity,The cold study measured heat production and Ucp1 expression. It didn't measure how much brown fat was recruited.
+269,SciFact,S4_nei_distractor,P3_specificity,Brown fat making more heat doesn't settle whether less brown fat was recruited.
+274,SciFact,S3_verifier,P1_quantity,"The quit rates were higher on paper, but neither difference was significant at 52 weeks."
+279,SciFact,S2_sentences_missed,P1_quantity,The model found the right virus paper but skipped the sentence giving the genome length.
+300,SciFact,S4_nei_distractor,P3_specificity,The passages cover iron uptake and RNA binding separately. None shows a protein binding the stated site on DMT1 mRNA.
+312,SciFact,S4_nei_distractor,P3_specificity,Trinity was compared with other assemblers. The claim compares assembled and unassembled data.
+343,SciFact,S5_label_questionable,P3_specificity,"The gold sentence lists several risks for people with diabetes, but bleeding isn't one of them. The other study doesn't establish both time periods."
+350,SciFact,S4_nei_distractor,P3_specificity,IF3 helps position the initiator tRNA. The passage doesn't test whether it distinguishes that tRNA from an elongation tRNA.
+354,SciFact,S5_label_questionable,P2_negation_direction,The study says losing Scribble promotes tumors and moving it away from cell junctions promotes transformation.
+384,SciFact,S4_nei_distractor,P3_specificity,The Samoa study describes a local disease burden without comparing poorer and richer settings.
+410,SciFact,S4_nei_distractor,P3_specificity,The rat study measured changes at synapses. It leaves open whether epilepsy becomes harder to develop.
+411,SciFact,S4_nei_distractor,P6_causal_hedge,Lasting changes after a seizure don't establish that epilepsy becomes easier to develop.
+431,SciFact,S5_label_questionable,P6_causal_hedge,The gold sentence links FOXO to stress resistance but doesn't show that ROS activates FoxO3a in dying neurons.
+437,SciFact,S4_nei_distractor,P3_specificity,A mouse model of leukemia progression doesn't settle whether there's a suitable model for those specific MDS changes.
+439,SciFact,S4_nei_distractor,P3_specificity,The zebrafish study shows cells become polarized but doesn't say where Pk sits on the membrane.
+475,SciFact,S5_label_questionable,P3_specificity,The gold sentence says glycolysis supplies energy for vesicle transport. It doesn't rank the main pathways cells use.
+478,SciFact,S4_nei_distractor,P3_specificity,The cells took in more calcium and divided more. The passage doesn't say they became anergic.
+491,SciFact,S4_nei_distractor,P1_quantity,The study covers birthweight and newborn blood sugar. It gives no age of diabetes onset.
+502,SciFact,S4_nei_distractor,P3_specificity,The palliative care passage discusses staffing and resources. It doesn't measure efficiency in crowded delivery centers.
+507,SciFact,S5_label_questionable,P5_several_sentences,"One passage links helminths to changes in macrophages. Another connects IL-4 to poorer control of the infection, so support seems plausible."
+514,SciFact,S4_nei_distractor,P1_quantity,The vitamin D groups used different cutoffs. The study doesn't give a result at the claimed 75 nmol/L cutoff.
+521,SciFact,S2_sentences_missed,P1_quantity,The skipped sentence gives the three-hour limit and starts the clock at symptom onset.
+532,SciFact,S3_verifier,P2_negation_direction,More grafts stayed open in the low-fibrinogen group. The claim has the direction backwards.
+533,SciFact,S2_sentences_missed,P2_negation_direction,The model found the graft study but missed the result linking higher fibrinogen to more blocked grafts.
+544,SciFact,S4_nei_distractor,P3_specificity,The passage mentions IFIT proteins but doesn't show IFIT1 trapping RNA.
+552,SciFact,S4_nei_distractor,P3_specificity,The extra cells were found in active celiac disease. The claim says they appeared after the diet started.
+560,SciFact,S4_nei_distractor,P3_specificity,A treatment shifted the balance of these cells in mice. That doesn't rule out both developing during an immune response.
+577,SciFact,S4_nei_distractor,P3_specificity,The mouse study measures changes after a bacterial infection. It doesn't compare starting doses of the named parasite.
+593,SciFact,S5_label_questionable,P1_quantity,"The gold sentence says incidence stayed flat in women. Survival improved, but that is a different measure."
+619,SciFact,S3_verifier,P2_negation_direction,More vessels went with better drug delivery and a temporary halt in disease progression.
+636,SciFact,S3_verifier,P4_vocabulary,A 3-phosphatase removes the phosphate at position 3. That leaves the phosphate at position 4.
+692,SciFact,S3_verifier,P3_specificity,Fever and antibiotic use fell after leukoreduction. The separate result for serious infections showed no clear change.
+718,SciFact,S3_verifier,P2_negation_direction,The gold sentence says dense methylation makes nucleosomes less likely to sit there. The claim pairs low occupancy with low methylation.
+727,SciFact,S4_nei_distractor,P3_specificity,More cells showing up at an inflamed site doesn't tell us how much inflammation each cell can cause.
+759,SciFact,S2_sentences_missed,P3_specificity,The skipped comparison says the longer-acting alternative can do better in the highest-transmission setting.
+775,SciFact,S4_nei_distractor,P3_specificity,The strongest match tested a different polymerase and used UV light. The claim specifies ionizing radiation.
+781,SciFact,S3_verifier,P2_negation_direction,"The mice missing the receptor got severe, lasting myocarditis. That goes against resistance."
+783,SciFact,S5_label_questionable,P2_negation_direction,The receptor-deficient mice got worse with the exact immunization in the claim. The resistant mice lacked different proteins.
+808,SciFact,S5_label_questionable,P2_negation_direction,The paper says termination was mostly passive and didn't rely on specific DNA sequences.
+832,SciFact,S3_verifier,P4_vocabulary,The paper calls them InsP3 receptors. It says NFAT4 needs the calcium release they trigger.
+834,SciFact,S5_label_questionable,P5_several_sentences,"The paper describes a route through nitric oxide synthase that can produce peroxynitrite, so support seems reasonable."
+847,SciFact,S5_label_questionable,P3_specificity,"The gold example is one drug that reaches the lesion. Another drug in the same paper penetrates poorly, so the broader claim is still open."
+852,SciFact,S3_verifier,P2_negation_direction,"The gold passage reports better survival with ventilation, which weighs against cutting back its use."
+859,SciFact,S3_verifier,P2_negation_direction,The paper calls RUNX1 a likely tumor suppressor. The claim gives it the opposite role.
+870,SciFact,S4_nei_distractor,P3_specificity,The paper talks about illness and death. It doesn't report how people rated their quality of life.
+907,SciFact,S4_nei_distractor,P3_specificity,"PGE2 is linked to tumor growth, but the passage doesn't show the DNA repair mechanism in the claim."
+913,SciFact,S4_nei_distractor,P3_specificity,The study tests a PPAR ligand and an inhibitor. It doesn't measure inhibition of the PPAR-RXR pair.
+914,SciFact,S4_nei_distractor,P3_specificity,The receptor pair tested was RAR-RXR. The claim names PPAR-RXR.
+956,SciFact,S4_nei_distractor,P3_specificity,The experiment tests which parts of GLP-1R are needed for activation. It doesn't compare signals from different effectors.
+982,SciFact,S5_label_questionable,P3_specificity,"Locally made proteins were common targets, but the paper doesn't compare their rates with proteins from the cell body."
+985,SciFact,S5_label_questionable,P3_specificity,PTENP1 changes PTEN levels. The passages that describe trapping microRNAs are about different RNAs.
+993,SciFact,S3_verifier,P2_negation_direction,The drug stabilizes the quadruplex. It's the telomere that becomes more fragile.
+1020,SciFact,S3_verifier,P5_several_sentences,The gene study shows stronger antiviral defenses in granule cells. The West Nile study helps connect that finding to this virus.
+1021,SciFact,S3_verifier,P2_negation_direction,The genes improved the antiviral response. That points away from the claim that they hurt survival.
+1024,SciFact,S5_label_questionable,P3_specificity,The gold sentence says these sites are often mutated in cancer cells. It doesn't place them next to oncogenes.
+1041,SciFact,S1_not_retrieved,P2_negation_direction,The missing comparison found less stable nucleosomes with H2A.Z. The claim says they became more stable.
+1049,SciFact,S1_not_retrieved,P3_specificity,"The missing paper looks at how individual ribosomal proteins vary during development, which matters for tissue specificity."
+1088,SciFact,S3_verifier,P2_negation_direction,Removing BCL-2 led to a rapid loss of leukemia cells. The tumor depended on keeping BCL-2.
+1099,SciFact,S5_label_questionable,P2_negation_direction,"One passage explicitly describes cholesterol lowering as an effect of statins, so support is reasonable."
+1100,SciFact,S5_label_questionable,P2_negation_direction,The review describes statins as lowering cholesterol. That directly challenges the claim that they raise it.
+1104,SciFact,S3_verifier,P2_negation_direction,"Both groups did worse than people on neither drug, but the direct comparison favored NOACs over warfarin."
+1163,SciFact,S3_verifier,P4_vocabulary,DdrB binds single-stranded DNA. Having a different shape still fits its role as an alternative SSB.
+1199,SciFact,S4_nei_distractor,P3_specificity,The passages discuss statins for prevention but don't show what people in a colchicine study were taking.
+1213,SciFact,S4_nei_distractor,P6_causal_hedge,The mouse study suggests some cells might contribute to joint damage. It doesn't establish that prolonged activation caused the damage.
+1221,SciFact,S1_not_retrieved,P3_specificity,The missing paper compares primary tumors with their own metastases and finds both shared and distinct mutations.
+1226,SciFact,S5_label_questionable,P6_causal_hedge,Loss of TET2 triggered myeloid changes in mice. That's evidence for the claim's cautious wording.
+1278,SciFact,S4_nei_distractor,P3_specificity,The safety finding was in macaques given nivolumab. It doesn't establish safety in cancer patients.
+1279,SciFact,S4_nei_distractor,P3_specificity,The combination study reports tumor responses. It doesn't tell us whether patients developed autoimmune side effects.
+1280,SciFact,S4_nei_distractor,P3_specificity,"The protein names overlap, but the Klebsiella passage describes a different gene arrangement."
+1281,SciFact,S4_nei_distractor,P6_causal_hedge,Nickel content tracked enzyme activity. That doesn't show nickel switched on the gene cluster.
+1282,SciFact,S4_nei_distractor,P3_specificity,Dapsone is listed as a treatment. The passage calling the evidence anecdotal is about cannabis.
+1290,SciFact,S3_verifier,P2_negation_direction,Statin users had fewer hip fractures. That's what an inverse relationship means here.
+1316,SciFact,S4_nei_distractor,P3_specificity,The transfer study started with memory T cells. It doesn't show cord blood T cells becoming memory-like after transfer.
+1335,SciFact,S3_verifier,P3_specificity,Cord blood recipients had near-healthy diversity at six months. The much lower values belonged to a different graft group.
+1336,SciFact,S3_verifier,P2_negation_direction,Diversity was close to healthy levels after cord blood grafts. The drop was in the other group.
+1337,SciFact,S5_label_questionable,P3_specificity,"The passage names UBC13, PCNA and K63 chains together, but it doesn't identify K164 as the attachment site."
+1344,SciFact,S4_nei_distractor,P6_causal_hedge,"The passages discuss p53, aging and cancer separately. They don't establish the whole chain of effects in the claim."
+1382,SciFact,S3_verifier,P2_negation_direction,Tumors grew more when PKCζ was lost. The claim credits the protein itself with that effect.
+1385,SciFact,S5_label_questionable,P2_negation_direction,The experiment says stronger cSMAC formation made the weak peptide less effective. The gold label points the other way.
+cf-181,Climate-FEVER,S4_nei_distractor,P3_specificity,The sentence explains how photosynthetic organisms use CO2. Calling it the reef's basic food goes further.
+cf-211,Climate-FEVER,S4_nei_distractor,P3_specificity,The survey asks how bad future impacts might be. It doesn't tell us what most scientists believed for decades.
+cf-363,Climate-FEVER,S4_nei_distractor,P3_specificity,The passages describe normal monsoon rainfall. They don't document the claimed river losses or a drop in Central American rainfall.
+cf-516,Climate-FEVER,S5_label_questionable,P1_quantity,"The example covers 2,000 years. It doesn't establish the claim across 4.567 billion years."
+cf-562,Climate-FEVER,S5_label_questionable,P1_quantity,The projections give a range of temperatures. They don't show that forecasts could be off by a factor of two.
+cf-817,Climate-FEVER,S5_label_questionable,P3_specificity,The marked sentence explains why Europe is warm. It doesn't describe a patch of ocean that stayed cool.
+cf-1304,Climate-FEVER,S4_nei_distractor,P3_specificity,The editorial is from The Washington Times. It doesn't tell us what Lord Krebs wrote to The Times.
+cf-1448,Climate-FEVER,S4_nei_distractor,P3_specificity,The country shares cover overall emissions. The claim needs a ranking for passenger flights alone.
+cf-1579,Climate-FEVER,S4_nei_distractor,P6_causal_hedge,Cooling after an eruption doesn't establish that a drop in eruptions caused a particular warming trend.
+cf-1813,Climate-FEVER,S4_nei_distractor,P3_specificity,The number about forecast errors comes from other papers. None of the passages checks Postma's model.
+cf-1898,Climate-FEVER,S4_nei_distractor,P1_quantity,The 17 is a temperature change in degrees. There's no 17% saving for Florida homes in the evidence.
+cf-1984,Climate-FEVER,S4_nei_distractor,P1_quantity,The 95% figure is a probability. It isn't the share of warming attributed to CO2 or the share of scientists who disagreed.
+cf-2040,Climate-FEVER,S4_nei_distractor,P6_causal_hedge,The pledges show countries agreed to act. They don't show that Australia's action alone couldn't help the reef.
+cf-2720,Climate-FEVER,S5_label_questionable,P5_several_sentences,"The western Pacific rise is documented. The Alaska sentence is about ancient sea levels, so it can't establish an offset over the same period."
+cf-2826,Climate-FEVER,S4_nei_distractor,P3_specificity,The cited eruptions happened in 1815 and 1991. Neither example tests a drop in activity in the early 1900s.

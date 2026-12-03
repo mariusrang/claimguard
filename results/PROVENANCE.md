@@ -36,3 +36,15 @@ Two Kaggle runs (GPU T4), 23-24 Nov 2026.
   The main system and the Qwen-7B judge were timed in the same session (bitsandbytes installed),
   each at its own k chosen on dev. The zero-shot and BM25 + zero-shot timings in the same file
   come from the session-5 log (the file itself was not written there, see above).
+- `old/hover_joint_reader_train_log_first_run.json`: training log of the FIRST HoVer reader
+  (before the pool fix of session 5). It does not match `multihop.json`, so it was moved out of
+  the way on 1 Dec. The log of the seed-13 reader used in the report is in `multihop.json`
+  (`e3_training.runs.13`); seeds 42 and 2026 also have their own `hover_joint_reader-seed*` files.
+- 1 Dec, CPU, from the saved predictions (`scripts/reanalysis.py`): `reanalysis.json`. It contains
+  aggregation at equal tuning, what the verifier read, train/test overlap, confidence, the
+  quantity and conflict checks on test, and precision@k.
+- Session 6 (Kaggle, notebook `notebooks/09_kaggle_session6.ipynb`, T4): `session6.json` and
+  the files it lists. **[to fill after the run: date, version of the code dataset]**
+- Annotation: `annotation/pass1.xlsx` and `pass2.xlsx`, annotated by hand by me
+  **[dates]**. `kappa.json`, `errors_two_axis.json` and `errors_table.md` come from
+  `scripts/annotation_kit.py`. The first annotation is in `annotation/withdrawn/` (see its README).

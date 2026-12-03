@@ -41,6 +41,7 @@ def stratified_split(rows: list[dict], dev_ratio: float, seed: int) -> tuple[lis
 
 
 def claim_stats(rows: list[dict]) -> dict:
+    """Number of claims per label."""
     claims = [parse_scifact_claim(r) for r in rows]
     lengths = [len(tokenize(c.text, remove_stopwords=False)) for c in claims]
     return {
@@ -54,6 +55,7 @@ def claim_stats(rows: list[dict]) -> dict:
 
 
 def main() -> None:
+    """Command line: raw release -> train / dev / test files and stats.json."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw", default="data/raw/scifact")
     parser.add_argument("--out", default="data/processed/scifact")

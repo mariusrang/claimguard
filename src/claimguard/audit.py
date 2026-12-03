@@ -20,6 +20,7 @@ class AuditLogger:
     """Append-only JSONL logger (thread-safe because Gradio and MCP can be concurrent)."""
 
     def __init__(self, path: str | Path, model_version: str = "") -> None:
+        """Create the folder of the JSONL log if needed."""
         self.path = Path(path)
         self.model_version = model_version
         self._lock = threading.Lock()

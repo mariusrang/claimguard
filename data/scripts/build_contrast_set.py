@@ -18,6 +18,7 @@ from claimguard.utils import write_jsonl
 
 
 def main() -> None:
+    """Command line: write contrast.jsonl and contrast_originals.jsonl."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", default="data/processed/scifact")
     parser.add_argument("--split", default="test")

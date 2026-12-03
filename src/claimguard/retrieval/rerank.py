@@ -22,6 +22,7 @@ class LexicalReranker:
     name = "lexical-overlap"
 
     def score(self, query: str, texts: list[str]) -> np.ndarray:
+        """Relevance score of each text for the query (higher = more relevant)."""
         q_tokens = set(tokenize(query))
         if not q_tokens:
             return np.zeros(len(texts))
@@ -38,6 +39,7 @@ class CrossEncoderReranker:
         batch_size: int = 32,
         device: str | None = None,
     ) -> None:
+        """Load the cross-encoder and its tokenizer (on GPU if there is one)."""
         import torch
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 

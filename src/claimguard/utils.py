@@ -73,6 +73,7 @@ def save_json(path: str | Path, obj: Any) -> None:
     """Save any json-able object, converting numpy types on the way."""
 
     def _default(o: Any) -> Any:
+        """JSON fallback for numpy scalars and arrays."""
         if isinstance(o, (np.integer,)):
             return int(o)
         if isinstance(o, (np.floating,)):
@@ -88,6 +89,7 @@ def save_json(path: str | Path, obj: Any) -> None:
 
 
 def load_json(path: str | Path) -> Any:
+    """Read a JSON file (UTF-8)."""
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 

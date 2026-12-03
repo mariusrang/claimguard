@@ -1,15 +1,18 @@
 # Short commands for everything. `make help` lists them.
-CONFIG ?= configs/default.yaml
+CONFIG ?= configs/config.yaml
 TRAIN_CONFIG ?= configs/train_verifier.yaml
 PY ?= python
 
-.PHONY: help install data sample train train-seeds sweep eval extras tables report demo demo-offline mcp test lint docker docker-run clean
+.PHONY: help install weights data sample train train-seeds sweep eval extras reanalysis annotation tables report demo demo-offline mcp test lint docker docker-full docker-run clean
 
 help:
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ :/'
 
 install: ## install the dependencies and the package
 	pip install -r requirements-dev.txt && pip install -e .
+
+weights: ## download my fine-tuned verifier from the Hugging Face hub (sha256 checked)
+	$(PY) scripts/download_weights.py
 
 data: ## download SciFact + Climate-FEVER, preprocess, build the contrast set
 	$(PY) data/scripts/download.py
@@ -42,12 +45,19 @@ extras: ## stress tests: contrast set, French bank set, Climate-FEVER, efficienc
 	$(PY) scripts/evaluate.py given --dataset climate --config $(CONFIG)
 	$(PY) scripts/evaluate.py efficiency --config $(CONFIG)
 
+reanalysis: ## CPU re-analyses of the saved predictions (aggregation, oracle groups, overlap, abstention)
+	$(PY) scripts/reanalysis.py
+
+annotation: ## error analysis tables + kappa from results/annotation/pass1.xlsx and pass2.xlsx
+	$(PY) scripts/annotation_kit.py tables
+	$(PY) scripts/annotation_kit.py kappa
+
 tables: ## markdown tables + figures from results/
 	$(PY) scripts/make_tables.py
 	$(PY) scripts/make_figures.py
 
-report: ## report/report_draft.md -> report.pdf (needs pandoc + xelatex)
-	pandoc report/report_draft.md -o report.pdf --pdf-engine=xelatex -V mainfont="DejaVu Serif" -V monofont="DejaVu Sans Mono"
+report: ## report/report_draft.md -> report.pdf (needs pandoc + Chrome)
+	$(PY) scripts/build_report.py
 
 demo: ## Gradio demo on http://localhost:7860
 	$(PY) app.py
@@ -64,11 +74,14 @@ test: sample ## unit tests with coverage
 lint: ## code style
 	ruff check .
 
-docker: ## build the image
+docker: ## build the light image (offline baseline)
 	docker build -t claimguard .
+
+docker-full: ## build the full image (downloads SciFact, my verifier and the retrieval models)
+	docker build -t claimguard-full --build-arg FULL=1 .
 
 docker-run: ## run the demo in Docker
 	docker run --rm -p 7860:7860 claimguard
 
-clean:
-	rm -rf results/*.json results/*.jsonl results/figures logs/*.jsonl .pytest_cache
+clean: ## caches and logs only (results/ is versioned and never deleted by make)
+	rm -rf .pytest_cache .ruff_cache logs/*.jsonl

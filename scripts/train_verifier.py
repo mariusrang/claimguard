@@ -1,9 +1,9 @@
 """Fine-tune the verifier on SciFact.
 
-    python scripts/train_verifier.py --config configs/train_verifier.yaml              # 1 seed
-    python scripts/train_verifier.py --config configs/train_verifier.yaml --all-seeds  # 3 seeds
-    python scripts/train_verifier.py --config configs/train_verifier.yaml --sweep      # grid search
-    python scripts/train_verifier.py --config ... --base-model microsoft/deberta-v3-base --out-dir models/verifier-plain
+python scripts/train_verifier.py --config configs/train_verifier.yaml              # 1 seed
+python scripts/train_verifier.py --config configs/train_verifier.yaml --all-seeds  # 3 seeds
+python scripts/train_verifier.py --config configs/train_verifier.yaml --sweep      # grid search
+python scripts/train_verifier.py --config ... --base-model microsoft/deberta-v3-base --out-dir models/verifier-plain
 """
 
 from __future__ import annotations
@@ -27,7 +27,13 @@ def make_pairs(cfg: dict, seed: int):
     _, dev_claims = load_scifact(data_dir, "dev")
     bm25 = BM25Index().build(list(corpus), [d.text for d in corpus.values()])
     t = cfg["train"]
+    selector = None  # lexical (default, used for the verifiers of the report)
+    if t.get("sentence_selector", "lexical") == "cross_encoder":
+        from claimguard.retrieval.rerank import CrossEncoderReranker
+
+        selector = CrossEncoderReranker(cfg.get("rerank", {}).get("model", "cross-encoder/ms-marco-MiniLM-L-6-v2"))
     kwargs = dict(
+        selector=selector,
         retriever=bm25,
         n_sentences=t.get("n_sentences", 3),
         n_neg=t.get("n_neg", 1),
@@ -39,6 +45,7 @@ def make_pairs(cfg: dict, seed: int):
 
 
 def run_one(cfg: dict, seed: int, out_dir: str, **overrides) -> dict:
+    """Train one verifier with one seed (config values, overridable) and return its summary."""
     t = {**cfg["train"], **overrides}
     set_seed(seed)
     train_pairs, dev_pairs = make_pairs(cfg, seed)
@@ -60,6 +67,7 @@ def run_one(cfg: dict, seed: int, out_dir: str, **overrides) -> dict:
 
 
 def main() -> None:
+    """Command line: one seed, all seeds or the hyperparameter sweep."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/train_verifier.yaml")
     parser.add_argument("--all-seeds", action="store_true", help="train one model per seed of the config")

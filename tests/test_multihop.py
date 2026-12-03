@@ -32,13 +32,15 @@ ARTICLES = {
 def fake_hover(tmp_path):
     rows = []
     for i in range(8):
-        rows.append({
-            "uid": f"u{i}",
-            "claim": "The director of Inception was born in London.",
-            "supporting_facts": [["Inception", 0], ["Christopher Nolan", 0], ["Inception", 0]],
-            "label": "SUPPORTED" if i % 2 == 0 else "NOT_SUPPORTED",
-            "num_hops": 2 if i < 4 else 3,
-        })
+        rows.append(
+            {
+                "uid": f"u{i}",
+                "claim": "The director of Inception was born in London.",
+                "supporting_facts": [["Inception", 0], ["Christopher Nolan", 0], ["Inception", 0]],
+                "label": "SUPPORTED" if i % 2 == 0 else "NOT_SUPPORTED",
+                "num_hops": 2 if i < 4 else 3,
+            }
+        )
     path = tmp_path / "hover.json"
     path.write_text(json.dumps(rows))
     return path
@@ -117,9 +119,17 @@ def test_run_multihop_script_end_to_end(tiny_tokenizer, tmp_path, monkeypatch):
 
     torch.manual_seed(0)
     id2label = {0: "entailment", 1: "neutral", 2: "contradiction"}
-    config = BertConfig(vocab_size=len(tiny_tokenizer), hidden_size=32, num_hidden_layers=1,
-                        num_attention_heads=2, intermediate_size=64, max_position_embeddings=600,
-                        num_labels=3, id2label=id2label, label2id={v: k for k, v in id2label.items()})
+    config = BertConfig(
+        vocab_size=len(tiny_tokenizer),
+        hidden_size=32,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        intermediate_size=64,
+        max_position_embeddings=600,
+        num_labels=3,
+        id2label=id2label,
+        label2id={v: k for k, v in id2label.items()},
+    )
     model_dir = tmp_path / "tiny"
     BertForSequenceClassification(config).save_pretrained(model_dir)
     tiny_tokenizer.save_pretrained(model_dir)
@@ -140,21 +150,53 @@ def test_run_multihop_script_end_to_end(tiny_tokenizer, tmp_path, monkeypatch):
     import run_multihop
 
     out = tmp_path / "results"
-    monkeypatch.setattr(sys, "argv", [
-        "run_multihop.py", "--hover-dir", str(hover), "--wiki", str(corpus), "--verifier", str(model_dir),
-        "--zero-shot", str(model_dir), "--reranker", "lexical", "--per-cell", "2", "--train-joint",
-        "--train-per-cell", "2", "--epochs", "1", "--out", str(out), "--model-out", str(tmp_path / "reader"),
-        "--reader-seeds", "13", "42",
-    ])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "run_multihop.py",
+            "--hover-dir",
+            str(hover),
+            "--wiki",
+            str(corpus),
+            "--verifier",
+            str(model_dir),
+            "--zero-shot",
+            str(model_dir),
+            "--reranker",
+            "lexical",
+            "--per-cell",
+            "2",
+            "--train-joint",
+            "--train-per-cell",
+            "2",
+            "--epochs",
+            "1",
+            "--out",
+            str(out),
+            "--model-out",
+            str(tmp_path / "reader"),
+            "--reader-seeds",
+            "13",
+            "42",
+        ],
+    )
     run_multihop.main()
     res = json.loads((out / "multihop.json").read_text())
     assert res["n_dev"] == 8 and res["gold_coverage"] == 1.0
-    assert set(res["e1_gold"]) == {"zero_shot", "scifact_finetuned", "hover_joint_trained", "hover_joint_trained_seed42"}
+    assert set(res["e1_gold"]) == {
+        "zero_shot",
+        "scifact_finetuned",
+        "hover_joint_trained",
+        "hover_joint_trained_seed42",
+    }
     assert set(res["e3_training"]["runs"]) == {"13", "42"}
     assert res["pool_kind"].startswith("dev_")  # the training articles never enter the pool
     assert "independent_truncated" in res["e1_gold"]["zero_shot"]
     for k in (5, 10):  # the full 2 x 2 table, at two depths
-        assert {f"top{k}:{m}+{r}" for m in ("single_shot", "iterative") for r in ("independent_noisy_or", "joint")} <= set(res["e2b_end_to_end"])
+        assert {
+            f"top{k}:{m}+{r}" for m in ("single_shot", "iterative") for r in ("independent_noisy_or", "joint")
+        } <= set(res["e2b_end_to_end"])
         assert f"top{k}:mcnemar_best_vs_claimguard" in res["e2b_end_to_end"]
     assert "joint" in res["e1_gold"]["zero_shot"] and "2_hops" in res["e1_gold"]["zero_shot"]["joint"]
     assert "all_found@10" in res["e2_retrieval"]["iterative"]

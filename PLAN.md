@@ -137,18 +137,20 @@ confusion · domain vocabulary · questionable gold label.
 | Technical report, 5–10 pages | `report/report_draft.md` → `report.pdf` |
 | 10–15 minute video | to record at the end |
 
-## 8. What actually happened (updated 26 November)
+## 8. What actually happened (updated 1 December)
 
 | Planned | What was done |
 | --- | --- |
 | Colab only | Kaggle T4 instead (longer sessions, unattended runs): 5 sessions, see `results/PROVENANCE.md` |
 | Sweep with batch size {16, 32} | batch 32 ran out of GPU memory in float32; 6 runs at batch 16 |
 | INT8 quantization in the deployed model | measured and dropped: accuracy falls from 0.856 to 0.407 for about 10% speed |
-| Hand-check of 50 contrast examples | not done; the contrast-set labels stay rule-based (limitation in the report) |
-| Second annotation pass one week later | done the same day, a few hours later; the report says this probably inflates κ |
+| Hand-check of 50 contrast examples | not done for v1 (15 of its 20 number edits were broken); v2: every Climate-FEVER edit checked by hand, plus VitaminC human-written pairs |
+| Second annotation pass one week later | first annotation withdrawn (1 Dec); new two-axis annotation by hand, second pass on 30 errors at least 7 days later |
 | Oracle on all claims | redone on the 188 claims with evidence, in two steps (gold abstracts, gold sentences) |
 | (not planned) | multi-hop extension on HoVer: joint reader and iterative retrieval, asked for by the topic |
 | (not planned) | paired tests against every baseline (`results/paired_tests.json`) |
+| (not planned) | session 6 after the second review: fair A4, 2 x 2 A2, oracle with distractors, numeric contrast v2, conflict test, retraining with the test-time sentence picker |
 
-Code: 76 tests pass offline. Remaining: ethics section, final rewrite of the report in
-my own words, video (10-15 min).
+Code: 87 tests pass offline (1 Dec). Remaining: session 6 on Kaggle, my annotation (pass 1, then
+pass 2 a week later), hand check of contrast v2, publishing the weights, the report in my own words
+with the new numbers, and the video re-edited with the new conclusions.

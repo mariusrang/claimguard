@@ -234,3 +234,37 @@ to be able to explain without notes.
   - the HoVer reader was trained once: now 3 seeds (0.857 ± 0.003), and its validation
     macro-F1 is computed on the two classes HoVer has (it was capped at 2/3 before);
   - the abstract compared two different readers in one sentence ("0.62 to 0.86").
+- **1 Dec, second review (my own strict correction, 12.7/20).** What changed, and why:
+  - *Aggregation was not the biggest lesson.* A4 compared the three methods at the k and T
+    tuned for noisy-OR. Each method now gets its own dev choice
+    (`scripts/reanalysis.py`, `evaluate.py best_per_method`): mean at k = 1 0.678, most
+    decisive passage 0.681, noisy-OR 0.676, and reading only the best passage 0.678
+    (McNemar p = 1.0). So there is no measurable gain from combining passages.
+  - *"Errors are in sentence selection" was wrong.* 22 of the 47 errors on claims with
+    evidence had every gold sentence read. The gold-only oracle also removes the distractor
+    passages, so session 6 adds "gold sentences + same distractors".
+  - *The contrast set edited digits inside names* (GATA-3 -> GATA-5.5): 15 of its 20 number
+    edits were not quantity edits. Version 2 uses quantities with a unit only (VitaminC
+    pairs + hand-checked Climate-FEVER edits).
+  - *A2 changed two things at once* (removing the reranker also switched the sentence
+    selector). `ClaimGuard(sentence_selector=...)` separates them; session 6 runs the 2 x 2.
+  - *Training and inference picked sentences differently* (lexical vs cross-encoder).
+    `train.sentence_selector: cross_encoder` exists now; session 6 retrains the 3 seeds with it.
+  - *Product bugs fixed, each with a test:*
+    - "Thanks to a new policy, ..." was dropped as courtesy;
+    - "Great Britain" became "Britain";
+    - "No." was checked as a claim;
+    - a bullet list became one claim;
+    - "1.250" was read as 1250 and "In 2020 100" as 2020100;
+    - "Leno." was taken for the abbreviation "no.";
+    - the public checkpoint replaced a missing verifier silently;
+    - `verify_citations` could not check that a quotation exists, and one bad item failed the
+      whole batch;
+    - the summary said "all supported" while a sentence had been skipped.
+  - *New decisions.* CONFLICT (two passages disagree) and the quantity check (UNSURE when a
+    number of the claim is not in the supporting passage). They change the decision shown to
+    the user, never the label used for the metrics.
+  - *Error analysis redone by hand, on two axes, with the three passages and the gold
+    sentences visible.* The first annotation is withdrawn (`results/annotation/README.md`).
+  - *Docker* has a full image (`--build-arg FULL=1`) and a non-root user. The weights are
+    published on the hub with a SHA-256 check. The lock file now resolves on Python 3.11.

@@ -52,13 +52,20 @@ def gold_doc_records(pipeline, claims, records) -> list[dict]:
             out.append(record)
             continue
         evidence = pipeline._verify_documents(claim.text, pipeline.corpus, [(d, 1.0) for d in gold], {})
-        out.append({**record, "evidence": [
-            {"source": e.source, "sentence_ids": e.sentence_ids, "text": e.text, "logits": e.logits} for e in evidence
-        ]})
+        out.append(
+            {
+                **record,
+                "evidence": [
+                    {"source": e.source, "sentence_ids": e.sentence_ids, "text": e.text, "logits": e.logits}
+                    for e in evidence
+                ],
+            }
+        )
     return out
 
 
 def cmd_oracle(args) -> None:
+    """Re-run the verifier on gold abstracts and on gold sentences (session 5)."""
     cfg = ev.apply_overrides(load_config(args.config), args)
     set_seed(cfg.get("seed", 13))
     pipeline = build_pipeline(cfg)
@@ -77,8 +84,12 @@ def cmd_oracle(args) -> None:
     scored = {name: ev.score(recs, k, strategy, temp) for name, recs in variants.items()}
     has_ev = np.array([bool(c.evidence) for c in claims])
     gold = scored["retrieved"]["gold"]
-    out = {"setting": {"k": k, "aggregation": strategy, "temperature": temp},
-           "n_claims": int(len(claims)), "n_with_evidence": int(has_ev.sum()), "variants": {}}
+    out = {
+        "setting": {"k": k, "aggregation": strategy, "temperature": temp},
+        "n_claims": int(len(claims)),
+        "n_with_evidence": int(has_ev.sum()),
+        "variants": {},
+    }
     ref_ok = scored["retrieved"]["pred"] == gold
     for name, s in scored.items():
         ok = s["pred"] == gold
@@ -94,15 +105,23 @@ def cmd_oracle(args) -> None:
             out["variants"][name]["errors_fixed"] = int((~ref_ok[sub] & ok[sub]).sum())
             out["variants"][name]["errors_created"] = int((ref_ok[sub] & ~ok[sub]).sum())
     save_json(Path(args.out) / "oracle.json", out)
-    write_jsonl(Path(args.out) / "oracle_predictions.jsonl", [
-        {"claim_id": r["claim_id"], "gold": r["gold"], "has_evidence": bool(h),
-         **{name: LABELS[int(scored[name]["pred"][i])] for name in scored}}
-        for i, (r, h) in enumerate(zip(records, has_ev))
-    ])
+    write_jsonl(
+        Path(args.out) / "oracle_predictions.jsonl",
+        [
+            {
+                "claim_id": r["claim_id"],
+                "gold": r["gold"],
+                "has_evidence": bool(h),
+                **{name: LABELS[int(scored[name]["pred"][i])] for name in scored},
+            }
+            for i, (r, h) in enumerate(zip(records, has_ev))
+        ],
+    )
     print(json.dumps(out, indent=1))
 
 
 def cmd_latency(args) -> None:
+    """Time per claim of each system at its own k."""
     import torch
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -112,8 +131,16 @@ def cmd_latency(args) -> None:
         systems = {t: o for t, o in systems.items() if (t or "main") in args.only}
     out = {"device": device, "torch_threads": torch.get_num_threads(), "n_claims": args.n, "systems": {}}
     for tag, overrides in systems.items():
-        ns = argparse.Namespace(**{"verifier_kind": None, "verifier_model": None, "retrieval_kind": None,
-                                   "rerank_kind": None, "load_in_4bit": False, **overrides})
+        ns = argparse.Namespace(
+            **{
+                "verifier_kind": None,
+                "verifier_model": None,
+                "retrieval_kind": None,
+                "rerank_kind": None,
+                "load_in_4bit": False,
+                **overrides,
+            }
+        )
         cfg = ev.apply_overrides(load_config(args.config), ns)
         meta = json.loads((Path(args.out) / f"pipeline{'_' + tag if tag else ''}.json").read_text())
         try:
@@ -133,7 +160,9 @@ def cmd_latency(args) -> None:
             for stage, ms in result.timings_ms.items():
                 stages.setdefault(stage, []).append(ms)
         out["systems"][tag or "main"] = {
-            "k": pipeline.top_k, "p50_ms": float(np.percentile(totals, 50)), "p95_ms": float(np.percentile(totals, 95)),
+            "k": pipeline.top_k,
+            "p50_ms": float(np.percentile(totals, 50)),
+            "p95_ms": float(np.percentile(totals, 95)),
             "stages_p50_ms": {s: float(np.percentile(v, 50)) for s, v in stages.items()},
         }
         print(tag or "main", out["systems"][tag or "main"])
@@ -145,6 +174,7 @@ def cmd_latency(args) -> None:
 
 
 def main() -> None:
+    """Command line."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["oracle", "latency"])
     ap.add_argument("--config", default="configs/default.yaml")

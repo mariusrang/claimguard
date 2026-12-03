@@ -76,5 +76,8 @@ def evaluate_rows(pipeline, rows: list[dict]) -> dict:
         # the benchmark reports the plain average over sub-datasets, so I do the same
         "mean_balanced_accuracy": float(np.mean([m["balanced_accuracy"] for m in by_dataset.values()])),
         "pooled_balanced_accuracy": balanced_accuracy(gold, pred),
-        "latency_ms_per_claim": {"p50": float(np.percentile(latencies, 50)), "p95": float(np.percentile(latencies, 95))},
+        "latency_ms_per_claim": {
+            "p50": float(np.percentile(latencies, 50)),
+            "p95": float(np.percentile(latencies, 95)),
+        },
     }

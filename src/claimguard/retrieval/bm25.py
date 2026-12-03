@@ -22,6 +22,7 @@ class BM25Index:
     """BM25 index over a list of (doc_id, text)."""
 
     def __init__(self, k1: float = 1.5, b: float = 0.75) -> None:
+        """BM25 Okapi parameters: k1 (term saturation) and b (length normalisation)."""
         self.k1 = k1
         self.b = b
         self.doc_ids: list[str] = []

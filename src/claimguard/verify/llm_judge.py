@@ -37,6 +37,7 @@ class LLMJudgeVerifier:
         model=None,
         tokenizer=None,
     ) -> None:
+        """Load the instruction-tuned LLM (optionally in 4-bit) used as a zero-shot judge."""
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -66,12 +67,11 @@ class LLMJudgeVerifier:
     def _format(self, claim: str, evidence: str) -> str:
         # cut very long evidence here, otherwise the tokenizer truncation would
         # remove the END of the prompt (the question itself)
+        """Build the chat prompt that asks the LLM for one of the three labels."""
         text = PROMPT.format(claim=claim, evidence=evidence[:6000])
         if getattr(self.tokenizer, "chat_template", None):
             messages = [{"role": "user", "content": text}]
-            return self.tokenizer.apply_chat_template(
-                messages, tokenize=False, add_generation_prompt=True
-            )
+            return self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         return text + "\nAnswer:"
 
     def predict_logits(self, pairs: list[tuple[str, str]]) -> np.ndarray:

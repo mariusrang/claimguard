@@ -94,7 +94,8 @@ def run_readers(verifier, claims, docs_of, tag: str) -> dict:
         share = max(20, 330 // max(1, len(docs)))
         short = [(t, " ".join(doc_text(t, x).split()[:share])) for t, x in docs]
         preds["independent_truncated"].append(
-            is_supported(verify_independent(verifier, c.claim, [("", x) for _, x in short], "noisy_or")))
+            is_supported(verify_independent(verifier, c.claim, [("", x) for _, x in short], "noisy_or"))
+        )
     out = {"seconds": time.perf_counter() - start}
     for name, p in preds.items():
         p = np.array(p)
@@ -104,7 +105,9 @@ def run_readers(verifier, claims, docs_of, tag: str) -> dict:
         a = np.array(out["joint"]["correct"])
         b = np.array(out[other]["correct"])
         out[f"mcnemar_joint_vs_{other}"] = mcnemar_test(a, b)
-    print(tag, {k: round(v["all"]["accuracy"]["value"], 3) for k, v in out.items() if isinstance(v, dict) and "all" in v})
+    print(
+        tag, {k: round(v["all"]["accuracy"]["value"], 3) for k, v in out.items() if isinstance(v, dict) and "all" in v}
+    )
     return out
 
 
@@ -131,7 +134,11 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     dev = load_hover(hover_dir / "hover_dev_release_v1.1.json", args.per_cell, args.seed)
-    train = load_hover(hover_dir / "hover_train_release_v1.1.json", args.train_per_cell, args.seed) if args.train_joint else []
+    train = (
+        load_hover(hover_dir / "hover_train_release_v1.1.json", args.train_per_cell, args.seed)
+        if args.train_joint
+        else []
+    )
     tfidf_file = hover_dir / "dev_tfidf_doc_retrieval_results.json"
     dev_gold = {t for c in dev for t in c.gold_titles}
     train_gold = {t for c in train for t in c.gold_titles}
@@ -151,7 +158,9 @@ def main() -> None:
         pool_kind = f"dev_gold_plus_{args.fallback_distractors}_first_articles"
     train_wiki = load_wiki(args, train_gold) if train else None  # training only, never in the pool
     coverage = sum(all(t in wiki for t in c.gold_titles) for c in dev) / len(dev)
-    print(f"{len(dev)} dev claims, {len(train)} train claims, {len(wiki)} articles loaded, gold coverage {coverage:.3f}")
+    print(
+        f"{len(dev)} dev claims, {len(train)} train claims, {len(wiki)} articles loaded, gold coverage {coverage:.3f}"
+    )
     dev = [c for c in dev if all(t in wiki for t in c.gold_titles)]  # drop the few claims with a missing article
 
     import torch
@@ -182,8 +191,16 @@ def main() -> None:
             folder = args.model_out if i == 0 else f"{args.model_out}-seed{seed}"
             t0 = time.perf_counter()
             history = train_verifier(
-                tr, val, folder, base_model=args.verifier, lr=2e-5,
-                epochs=args.epochs, batch_size=8, max_length=512, fp16=torch.cuda.is_available(), seed=seed,
+                tr,
+                val,
+                folder,
+                base_model=args.verifier,
+                lr=2e-5,
+                epochs=args.epochs,
+                batch_size=8,
+                max_length=512,
+                fp16=torch.cuda.is_available(),
+                seed=seed,
             )
             results["e3_training"]["runs"][str(seed)] = {"minutes": (time.perf_counter() - t0) / 60, "history": history}
             verifiers["hover_joint_trained" if i == 0 else f"hover_joint_trained_seed{seed}"] = folder
@@ -250,8 +267,11 @@ def main() -> None:
                 preds = []
                 for r, c in zip(retrieved[mode], dev):
                     docs = [(t, wiki.get(t)) for t in r[:k]]
-                    probs = (verify_joint(verifier, c.claim, docs) if reading == "joint"
-                             else verify_independent(verifier, c.claim, docs, "noisy_or"))
+                    probs = (
+                        verify_joint(verifier, c.claim, docs)
+                        if reading == "joint"
+                        else verify_independent(verifier, c.claim, docs, "noisy_or")
+                    )
                     preds.append(is_supported(probs))
                 preds = np.array(preds)
                 e2b[f"top{k}:{mode}+{reading}"] = by_hops(dev, gold, preds)
@@ -259,12 +279,15 @@ def main() -> None:
         # one factor at a time, the other fixed
         for mode in ("single_shot", "iterative"):
             e2b[f"top{k}:mcnemar_joint_vs_independent|{mode}"] = mcnemar_test(
-                correct[(mode, "joint")], correct[(mode, "independent_noisy_or")])
+                correct[(mode, "joint")], correct[(mode, "independent_noisy_or")]
+            )
         for reading in ("independent_noisy_or", "joint"):
             e2b[f"top{k}:mcnemar_iterative_vs_single|{reading}"] = mcnemar_test(
-                correct[("iterative", reading)], correct[("single_shot", reading)])
+                correct[("iterative", reading)], correct[("single_shot", reading)]
+            )
         e2b[f"top{k}:mcnemar_best_vs_claimguard"] = mcnemar_test(
-            correct[("iterative", "joint")], correct[("single_shot", "independent_noisy_or")])
+            correct[("iterative", "joint")], correct[("single_shot", "independent_noisy_or")]
+        )
     results["e2b_end_to_end"] = e2b
     save_json(out_dir / "multihop.json", results)
     plot(results, out_dir / "figures" / "multihop.png")
@@ -290,8 +313,14 @@ def plot(results: dict, path: Path) -> None:
             continue
         for reading, style in (("independent_noisy_or", "--"), ("joint", "-")):
             ys = [results["e1_gold"][key][reading][h]["accuracy"]["value"] for h in hops]
-            ax1.plot(xs, ys, style, marker="o", color=colors[key],
-                     label=f"{label}, {'one by one' if style == '--' else 'together'}")
+            ax1.plot(
+                xs,
+                ys,
+                style,
+                marker="o",
+                color=colors[key],
+                label=f"{label}, {'one by one' if style == '--' else 'together'}",
+            )
     ax1.set(xlabel="number of hops", ylabel="accuracy (gold articles)", xticks=xs, ylim=(0.3, 1.0))
     ax1.axhline(0.5, color="grey", lw=0.8)
     ax1.legend(fontsize=7, ncol=2, loc="lower left")

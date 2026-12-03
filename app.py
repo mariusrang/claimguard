@@ -25,6 +25,7 @@ import inspect
 import os
 import sys
 import time
+import traceback
 from pathlib import Path
 
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")  # no telemetry, set before importing gradio
@@ -46,11 +47,28 @@ VERDICT_TEXT = {
     "REFUTED": "Contradicted by the sources",
     "NEI": "Not in the sources",
     "UNCERTAIN": "Unsure, check it yourself",
+    "CONFLICT": "The sources disagree, read both passages",
     "NOT_CHECKED": "Not checked, read it yourself",
+    "INVALID": "Not checked (invalid input)",
 }
-SHORT = {"SUPPORTED": "Supported", "REFUTED": "Contradicted", "NEI": "Not in the sources", "UNCERTAIN": "Unsure",
-         "NOT_CHECKED": "Not checked"}
-CSS_CLASS = {"SUPPORTED": "ok", "REFUTED": "no", "NEI": "na", "UNCERTAIN": "un", "NOT_CHECKED": "nc"}
+SHORT = {
+    "SUPPORTED": "Supported",
+    "REFUTED": "Contradicted",
+    "NEI": "Not in the sources",
+    "UNCERTAIN": "Unsure",
+    "CONFLICT": "Sources disagree",
+    "NOT_CHECKED": "Not checked",
+    "INVALID": "Invalid",
+}
+CSS_CLASS = {
+    "SUPPORTED": "ok",
+    "REFUTED": "no",
+    "NEI": "na",
+    "UNCERTAIN": "un",
+    "CONFLICT": "cf",
+    "NOT_CHECKED": "nc",
+    "INVALID": "nc",
+}
 
 
 OFFLINE_NOTE = (
@@ -73,14 +91,16 @@ def load_pipeline() -> tuple[ClaimGuard, str]:
         if cfg.get("verifier", {}).get("kind") == "lexical":
             note = OFFLINE_NOTE.format(n=len(pipeline.corpus))
         elif getattr(pipeline.verifier, "fallback_from", ""):
-            note = (f"Your fine-tuned verifier ({pipeline.verifier.fallback_from}) was not found: this page "
-                    f"runs the public zero-shot checkpoint {pipeline.verifier.name} instead.")
+            note = (
+                f"Your fine-tuned verifier ({pipeline.verifier.fallback_from}) was not found: this page "
+                f"runs the public zero-shot checkpoint {pipeline.verifier.name} instead."
+            )
         return pipeline, note
-    except Exception as err:  # no internet, missing checkpoint... the demo should still start
+    except (OSError, ImportError, RuntimeError, ValueError, KeyError) as err:
+        # missing weights or data, no internet... the page still starts, and says why
         print(f"[claimguard] full system not loaded: {type(err).__name__}: {err}", file=sys.stderr)
         pipeline = build_pipeline(load_config("configs/offline.yaml"))
-        note = (f"The full system could not be loaded ({type(err).__name__}). "
-                + OFFLINE_NOTE.format(n=len(pipeline.corpus)))
+        note = f"The full system could not be loaded: {err} " + OFFLINE_NOTE.format(n=len(pipeline.corpus))
         return pipeline, note
 
 
@@ -103,12 +123,14 @@ FACTS = model_facts()
 
 
 def model_sentence() -> str:
+    """Name, parameters and size of the verifier, in one sentence."""
     if FACTS["params_m"] is None:
         return f"Verifier: {FACTS['name']} (rule-based baseline, no neural model, confidence not calibrated)."
     return f"Verifier: {FACTS['name']}, {FACTS['params_m']:.0f}M parameters, {FACTS['size_mb']:.0f} MB."
 
 
 def footer(total_ms: float, timings: dict) -> str:
+    """Inference time per step and model size, shown under every result."""
     steps = ", ".join(f"{k} {v:.0f} ms" for k, v in timings.items())
     return (
         f"<p class='cg-foot'>Checked in {total_ms:.0f} ms ({steps}). Inference time includes retrieval. "
@@ -170,15 +192,16 @@ def word_diff(claim: str, source: str) -> str:
     norm = lambda w: w.lower().strip(".,;:!?()")  # noqa: E731
 
     def content(w: str) -> bool:
+        """True for the words worth marking in the diff (numbers, words of 4+ letters)."""
         return any(c.isdigit() for c in w) or (len(norm(w)) >= 4 and bool(tokenize(w)))
 
     a_words, b_words = claim.split(), source.split()
     a_set, b_set = {norm(w) for w in a_words}, {norm(w) for w in b_words}
 
     def render(words, other, tag):
+        """One line of the diff, with the words missing on the other side marked."""
         return " ".join(
-            f"<{tag}>{html.escape(w)}</{tag}>" if content(w) and norm(w) not in other else html.escape(w)
-            for w in words
+            f"<{tag}>{html.escape(w)}</{tag}>" if content(w) and norm(w) not in other else html.escape(w) for w in words
         )
 
     return (
@@ -209,21 +232,30 @@ def message(text: str, kind: str = "error") -> str:
 
 def summary_bar(results: list[ClaimResult], ignored: list[dict] | None = None) -> str:
     """One sentence + a thin bar with the share of each verdict. Nothing is hidden: sentences
-    that could not be checked are counted as things to review, ignored ones are listed."""
+    that could not be checked are counted as things to review, and the sentences that were
+    skipped (questions, courtesy) are named, so the page never says "all supported" while
+    part of the answer was not read."""
     counts = {k: sum(r.decision == k for r in results) for k in VERDICT_TEXT}
     n = len(results)
     flagged = n - counts["SUPPORTED"]
-    parts = []
-    if counts["REFUTED"]:
-        parts.append(f"{counts['REFUTED']} contradicted")
-    if counts["NEI"]:
-        parts.append(f"{counts['NEI']} not in the sources")
-    if counts["UNCERTAIN"]:
-        parts.append(f"{counts['UNCERTAIN']} unsure")
-    if counts["NOT_CHECKED"]:
-        parts.append(f"{counts['NOT_CHECKED']} not checked")
-    if flagged == 0:
+    words = {
+        "REFUTED": "contradicted",
+        "NEI": "not in the sources",
+        "UNCERTAIN": "unsure",
+        "CONFLICT": "with sources that disagree",
+        "NOT_CHECKED": "not checked",
+        "INVALID": "invalid",
+    }
+    parts = [f"{counts[k]} {w}" for k, w in words.items() if counts[k]]
+    n_ignored = len(ignored or [])
+    if flagged == 0 and n_ignored == 0:
         sentence = f"All {n} claims are supported by your sources."
+    elif flagged == 0:
+        sentence = (
+            f"The {n} checked claims are supported by your sources; {n_ignored} "
+            f"sentence{'s were' if n_ignored > 1 else ' was'} skipped (listed below), read "
+            f"{'them' if n_ignored > 1 else 'it'} yourself."
+        )
     else:
         sentence = f"{n} claims, {flagged} to review: " + ", ".join(parts) + "."
     segments = "".join(
@@ -233,10 +265,9 @@ def summary_bar(results: list[ClaimResult], ignored: list[dict] | None = None) -
     )
     skipped = ""
     if ignored:
-        listed = "; ".join(f"\u201c{html.escape(i['sentence'])}\u201d" for i in ignored)
-        skipped = f"<p class='cg-ignored'>Not statements, so not checked: {listed}.</p>"
-    return (f"<div class='cg-summary'><p>{html.escape(sentence)}</p><div class='cg-bar'>{segments}</div>"
-            f"{skipped}</div>")
+        listed = "; ".join(f"\u201c{html.escape(i['sentence'])}\u201d ({html.escape(i['reason'])})" for i in ignored)
+        skipped = f"<p class='cg-ignored'>Skipped, not checked: {listed}.</p>"
+    return f"<div class='cg-summary'><p>{html.escape(sentence)}</p><div class='cg-bar'>{segments}</div>{skipped}</div>"
 
 
 def annotated_page(answer_results: list[ClaimResult]) -> str:
@@ -244,12 +275,9 @@ def annotated_page(answer_results: list[ClaimResult]) -> str:
     text, notes = [], []
     for i, r in enumerate(answer_results, start=1):
         cls = CSS_CLASS[r.decision]
-        text.append(
-            f"<span class='claim {cls}'>{html.escape(r.claim)}"
-            f"<sup>{i}</sup></span>"
-        )
+        text.append(f"<span class='claim {cls}'>{html.escape(r.claim)}<sup>{i}</sup></span>")
         ev = best_evidence(r)
-        if r.decision == "NOT_CHECKED":
+        if r.decision in ("NOT_CHECKED", "INVALID"):
             quote = f"<blockquote class='faint'>{html.escape(r.note.capitalize())}: read this sentence yourself.</blockquote>"
         elif ev is None:
             quote = "<blockquote>No passage of the sources is related to this claim.</blockquote>"
@@ -263,10 +291,15 @@ def annotated_page(answer_results: list[ClaimResult]) -> str:
             label = "Closest passage" if r.decision == "NEI" else "Passage read by the model"
             passage = mark_passage(ev.text, sent, r.claim)
             body += f"<blockquote class='{'faint' if r.decision == 'NEI' else ''}'><span class='lbl'>{label}:</span> {passage}</blockquote>"
-            quote = f"{body}<cite>{html.escape(ev.source)}</cite>"
+            why = f"<p class='cg-why'>{html.escape(r.note.capitalize())}.</p>" if r.note else ""
+            quote = f"{why}{body}<cite>{html.escape(ev.source)}</cite>"
         notes.append(
             f"<li class='{cls}'><div class='note-head'><b>{i}</b> {SHORT[r.decision]}"
-            + ("" if r.decision == "NOT_CHECKED" else f"<span class='conf'>{r.confidence:.0%} confidence</span>")
+            + (
+                ""
+                if r.decision in ("NOT_CHECKED", "INVALID")
+                else f"<span class='conf'>{r.confidence:.0%} confidence</span>"
+            )
             + f"</div>{quote}</li>"
         )
     return (
@@ -288,14 +321,17 @@ def check_answer_ui(answer: str, sources_text: str, sources_file: str | None, th
         total_ms = (time.perf_counter() - start) * 1000
     except InvalidInputError as err:
         return message(str(err)), "", []
-    except Exception as err:  # never show a stack trace to the user
-        return message(f"The check failed ({type(err).__name__}). Try a shorter text."), "", []
+    except Exception as err:  # unexpected bug: full trace in the terminal, short message on the page
+        traceback.print_exc()
+        return message(f"The check failed ({type(err).__name__}: {err})."), "", []
     timings: dict = {}
     for r in results:
         for k, v in r.timings_ms.items():
             timings[k] = timings.get(k, 0.0) + v
-    rows = [[i, r.claim, SHORT[r.decision], "-" if r.decision == "NOT_CHECKED" else f"{r.confidence:.0%}"]
-            for i, r in enumerate(results, start=1)]
+    rows = [
+        [i, r.claim, SHORT[r.decision], "-" if r.decision == "NOT_CHECKED" else f"{r.confidence:.0%}"]
+        for i, r in enumerate(results, start=1)
+    ]
     summary = summary_bar(results, PIPELINE.ignored_sentences(answer))
     return summary, annotated_page(results) + footer(total_ms, timings), rows
 
@@ -304,6 +340,7 @@ def check_answer_ui(answer: str, sources_text: str, sources_file: str | None, th
 
 
 def probability_bars(result: ClaimResult) -> str:
+    """The three class probabilities as bars."""
     rows = []
     for label, p in zip(LABELS, result.probs):
         rows.append(
@@ -315,6 +352,7 @@ def probability_bars(result: ClaimResult) -> str:
 
 
 def claim_card(result: ClaimResult) -> str:
+    """Verdict card of the claim tab: claim, verdict, probabilities, passages read."""
     cls = CSS_CLASS[result.decision]
     best = best_evidence(result)
     passages = []
@@ -327,12 +365,23 @@ def claim_card(result: ClaimResult) -> str:
             f"<div class='src'>{html.escape(e.source)}{title}{tag}</div>"
             f"<p>{mark_shared_words(e.text, result.claim)}</p></li>"
         )
-    abstain = (
-        f"<p class='cg-note'>Confidence is below the {result.threshold:.0%} threshold, "
-        f"so ClaimGuard does not decide. Its best guess was: {SHORT[result.label].lower()}.</p>"
-        if result.decision == "UNCERTAIN"
-        else ""
-    )
+    if result.decision == "UNCERTAIN" and result.note:
+        abstain = (
+            f"<p class='cg-note'>The model leans towards {SHORT[result.label].lower()}, but "
+            f"{html.escape(result.note)}. Check this number yourself.</p>"
+        )
+    elif result.decision == "UNCERTAIN":
+        abstain = (
+            f"<p class='cg-note'>Confidence is below the {result.threshold:.0%} threshold, "
+            f"so ClaimGuard does not decide. Its best guess was: {SHORT[result.label].lower()}.</p>"
+        )
+    elif result.decision == "CONFLICT":
+        abstain = (
+            f"<p class='cg-note'>One passage supports the claim and another contradicts it "
+            f"(the combined score leans towards {SHORT[result.label].lower()}). Read both.</p>"
+        )
+    else:
+        abstain = ""
     return (
         f"<div class='cg-card'><p class='cg-claim'><span class='claim {cls}'>{html.escape(result.claim)}</span></p>"
         f"<p class='cg-verdict {cls}'>{VERDICT_TEXT[result.decision]}, {result.confidence:.0%} confidence</p>"
@@ -341,8 +390,8 @@ def claim_card(result: ClaimResult) -> str:
     )
 
 
-def verify_claim_ui(claim: str, sources_text: str, sources_file: str | None, threshold: float, top_k: int):
-    """Handler of tab 2: the verdict card, the probabilities (for the Label) and the footer."""
+def verify_claim_ui(claim: str, sources_text: str, sources_file: str | None, threshold: float, top_k: int) -> str:
+    """Handler of the claim tab: the verdict card (with the probabilities) and the footer."""
     try:
         sources = read_sources(sources_text, sources_file)
         start = time.perf_counter()
@@ -350,11 +399,11 @@ def verify_claim_ui(claim: str, sources_text: str, sources_file: str | None, thr
         result = PIPELINE.verify_claim(claim, sources, threshold=float(threshold), top_k=int(top_k))
         total_ms = (time.perf_counter() - start) * 1000
     except InvalidInputError as err:
-        return message(str(err)), {}
-    except Exception as err:
-        return message(f"The check failed ({type(err).__name__})."), {}
-    scores = {SHORT[name]: float(p) for name, p in zip(LABELS, result.probs)}
-    return claim_card(result) + footer(total_ms, result.timings_ms), scores
+        return message(str(err))
+    except Exception as err:  # unexpected bug: full trace in the terminal, short message on the page
+        traceback.print_exc()
+        return message(f"The check failed ({type(err).__name__}: {err}).")
+    return claim_card(result) + footer(total_ms, result.timings_ms)
 
 
 # ---------------------------------------------------------------- tab 3: audit log
@@ -366,8 +415,13 @@ def audit_ui():
         return [], None
     records = PIPELINE.audit.tail(50)
     rows = [
-        [r["timestamp"].replace("T", " ")[:16], r["claim"][:140], SHORT.get(r["decision"], r["decision"]),
-         f"{r['confidence']:.0%}", r["model_version"]]
+        [
+            r["timestamp"].replace("T", " ")[:16],
+            r["claim"][:140],
+            SHORT.get(r["decision"], r["decision"]),
+            f"{r['confidence']:.0%}",
+            r["model_version"],
+        ]
         for r in reversed(records)
     ]
     path = str(PIPELINE.audit.path) if PIPELINE.audit.path.exists() else None
@@ -432,6 +486,12 @@ CSS = """
 .cg-bar .seg.nc { background: repeating-linear-gradient(90deg, var(--na) 0 4px, transparent 4px 7px); }
 .cg-margin li.nc .note-head b { background: var(--na); }
 .cg-ignored { font-size: 13px; color: var(--soft); margin: 8px 0 0; }
+.claim.cf { text-decoration-color: var(--un); text-decoration-style: double; text-decoration-thickness: 2px; }
+.cg-bar .seg.cf { background: repeating-linear-gradient(90deg, var(--un) 0 6px, var(--no) 6px 12px); }
+.cg-margin li.cf .note-head b { background: var(--un); }
+.cg-verdict.cf { color: var(--un); }
+.cg-passages li.best.cf { border-color: var(--un); }
+.cg-why { font-size: 13px; color: var(--ink); margin: 4px 0 0; }
 .dim { color: #8A93A3; }
 .lbl { font-family: 'Public Sans', sans-serif; font-size: 11.5px; color: var(--soft); }
 .claim sup { font-family: 'Public Sans', sans-serif; font-size: 11px; font-weight: 700; margin-left: 2px; color: var(--soft); }
@@ -502,8 +562,9 @@ footer { display: none !important; }
 """
 
 THEME = gr.themes.Base(
-    font=[gr.themes.GoogleFont("Public Sans"), "system-ui", "sans-serif"],
-    font_mono=[gr.themes.GoogleFont("IBM Plex Mono"), "monospace"],
+    # local fonts only: the page makes no request to a third-party font server
+    font=["Public Sans", "Segoe UI", "system-ui", "sans-serif"],
+    font_mono=["JetBrains Mono", "Consolas", "ui-monospace", "monospace"],
 ).set(
     body_background_fill=PAPER,
     body_text_color=INK,
@@ -521,14 +582,8 @@ THEME = gr.themes.Base(
     button_small_radius="2px",
     slider_color=INK,
 )
-HEAD = (
-    "<link rel='preconnect' href='https://fonts.googleapis.com'>"
-    "<link href='https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600"
-    "&family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap' rel='stylesheet'>"
-)
-CORPUS_HINT = (
-    f"Leave empty to search the {len(PIPELINE.corpus):,} indexed documents"
-    + (" (SciFact abstracts)." if len(PIPELINE.corpus) > 1000 else " (offline sample).")
+CORPUS_HINT = f"Leave empty to search the {len(PIPELINE.corpus):,} indexed documents" + (
+    " (SciFact abstracts)." if len(PIPELINE.corpus) > 1000 else " (offline sample)."
 )
 LEGEND = (
     "<div class='cg-legend'>"
@@ -536,6 +591,7 @@ LEGEND = (
     "<span><span class='claim no'>double</span> contradicted</span>"
     "<span><span class='claim na'>dashed</span> not in the sources</span>"
     "<span><span class='claim un'>dotted</span> unsure</span>"
+    "<span><span class='claim cf'>double amber</span> sources disagree</span>"
     "<span><span class='claim nc'>wavy</span> not checked</span></div>"
 )
 EMPTY_ANSWER = (
@@ -552,7 +608,7 @@ FORCE_LIGHT = """() => {
     window.location.replace(url.href);
   }
 }"""
-_STYLE = {"theme": THEME, "css": CSS, "head": HEAD, "js": FORCE_LIGHT}
+_STYLE = {"theme": THEME, "css": CSS, "js": FORCE_LIGHT}
 _BLOCKS_STYLE = {k: v for k, v in _STYLE.items() if k in inspect.signature(gr.Blocks.__init__).parameters}
 _LAUNCH_STYLE = {k: v for k, v in _STYLE.items() if k not in _BLOCKS_STYLE}
 
@@ -567,45 +623,53 @@ with gr.Blocks(title="ClaimGuard", **_BLOCKS_STYLE) as demo:
     if STARTUP_NOTE:
         gr.HTML(f"<div class='cg-startup'>{html.escape(STARTUP_NOTE)}</div>")
 
-    with gr.Tabs(selected=os.environ.get("CLAIMGUARD_PREVIEW", "claim")):
+    with gr.Tabs(selected="claim"):
         with gr.Tab("Check one claim", id="claim"):
-            examples = {text[:90] + ("..." if len(text) > 90 else ""): (text, src)
-                        for text, src in corpus_examples() + [[EXAMPLE_CLAIM, SOURCE_EXAMPLE]]}
+            examples = {
+                text[:90] + ("..." if len(text) > 90 else ""): (text, src)
+                for text, src in corpus_examples() + [[EXAMPLE_CLAIM, SOURCE_EXAMPLE]]
+            }
             with gr.Row(equal_height=False):
                 with gr.Column(scale=4, min_width=300, elem_classes="cg-inputs"):
                     claim_in = gr.Textbox(label="Claim", lines=2, placeholder="One factual sentence")
-                    src_in = gr.Textbox(label="Source documents (optional)", lines=5,
-                                        placeholder=CORPUS_HINT)
+                    src_in = gr.Textbox(label="Source documents (optional)", lines=5, placeholder=CORPUS_HINT)
                     pick = gr.Dropdown(list(examples), label="Or pick an example", value=None)
                     btn = gr.Button("Check the claim", variant="primary")
                     with gr.Accordion("More options", open=False):
-                        src_file = gr.File(label="Sources as a .txt file", file_types=[".txt", ".md"],
-                                           type="filepath", height=90)
-                        thr = gr.Slider(0.0, 0.95, value=PIPELINE.threshold, step=0.05,
-                                        label="Say \"unsure\" below this confidence")
+                        src_file = gr.File(
+                            label="Sources as a .txt file", file_types=[".txt", ".md"], type="filepath", height=90
+                        )
+                        thr = gr.Slider(
+                            0.0, 0.95, value=PIPELINE.threshold, step=0.05, label='Say "unsure" below this confidence'
+                        )
                         topk = gr.Slider(1, 10, value=PIPELINE.top_k, step=1, label="Passages to read")
                 with gr.Column(scale=7, min_width=380):
                     card = gr.HTML(EMPTY_CLAIM)
-                    probs = gr.State()  # the probabilities are already drawn in the card
             pick.change(lambda key: examples.get(key, ("", "")), pick, [claim_in, src_in])
-            btn.click(verify_claim_ui, [claim_in, src_in, src_file, thr, topk], [card, probs])
+            btn.click(verify_claim_ui, [claim_in, src_in, src_file, thr, topk], card)
 
         with gr.Tab("Check an AI answer (extension)", id="answer"):
             with gr.Row(equal_height=False):
                 with gr.Column(scale=4, min_width=300, elem_classes="cg-inputs"):
-                    answer_in = gr.Textbox(label="Answer written by an AI", lines=6,
-                                           placeholder="Paste the answer of a chatbot here")
-                    src2_in = gr.Textbox(label="Source documents", lines=6,
-                                         placeholder="Paste the documents the answer should rely on. "
-                                                     "Leave a blank line between two documents.")
+                    answer_in = gr.Textbox(
+                        label="Answer written by an AI", lines=6, placeholder="Paste the answer of a chatbot here"
+                    )
+                    src2_in = gr.Textbox(
+                        label="Source documents",
+                        lines=6,
+                        placeholder="Paste the documents the answer should rely on. "
+                        "Leave a blank line between two documents.",
+                    )
                     with gr.Row():
                         ex2 = gr.Button("Load an example", variant="secondary")
                         btn2 = gr.Button("Check the answer", variant="primary")
                     with gr.Accordion("More options", open=False):
-                        src2_file = gr.File(label="Sources as a .txt file", file_types=[".txt", ".md"],
-                                            type="filepath", height=90)
-                        thr2 = gr.Slider(0.0, 0.95, value=PIPELINE.threshold, step=0.05,
-                                         label="Say \"unsure\" below this confidence")
+                        src2_file = gr.File(
+                            label="Sources as a .txt file", file_types=[".txt", ".md"], type="filepath", height=90
+                        )
+                        thr2 = gr.Slider(
+                            0.0, 0.95, value=PIPELINE.threshold, step=0.05, label='Say "unsure" below this confidence'
+                        )
                 with gr.Column(scale=7, min_width=380):
                     summary = gr.HTML()
                     page = gr.HTML(EMPTY_ANSWER)
@@ -622,17 +686,11 @@ with gr.Blocks(title="ClaimGuard", **_BLOCKS_STYLE) as demo:
                 f"so any decision can be traced later. {html.escape(model_sentence())}</p>"
             )
             refresh = gr.Button("Show the latest verdicts")
-            log_table = gr.Dataframe(headers=["time (UTC)", "claim", "verdict", "confidence", "model version"], wrap=True)
+            log_table = gr.Dataframe(
+                headers=["time (UTC)", "claim", "verdict", "confidence", "model version"], wrap=True
+            )
             log_file = gr.File(label="Full log (JSONL)")
             refresh.click(audit_ui, [], [log_table, log_file])
-
-    # used to take screenshots of a filled page (CLAIMGUARD_PREVIEW=answer or claim)
-    if os.environ.get("CLAIMGUARD_PREVIEW") == "answer":
-        demo.load(lambda: (ANSWER_EXAMPLE, SOURCE_EXAMPLE, *check_answer_ui(ANSWER_EXAMPLE, SOURCE_EXAMPLE, None, 0.0)),
-                  None, [answer_in, src2_in, summary, page, table])
-    elif os.environ.get("CLAIMGUARD_PREVIEW") == "claim":
-        demo.load(lambda: (EXAMPLE_CLAIM, SOURCE_EXAMPLE, *verify_claim_ui(EXAMPLE_CLAIM, SOURCE_EXAMPLE, None, 0.0, 3)),
-                  None, [claim_in, src_in, card, probs])
 
 
 if __name__ == "__main__":

@@ -25,9 +25,11 @@ class LexicalVerifier:
     name = "lexical-rules"
 
     def __init__(self, overlap_threshold: float = 0.5) -> None:
+        """Rule-based verifier: no model, no parameter."""
         self.overlap_threshold = overlap_threshold
 
     def _one(self, claim: str, evidence: str) -> np.ndarray:
+        """Logits for one (claim, evidence) pair from numbers, negation and word overlap."""
         claim_tokens = set(tokenize(claim))
         evid_tokens = set(tokenize(evidence))
         overlap = len(claim_tokens & evid_tokens) / max(len(claim_tokens), 1)

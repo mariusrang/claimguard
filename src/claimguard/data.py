@@ -37,6 +37,7 @@ class Document:
 
     @property
     def text(self) -> str:
+        """Title and sentences joined in one string (what the retrievers index)."""
         body = " ".join(self.sentences)
         return f"{self.title}. {body}" if self.title else body
 
@@ -169,6 +170,10 @@ def ensure_processed_sample(root: str | Path = ".") -> Path:
             ("preprocess.py", ["--raw", str(root / "data" / "sample"), "--out", str(out)]),
             ("build_contrast_set.py", ["--data", str(out)]),
         ):
-            subprocess.run([sys.executable, str(root / "data" / "scripts" / script), *args],
-                           check=True, cwd=root, stdout=subprocess.DEVNULL)
+            subprocess.run(
+                [sys.executable, str(root / "data" / "scripts" / script), *args],
+                check=True,
+                cwd=root,
+                stdout=subprocess.DEVNULL,
+            )
     return out

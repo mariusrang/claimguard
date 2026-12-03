@@ -10,6 +10,7 @@ Two ways to use it:
 from __future__ import annotations
 
 import hashlib
+import os
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -21,6 +22,7 @@ from claimguard.aggregate import aggregate
 from claimguard.audit import AuditLogger
 from claimguard.data import Document, load_corpus
 from claimguard.decompose import analyse_answer
+from claimguard.guards import conflicting_passages, quantity_problem
 from claimguard.retrieval.bm25 import BM25Index
 from claimguard.retrieval.rerank import LexicalReranker, rerank
 from claimguard.text import split_sentences
@@ -34,11 +36,17 @@ class InvalidInputError(ValueError):
     """Raised when the user input cannot be processed (empty, too long...)."""
 
 
-def validate_text(text: object, max_chars: int, what: str = "text") -> str:
-    """Clean and check a user input, raise InvalidInputError with a clear message."""
+def validate_text(text: object, max_chars: int, what: str = "text", keep_lines: bool = False) -> str:
+    """Clean and check a user input, raise InvalidInputError with a clear message.
+
+    keep_lines=True keeps the line breaks (an answer can be a bullet list, and each bullet
+    is a separate claim); the spaces inside each line are still normalised."""
     if not isinstance(text, str):
         raise InvalidInputError(f"The {what} must be text.")
-    text = " ".join(text.split())
+    if keep_lines:
+        text = "\n".join(" ".join(line.split()) for line in text.replace("\r\n", "\n").split("\n")).strip()
+    else:
+        text = " ".join(text.split())
     if not text:
         raise InvalidInputError(f"The {what} is empty.")
     if len(text) > max_chars:
@@ -66,9 +74,12 @@ class ClaimResult:
     """Final verdict for one claim."""
 
     claim: str
-    label: str  # SUPPORTED / REFUTED / NEI (the model's best guess)
+    label: str  # SUPPORTED / REFUTED / NEI (the model's best guess, used for all the metrics)
     confidence: float
-    decision: str  # same as label, or UNCERTAIN if confidence < threshold
+    # what the user sees: the label, or UNCERTAIN (confidence < threshold, or a quantity of
+    # the claim is not in the supporting passage), CONFLICT (one passage supports, another
+    # contradicts), NOT_CHECKED (sentence too short) or INVALID (bad input in a batch)
+    decision: str
     probs: list[float]
     threshold: float
     evidence: list[Evidence] = field(default_factory=list)
@@ -110,10 +121,17 @@ class ClaimGuard:
         n_sentences: int = 3,
         depth: int = 50,
         audit: AuditLogger | None = None,
+        sentence_selector=None,
+        guards: bool = True,
     ) -> None:
+        """Keep the components and the settings chosen on dev (see build_pipeline)."""
         self.verifier = verifier
-        self.reranker = reranker  # can be None (ablation "no reranker")
-        self.sentence_selector = reranker or LexicalReranker()
+        self.reranker = reranker  # document reranker, can be None (ablation "no reranker")
+        # model that picks the best sentences inside each document. It is a separate
+        # argument so the "no reranker" ablation can keep the same sentence selection
+        # (before, removing the reranker also changed the sentence selector: 2 changes at once)
+        self.sentence_selector = sentence_selector or reranker or LexicalReranker()
+        self.guards = guards  # quantity and conflict checks (src/claimguard/guards.py)
         self.retriever = retriever
         self.corpus = corpus or {}
         self.aggregation = aggregation
@@ -136,8 +154,9 @@ class ClaimGuard:
         files change even when the folder name stays the same."""
         name = getattr(self.verifier, "name", type(self.verifier).__name__)
         weights = getattr(self.verifier, "weights_sha", "")
+        fallback = ";PUBLIC_FALLBACK" if getattr(self.verifier, "fallback_from", "") else ""
         return (
-            f"claimguard={__version__};verifier={name}{'@' + weights if weights else ''};"
+            f"claimguard={__version__};verifier={name}{'@' + weights if weights else ''}{fallback};"
             f"agg={self.aggregation};T={self.temperature:.3f};threshold={threshold:.2f};top_k={top_k}"
         )
 
@@ -180,15 +199,32 @@ class ClaimGuard:
         ]
 
     def _finish(
-        self, claim: str, evidence: list[Evidence], retrieved: list[str], timings: dict, mode: str,
-        threshold: float | None = None, top_k: int = 0,
+        self,
+        claim: str,
+        evidence: list[Evidence],
+        retrieved: list[str],
+        timings: dict,
+        mode: str,
+        threshold: float | None = None,
+        top_k: int = 0,
     ) -> ClaimResult:
         """Step 5: aggregate, apply the abstention threshold, write the audit log."""
         threshold = self.threshold if threshold is None else threshold
-        probs = aggregate(np.array([e.probs for e in evidence]).reshape(-1, 3), self.aggregation)
+        passage_probs = np.array([e.probs for e in evidence]).reshape(-1, 3)
+        probs = aggregate(passage_probs, self.aggregation)
         idx = int(probs.argmax())
         confidence = float(probs[idx])
-        decision = LABELS[idx] if confidence >= threshold else "UNCERTAIN"
+        decision, note = LABELS[idx], ""
+        if confidence < threshold:
+            decision = "UNCERTAIN"
+        elif self.guards and conflicting_passages(passage_probs):
+            decision = "CONFLICT"
+            note = "one passage supports the sentence and another contradicts it: read both"
+        elif self.guards and LABELS[idx] == "SUPPORTED":
+            supporting = [e.text for e in evidence if int(np.argmax(e.probs)) == 0] or [e.text for e in evidence]
+            problem = quantity_problem(claim, supporting)
+            if problem:
+                decision, note = "UNCERTAIN", problem
         result = ClaimResult(
             claim=claim,
             label=LABELS[idx],
@@ -201,17 +237,26 @@ class ClaimGuard:
             timings_ms={k: round(v, 2) for k, v in timings.items()},
             top_k=top_k or len(evidence),
             model_version=self.version_for(threshold, top_k or len(evidence)),
+            note=note,
         )
         if self.audit is not None:
             self.audit.log(result.to_dict(), mode=mode)
         return result
 
-    def _not_checked(self, sentence: str, reason: str, threshold: float | None) -> ClaimResult:
-        """A sentence of an answer that was not verified: reported, never dropped silently."""
+    def _not_checked(
+        self, sentence: str, reason: str, threshold: float | None, decision: str = "NOT_CHECKED"
+    ) -> ClaimResult:
+        """A sentence that was not verified (too short, or an invalid item of a batch):
+        it is reported with the reason, never dropped silently."""
         threshold = self.threshold if threshold is None else threshold
         result = ClaimResult(
-            claim=sentence, label="NOT_CHECKED", confidence=0.0, decision="NOT_CHECKED",
-            probs=[0.0, 0.0, 0.0], threshold=threshold, note=reason,
+            claim=sentence,
+            label=decision,
+            confidence=0.0,
+            decision=decision,
+            probs=[0.0, 0.0, 0.0],
+            threshold=threshold,
+            note=reason,
             model_version=self.version_for(threshold, 0),
         )
         if self.audit is not None:
@@ -221,8 +266,12 @@ class ClaimGuard:
     # ---- public API ----
 
     def verify_claim(
-        self, claim: str, sources: list[str] | None = None, threshold: float | None = None,
-        top_k: int | None = None, min_words: int = 3,
+        self,
+        claim: str,
+        sources: list[str] | None = None,
+        threshold: float | None = None,
+        top_k: int | None = None,
+        min_words: int = 3,
     ) -> ClaimResult:
         """Verify one claim against the indexed corpus, or against `sources` if given.
 
@@ -266,7 +315,10 @@ class ClaimGuard:
         return self._finish(claim, evidence, [], timings, mode)
 
     def verify_answer(
-        self, answer: str, sources: list[str] | None = None, threshold: float | None = None,
+        self,
+        answer: str,
+        sources: list[str] | None = None,
+        threshold: float | None = None,
         top_k: int | None = None,
     ) -> list[ClaimResult]:
         """Split an LLM answer into sentences and verify each factual one.
@@ -274,7 +326,7 @@ class ClaimGuard:
         Every statement comes back: a sentence too short to check gets the decision
         NOT_CHECKED (it counts as something to review). Questions and courtesy sentences
         ("Hope this helps!") are skipped; ignored_sentences() lists them."""
-        answer = validate_text(answer, MAX_ANSWER_CHARS, "answer")
+        answer = validate_text(answer, MAX_ANSWER_CHARS, "answer", keep_lines=True)
         segments = analyse_answer(answer)
         if not any(s.status != "ignored" for s in segments):
             raise InvalidInputError("No factual statement was found in this text.")
@@ -294,17 +346,46 @@ class ClaimGuard:
     def verify_citations(self, items: list[dict]) -> list[ClaimResult]:
         """Check that each cited passage really supports its sentence.
 
-        items = [{"sentence": "...", "cited_text": "..."}]. Useful when the LLM
-        already gives citations: no need to search again, just check them.
+        items = [{"sentence": "...", "cited_text": "...", "source": "... (optional)"}].
+        Useful when the LLM already gives citations: no need to search again.
+
+        - If "source" (the full cited document) is given, the cited text must really be in it:
+          a quotation that is not in the document gives INVALID, whatever the verifier says.
+        - A bad item gives an INVALID result with the reason; the other items are still checked.
         """
-        if not items:
+        if not isinstance(items, list) or not items:
             raise InvalidInputError("No citation to check.")
         results = []
-        for item in items:
-            if not isinstance(item, dict) or "sentence" not in item or "cited_text" not in item:
-                raise InvalidInputError("Each item needs a 'sentence' and a 'cited_text'.")
-            results.append(self.verify_with_evidence(item["sentence"], [item["cited_text"]], mode="verify_citation"))
+        for n, item in enumerate(items, start=1):
+            sentence = item.get("sentence") if isinstance(item, dict) else None
+            cited = item.get("cited_text") if isinstance(item, dict) else None
+            label = sentence if isinstance(sentence, str) and sentence.strip() else f"item {n}"
+            if not isinstance(sentence, str) or not sentence.strip() or not isinstance(cited, str) or not cited.strip():
+                results.append(
+                    self._not_checked(label, "the item needs a non-empty 'sentence' and 'cited_text'", None, "INVALID")
+                )
+                continue
+            source = item.get("source")
+            if isinstance(source, str) and source.strip() and not quote_in_source(cited, source):
+                results.append(self._not_checked(label, "the cited text is not in the given source", None, "INVALID"))
+                continue
+            try:
+                results.append(self.verify_with_evidence(sentence, [cited], mode="verify_citation"))
+            except InvalidInputError as err:
+                results.append(self._not_checked(label, str(err), None, "INVALID"))
         return results
+
+
+def quote_in_source(quote: str, source: str) -> bool:
+    """True if the quoted text appears in the source, ignoring case, spaces, quotes and
+    punctuation (an LLM often changes "..." into “...” or drops a final dot)."""
+
+    def norm(t: str) -> str:
+        """Lowercase, keep letters and digits, collapse spaces."""
+        return " ".join("".join(ch.lower() if ch.isalnum() else " " for ch in t).split())
+
+    q = norm(quote)
+    return bool(q) and q in norm(source)
 
 
 def build_retriever(cfg: dict, corpus: dict[str, Document]):
@@ -370,11 +451,18 @@ def build_verifier(cfg: dict):
 
         model = cfg.get("model", "")
         fallback = cfg.get("fallback_model")
-        # if the fine-tuned folder does not exist yet, fall back to the public checkpoint
-        looks_local = model.startswith(("models/", "./", "/"))
         fallback_from = ""
-        if fallback and (not model or (looks_local and not Path(model).exists())):
-            # stderr, not stdout: the MCP server speaks JSON on stdout
+        looks_local = model.startswith(("models/", "./", "/"))
+        if looks_local and not Path(model).exists():
+            # No silent switch to another model: the numbers of the report are for my
+            # fine-tuned checkpoint. The public zero-shot model is only used if asked for.
+            allow = os.environ.get("CLAIMGUARD_ALLOW_PUBLIC_VERIFIER", "") == "1" or cfg.get("allow_fallback", False)
+            if not (fallback and allow):
+                raise FileNotFoundError(
+                    f"The fine-tuned verifier was not found in '{model}'. Download it with "
+                    "`python scripts/download_weights.py`, or set CLAIMGUARD_ALLOW_PUBLIC_VERIFIER=1 to run "
+                    f"the public zero-shot checkpoint {fallback} instead (every verdict then says so)."
+                )
             print(f"[claimguard] '{model}' not found, using the public checkpoint {fallback}", file=sys.stderr)
             fallback_from, model = model, fallback
         verifier = NLIVerifier(model, cfg.get("max_length", 384), cfg.get("batch_size", 32))

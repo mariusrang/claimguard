@@ -58,8 +58,16 @@ def test_training_loop_runs_and_saves(tiny_nli_model, tiny_tokenizer, tmp_path):
         ("caffeine increases sleep", "statins lower cholesterol", 2),
     ] * 8
     summary = train_verifier(
-        pairs, pairs[:6], tmp_path / "ckpt", epochs=2, batch_size=4, lr=1e-3,
-        max_length=32, device="cpu", model=tiny_nli_model, tokenizer=tiny_tokenizer,
+        pairs,
+        pairs[:6],
+        tmp_path / "ckpt",
+        epochs=2,
+        batch_size=4,
+        lr=1e-3,
+        max_length=32,
+        device="cpu",
+        model=tiny_nli_model,
+        tokenizer=tiny_tokenizer,
     )
     assert len(summary["history"]) == 2
     assert summary["history"][-1]["train_loss"] < summary["history"][0]["train_loss"] + 1e-6
@@ -159,9 +167,22 @@ def test_half_precision_checkpoint_is_converted_to_float32(tiny_nli_model, tiny_
 def test_training_from_a_half_model_gives_finite_loss(tiny_nli_model, tiny_tokenizer, tmp_path):
     from claimguard.verify.train import train_verifier
 
-    pairs = [("smoking causes cancer", "smoking causes lung cancer", 0), ("caffeine increases sleep", "statins lower cholesterol", 2)] * 6
-    summary = train_verifier(pairs, pairs, tmp_path / "ckpt", epochs=1, batch_size=4, lr=1e-3, max_length=32,
-                             device="cpu", model=tiny_nli_model.half(), tokenizer=tiny_tokenizer)
+    pairs = [
+        ("smoking causes cancer", "smoking causes lung cancer", 0),
+        ("caffeine increases sleep", "statins lower cholesterol", 2),
+    ] * 6
+    summary = train_verifier(
+        pairs,
+        pairs,
+        tmp_path / "ckpt",
+        epochs=1,
+        batch_size=4,
+        lr=1e-3,
+        max_length=32,
+        device="cpu",
+        model=tiny_nli_model.half(),
+        tokenizer=tiny_tokenizer,
+    )
     assert np.isfinite(summary["history"][0]["train_loss"])
 
 
@@ -173,8 +194,18 @@ def test_training_stops_on_nan_loss(tiny_nli_model, tiny_tokenizer, tmp_path):
             p.fill_(float("nan"))  # broken weights -> NaN logits -> NaN loss
     pairs = [("smoking causes cancer", "smoking causes lung cancer", 0)] * 4
     with pytest.raises(RuntimeError, match="loss is nan"):
-        train_verifier(pairs, pairs, tmp_path / "ckpt", epochs=1, batch_size=2, lr=1e-3, max_length=32,
-                       device="cpu", model=tiny_nli_model, tokenizer=tiny_tokenizer)
+        train_verifier(
+            pairs,
+            pairs,
+            tmp_path / "ckpt",
+            epochs=1,
+            batch_size=2,
+            lr=1e-3,
+            max_length=32,
+            device="cpu",
+            model=tiny_nli_model,
+            tokenizer=tiny_tokenizer,
+        )
 
 
 def test_models_folder_exposes_the_classes():

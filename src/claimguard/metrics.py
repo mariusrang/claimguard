@@ -33,6 +33,7 @@ def reciprocal_rank(ranked: list[str], gold: set[str]) -> float:
 
 
 def accuracy(gold: np.ndarray, pred: np.ndarray) -> float:
+    """Share of predictions equal to the gold labels."""
     gold, pred = np.asarray(gold), np.asarray(pred)
     return float((gold == pred).mean()) if len(gold) else 0.0
 
@@ -80,9 +81,7 @@ def fever_score(label_correct: np.ndarray, evidence_found: np.ndarray, gold_is_n
     return float(ok.mean()) if len(ok) else 0.0
 
 
-def evidence_prf(
-    predicted: list[set[tuple[str, int]]], gold: list[set[tuple[str, int]]]
-) -> dict:
+def evidence_prf(predicted: list[set[tuple[str, int]]], gold: list[set[tuple[str, int]]]) -> dict:
     """Micro precision/recall/F1 on evidence sentences, each one a (doc_id, sentence_idx)."""
     tp = sum(len(p & g) for p, g in zip(predicted, gold))
     n_pred = sum(len(p) for p in predicted)

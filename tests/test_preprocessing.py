@@ -89,9 +89,24 @@ def test_load_evidence_claims_french_set():
 
 def test_load_climate_fever_drops_disputed(tmp_path):
     rows = [
-        {"claim_id": 1, "claim": "a", "claim_label": "SUPPORTS", "evidences": [{"evidence": "e1", "evidence_label": "SUPPORTS"}]},
-        {"claim_id": 2, "claim": "b", "claim_label": "DISPUTED", "evidences": [{"evidence": "e2", "evidence_label": "REFUTES"}]},
-        {"claim_id": 3, "claim": "c", "claim_label": "NOT_ENOUGH_INFO", "evidences": [{"evidence": "e3", "evidence_label": "NOT_ENOUGH_INFO"}]},
+        {
+            "claim_id": 1,
+            "claim": "a",
+            "claim_label": "SUPPORTS",
+            "evidences": [{"evidence": "e1", "evidence_label": "SUPPORTS"}],
+        },
+        {
+            "claim_id": 2,
+            "claim": "b",
+            "claim_label": "DISPUTED",
+            "evidences": [{"evidence": "e2", "evidence_label": "REFUTES"}],
+        },
+        {
+            "claim_id": 3,
+            "claim": "c",
+            "claim_label": "NOT_ENOUGH_INFO",
+            "evidences": [{"evidence": "e3", "evidence_label": "NOT_ENOUGH_INFO"}],
+        },
     ]
     write_jsonl(tmp_path / "cf.jsonl", rows)
     examples = load_climate_fever(tmp_path / "cf.jsonl")
@@ -121,15 +136,58 @@ def test_no_sentence_disappears_silently():
     """Bug found in review: a wrong statement after "Please note that" was dropped."""
     from claimguard.decompose import analyse_answer
 
-    answer = ("Please note that early repayment is free. Here is the key point: the rate is 1% for all "
-              "clients. Sure, application fees are 900 euros. Fees: none. Is that clear? Hope this helps!")
+    answer = (
+        "Please note that early repayment is free. Here is the key point: the rate is 1% for all "
+        "clients. Sure, application fees are 900 euros. Fees: none. Is that clear? Hope this helps!"
+    )
     segs = analyse_answer(answer)
     claims = [s.text for s in segs if s.status == "claim"]
-    assert claims[:3] == ["Early repayment is free.", "The rate is 1% for all clients.",
-                          "Application fees are 900 euros."]
+    assert claims[:3] == [
+        "Early repayment is free.",
+        "The rate is 1% for all clients.",
+        "Application fees are 900 euros.",
+    ]
     statuses = {s.original: s.status for s in segs}
     assert statuses["Is that clear?"] == "ignored" and statuses["Hope this helps!"] == "ignored"
     bare = {s.original: s.status for s in analyse_answer("Sure! Of course. The rate is 3.45%.")}
     assert bare["Sure!"] == "ignored" and bare["Of course."] == "ignored"  # bare filler, not a claim
     assert statuses["Fees: none."] in ("claim", "too_short")  # never dropped: checked or NOT_CHECKED
     assert len(segs) == 6  # every sentence has a status
+
+
+def test_numbers_are_not_glued_or_misread():
+    assert extract_numbers("In 2020 100 patients") == ["2020", "100"]
+    assert extract_numbers("a rate of 1.250") == ["1.25"]
+    assert extract_numbers("1,200 euros or 1 200 euros") == ["1200", "1200"]
+    assert extract_numbers("1.200.000 cells") == ["1200000"]
+
+
+def test_abbreviations_need_a_word_boundary():
+    # "Leno." ends with "no." but is not an abbreviation; "No." alone is a full answer
+    assert split_sentences("Jay Leno. He was a host.") == ["Jay Leno.", "He was a host."]
+    assert split_sentences("No. The fee is 5%.") == ["No.", "The fee is 5%."]
+    assert split_sentences("See rule No. 5 here.") == ["See rule No. 5 here."]
+
+
+def test_polite_opening_does_not_hide_a_claim():
+    from claimguard.decompose import analyse_answer
+
+    segs = {
+        s.text: s.status
+        for s in analyse_answer(
+            "Thanks to a new policy, early repayment is completely free. Great Britain left the EU in 2020. "
+            "No. Thanks! Sure, the rate is fixed."
+        )
+    }
+    assert segs["Thanks to a new policy, early repayment is completely free."] == "claim"
+    assert segs["Great Britain left the EU in 2020."] == "claim"  # not "Britain left..."
+    assert segs["No."] == "ignored" and segs["Thanks!"] == "ignored"
+    assert segs["The rate is fixed."] == "claim"
+
+
+def test_quantities_skip_names_and_read_units_and_bounds():
+    from claimguard.guards import quantities
+
+    assert quantities("GATA-3 and COVID-19 and MEK 1/2 and 3-kinase") == []
+    q = quantities("a contribution of at least 10% and fees of 900 euros")
+    assert [(x["value"], x["unit"], x["bound"]) for x in q] == [("10", "%", "lower"), ("900", "eur", None)]

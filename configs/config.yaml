@@ -1,0 +1,7 @@
+# Entry config asked by the course guidelines (configs/config.yaml).
+# It is the main system: everything is defined in default.yaml, this file only inherits it,
+# so the two names always describe the same setup. The other files of configs/ are variants:
+#   offline.yaml          rule-based verifier on a 12-document sample (tests, CI, fallback of the demo)
+#   lexical_baseline.yaml lexical baseline of the report
+#   train_verifier.yaml   fine-tuning of the verifier (src/training.py)
+base: default.yaml

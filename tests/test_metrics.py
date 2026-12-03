@@ -155,8 +155,11 @@ def test_tune_on_dev_picks_the_best_setting():
     S, N = [3.0, 0.0, 0.0], [0.0, 0.0, 3.0]
     # a SUPPORTED claim whose only supporting passage is ranked first, then 4 NEI passages:
     # a majority vote over k >= 3 says NEI, so the best setting must use k = 1 or max-confidence
-    record = {"gold": "SUPPORTED", "gold_evidence": {"d1": [0]},
-              "evidence": [{"source": "d1", "logits": S}] + [{"source": f"x{i}", "logits": N} for i in range(4)]}
+    record = {
+        "gold": "SUPPORTED",
+        "gold_evidence": {"d1": [0]},
+        "evidence": [{"source": "d1", "logits": S}] + [{"source": f"x{i}", "logits": N} for i in range(4)],
+    }
     nei = {"gold": "NEI", "gold_evidence": {}, "evidence": [{"source": "y", "logits": N}] * 5}
     choice = tune_on_dev([record, nei], temperature=1.0)
     assert choice["dev_macro_f1"] == pytest.approx(2 / 3)  # S and NEI right, REFUTED absent -> F1 0

@@ -48,6 +48,7 @@ class NLIVerifier:
         model=None,
         tokenizer=None,
     ) -> None:
+        """Load the NLI checkpoint and map its label order to SUPPORTED / REFUTED / NEI."""
         import torch
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 

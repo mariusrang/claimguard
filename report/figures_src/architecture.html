@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:"Liberation Sans",Arial,sans-serif;color:#1B2333;background:#fff;width:1200px}
+.wrap{padding:26px 30px}
+h1{font-size:28px;margin:0 0 4px} p.sub{margin:0 0 22px;color:#5B6577;font-size:15px}
+.row{display:flex;align-items:stretch;gap:0}
+.box{border:1.5px solid #B9C6DA;border-radius:6px;padding:12px 12px;background:#EEF3FA;width:178px;font-size:13.5px;line-height:1.4}
+.box h3{margin:0 0 6px;font-size:15px}
+.box.in{background:#F3F5F8;border-color:#D0D6DF;width:120px}
+.box.ver{background:#FBF0E6;border-color:#E5C5A6}
+.box.out{background:#EAF5EF;border-color:#A9D6BD;width:150px}
+.arr{align-self:center;width:22px;text-align:center;color:#5B6577;font-size:20px}
+.file{color:#5B6577;font-size:11.5px;margin-top:6px;font-family:"Liberation Mono",monospace}
+.notes{display:flex;gap:16px;margin-top:20px}
+.note{border:1.5px dashed #8FB59E;border-radius:6px;padding:10px 14px;font-size:13.5px;line-height:1.45;flex:1}
+.note.grey{border:1.5px solid #D0D6DF;background:#F8F9FB}
+.note b{font-size:14px}
+</style></head><body><div class="wrap">
+<h1>ClaimGuard pipeline</h1>
+<p class="sub">One claim in, a decision with its evidence and a confidence out. Each stage is evaluated on its own (section 4).</p>
+<div class="row">
+ <div class="box in"><h3>Claim</h3>or an LLM answer, split into sentences / bullets<div class="file">decompose.py</div></div>
+ <div class="arr">&#9654;</div>
+ <div class="box"><h3>1. Retrieval</h3>BM25 (my inverted index) + dense BGE-small, fused with RRF &rarr; top 50 abstracts<div class="file">retrieval/</div></div>
+ <div class="arr">&#9654;</div>
+ <div class="box"><h3>2. Reranking</h3>MiniLM cross-encoder keeps the top k abstracts, then picks the 3 best sentences of each<div class="file">retrieval/rerank.py</div></div>
+ <div class="arr">&#9654;</div>
+ <div class="box ver"><h3>3. Verification</h3>DeBERTa-v3-base NLI, fine-tuned on SciFact: P(S), P(R), P(NEI) for each passage<div class="file">verify/nli.py</div></div>
+ <div class="arr">&#9654;</div>
+ <div class="box ver"><h3>4. Decision</h3>aggregation over the k passages, temperature T, threshold &rarr; UNSURE; quantity and conflict checks<div class="file">aggregate.py, guards.py</div></div>
+ <div class="arr">&#9654;</div>
+ <div class="box out"><h3>Decision</h3>SUPPORTED, REFUTED, NEI, UNSURE or CONFLICT, + passage + confidence</div>
+</div>
+<div class="notes">
+ <div class="note"><b>Chosen on dev only</b><br>k, aggregation, temperature and threshold (grid in results/calibration.json). The test split is never used to pick a value.</div>
+ <div class="note"><b>Multi-hop extension (HoVer)</b><br>Second retrieval round with the articles found first; a joint reader that reads all articles in one premise.</div>
+ <div class="note grey"><b>Delivered as</b><br>Gradio demo, MCP server for Claude, Docker image, JSONL audit log with the model version of each verdict.</div>
+</div>
+</div></body></html>

@@ -17,7 +17,9 @@ import numpy as np
 class Encoder(Protocol):
     """Anything that turns texts into vectors (lets me plug a fake one in tests)."""
 
-    def encode(self, texts: list[str]) -> np.ndarray: ...
+    def encode(self, texts: list[str]) -> np.ndarray:
+        """Embed a list of texts into L2-normalised vectors."""
+        ...
 
 
 class TransformerEncoder:
@@ -31,6 +33,7 @@ class TransformerEncoder:
         batch_size: int = 32,
         device: str | None = None,
     ) -> None:
+        """Set up the encoder (or the index); the model is loaded once."""
         import torch
         from transformers import AutoModel, AutoTokenizer
 
@@ -77,6 +80,7 @@ class DenseIndex:
     """Exact cosine-similarity search over document embeddings."""
 
     def __init__(self, encoder: Encoder, query_prefix: str = "", cache_dir: str | None = None) -> None:
+        """Set up the encoder (or the index); the model is loaded once."""
         self.encoder = encoder
         self.query_prefix = query_prefix  # BGE wants an instruction before the query
         self.cache_dir = Path(cache_dir) if cache_dir else None
@@ -96,8 +100,11 @@ class DenseIndex:
                 self.matrix = np.load(cache_file)
                 return self
         # first run only: on a laptop CPU this takes several minutes, so say it
-        print(f"Embedding {len(texts)} documents for the dense index (first run only, cached after)...",
-              file=sys.stderr, flush=True)  # stderr: stdout belongs to the MCP protocol
+        print(
+            f"Embedding {len(texts)} documents for the dense index (first run only, cached after)...",
+            file=sys.stderr,
+            flush=True,
+        )  # stderr: stdout belongs to the MCP protocol
         self.matrix = self.encoder.encode(texts).astype(np.float32)
         if cache_file is not None:
             cache_file.parent.mkdir(parents=True, exist_ok=True)

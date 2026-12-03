@@ -62,6 +62,12 @@ def _short(result: ClaimResult) -> dict:
         "evidence": best.text if best else None,
         "evidence_source": best.source if best else None,
         **({"note": result.note} if result.note else {}),
+        # the numbers of the report are for the fine-tuned verifier: say it when another one answered
+        **(
+            {"warning": "public zero-shot verifier, not the fine-tuned one"}
+            if "PUBLIC_FALLBACK" in result.model_version
+            else {}
+        ),
     }
 
 
@@ -71,7 +77,9 @@ def verify_claim(claim: str, sources: list[str] | None = None) -> dict:
 
     Give the documents in `sources` (list of texts). Without sources, the claim is
     checked against the indexed corpus. Returns SUPPORTED, REFUTED, NEI (not enough
-    information) or UNCERTAIN (confidence too low), with the best evidence passage.
+    information), UNCERTAIN (confidence too low, or a number of the claim is not in the
+    passage: see "note") or CONFLICT (one passage supports, another contradicts), with the
+    best evidence passage.
     This checks faithfulness to the documents, not truth in the real world.
     """
     try:
@@ -110,8 +118,10 @@ def verify_answer(answer: str, sources: list[str] | None = None) -> dict:
 def verify_citations(items: list[dict]) -> dict:
     """Check that each cited passage really supports its sentence.
 
-    items = [{"sentence": "...", "cited_text": "..."}]. A sentence can have a
-    citation and still misread it, this tool catches that.
+    items = [{"sentence": "...", "cited_text": "...", "source": "full cited document (optional)"}].
+    A sentence can have a citation and still misread it: this tool catches that. If
+    "source" is given, the cited text must really appear in it (a made-up quotation gives
+    INVALID). A bad item gives INVALID with a note; the other items are still checked.
     """
     try:
         results = get_pipeline().verify_citations(items)
@@ -130,6 +140,7 @@ def get_audit_log(last_n: int = 20) -> dict:
 
 
 def main() -> None:
+    """Start the MCP server on stdio (the transport Claude Desktop and Claude Code use)."""
     server.run()  # stdio transport, this is what Claude Desktop / Claude Code expect
 
 

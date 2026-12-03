@@ -1,0 +1,109 @@
+{
+  "n": 110,
+  "stage": {
+    "S5_label_questionable": 26,
+    "S3_verifier": 22,
+    "S4_nei_distractor": 51,
+    "S2_sentences_missed": 5,
+    "S1_not_retrieved": 6
+  },
+  "phenomenon": {
+    "P3_specificity": 58,
+    "P1_quantity": 12,
+    "P2_negation_direction": 23,
+    "P6_causal_hedge": 9,
+    "P5_several_sentences": 5,
+    "P4_vocabulary": 3
+  },
+  "cross": {
+    "S1_not_retrieved": {
+      "P1_quantity": 0,
+      "P2_negation_direction": 2,
+      "P3_specificity": 3,
+      "P4_vocabulary": 0,
+      "P5_several_sentences": 1,
+      "P6_causal_hedge": 0,
+      "P7_other": 0
+    },
+    "S2_sentences_missed": {
+      "P1_quantity": 3,
+      "P2_negation_direction": 1,
+      "P3_specificity": 1,
+      "P4_vocabulary": 0,
+      "P5_several_sentences": 0,
+      "P6_causal_hedge": 0,
+      "P7_other": 0
+    },
+    "S3_verifier": {
+      "P1_quantity": 2,
+      "P2_negation_direction": 13,
+      "P3_specificity": 3,
+      "P4_vocabulary": 3,
+      "P5_several_sentences": 1,
+      "P6_causal_hedge": 0,
+      "P7_other": 0
+    },
+    "S4_nei_distractor": {
+      "P1_quantity": 4,
+      "P2_negation_direction": 0,
+      "P3_specificity": 41,
+      "P4_vocabulary": 0,
+      "P5_several_sentences": 0,
+      "P6_causal_hedge": 6,
+      "P7_other": 0
+    },
+    "S5_label_questionable": {
+      "P1_quantity": 3,
+      "P2_negation_direction": 7,
+      "P3_specificity": 10,
+      "P4_vocabulary": 0,
+      "P5_several_sentences": 3,
+      "P6_causal_hedge": 3,
+      "P7_other": 0
+    }
+  },
+  "first_example": {
+    "P3_specificity": "3",
+    "S5_label_questionable": "3",
+    "P1_quantity": "5",
+    "S3_verifier": "5",
+    "S4_nei_distractor": "36",
+    "S2_sentences_missed": "48",
+    "P2_negation_direction": "54",
+    "S1_not_retrieved": "54",
+    "P6_causal_hedge": "56",
+    "P5_several_sentences": "239",
+    "P4_vocabulary": "636"
+  },
+  "by_dataset": {
+    "Climate-FEVER": {
+      "S4_nei_distractor|P3_specificity": 7,
+      "S5_label_questionable|P1_quantity": 2,
+      "S5_label_questionable|P3_specificity": 1,
+      "S4_nei_distractor|P6_causal_hedge": 2,
+      "S4_nei_distractor|P1_quantity": 2,
+      "S5_label_questionable|P5_several_sentences": 1
+    },
+    "SciFact": {
+      "S5_label_questionable|P3_specificity": 9,
+      "S3_verifier|P1_quantity": 2,
+      "S4_nei_distractor|P3_specificity": 34,
+      "S2_sentences_missed|P1_quantity": 3,
+      "S1_not_retrieved|P2_negation_direction": 2,
+      "S5_label_questionable|P6_causal_hedge": 3,
+      "S1_not_retrieved|P3_specificity": 3,
+      "S3_verifier|P3_specificity": 3,
+      "S5_label_questionable|P2_negation_direction": 7,
+      "S1_not_retrieved|P5_several_sentences": 1,
+      "S4_nei_distractor|P6_causal_hedge": 4,
+      "S4_nei_distractor|P1_quantity": 2,
+      "S5_label_questionable|P5_several_sentences": 2,
+      "S3_verifier|P2_negation_direction": 13,
+      "S2_sentences_missed|P2_negation_direction": 1,
+      "S5_label_questionable|P1_quantity": 1,
+      "S3_verifier|P4_vocabulary": 3,
+      "S2_sentences_missed|P3_specificity": 1,
+      "S3_verifier|P5_several_sentences": 1
+    }
+  }
+}

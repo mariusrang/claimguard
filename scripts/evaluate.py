@@ -145,9 +145,7 @@ def score(records: list[dict], k: int, strategy: str, temperature: float = 1.0) 
     probs = np.array([claim_probs(r, k, strategy, temperature) for r in records])
     pred = probs.argmax(axis=1)
     gold = np.array([LABEL_TO_IDX[r["gold"]] for r in records])
-    found = np.array(
-        [bool(set(e["source"] for e in r["evidence"][:k]) & set(r["gold_evidence"])) for r in records]
-    )
+    found = np.array([bool(set(e["source"] for e in r["evidence"][:k]) & set(r["gold_evidence"])) for r in records])
     return {"probs": probs, "pred": pred, "gold": gold, "conf": probs.max(axis=1), "evidence_found": found}
 
 
@@ -220,12 +218,32 @@ def tune_on_dev(dev_records: list[dict], temperature: float | None = None) -> di
         for strategy in STRATEGIES:
             t = fit_claim_temperature(dev_records, k, strategy) if temperature is None else temperature
             s = score(dev_records, k, strategy, t)
-            grid.append({"k": k, "aggregation": strategy, "temperature": t,
-                         "dev_macro_f1": macro_f1(s["gold"], s["pred"])})
+            grid.append(
+                {"k": k, "aggregation": strategy, "temperature": t, "dev_macro_f1": macro_f1(s["gold"], s["pred"])}
+            )
     # if two settings tie, keep the one that reads fewer passages (it is faster)
     best = max(grid, key=lambda r: (round(r["dev_macro_f1"], 6), -r["k"]))
-    return {"top_k": best["k"], "aggregation": best["aggregation"], "temperature": best["temperature"],
-            "dev_macro_f1": best["dev_macro_f1"], "grid": grid}
+    return {
+        "top_k": best["k"],
+        "aggregation": best["aggregation"],
+        "temperature": best["temperature"],
+        "dev_macro_f1": best["dev_macro_f1"],
+        "grid": grid,
+    }
+
+
+def best_per_method(grid: list[dict]) -> dict:
+    """For each aggregation, the k and temperature it gets on dev (ties -> smaller k).
+
+    The first draft compared the three aggregations at the k and temperature tuned for
+    noisy-OR, which handicapped the mean (it is best at k = 1). Each method now gets its
+    own dev choice, as the main system did."""
+    out = {}
+    for strategy in STRATEGIES:
+        cands = [g for g in grid if g["aggregation"] == strategy]
+        if cands:
+            out[strategy] = max(cands, key=lambda g: (round(g["dev_macro_f1"], 6), -g["k"]))
+    return out
 
 
 def load_calibration_file(cfg: dict) -> dict:
@@ -242,8 +260,10 @@ def cmd_retrieval(args: argparse.Namespace) -> None:
     cfg = load_config(args.config)
     corpus, claims = load_scifact(cfg["data"]["dir"], args.split)
     claims = [c for c in claims if c.evidence][: args.limit]  # NEI claims have nothing to retrieve
-    kinds = args.kinds.split(",") if args.kinds else (
-        ["bm25"] if cfg["retrieval"]["kind"] == "bm25" else ["bm25", "dense", "hybrid"]
+    kinds = (
+        args.kinds.split(",")
+        if args.kinds
+        else (["bm25"] if cfg["retrieval"]["kind"] == "bm25" else ["bm25", "dense", "hybrid"])
     )
     reranker = build_reranker(cfg["rerank"])
     depth = cfg["retrieval"].get("depth", 50)
@@ -269,7 +289,9 @@ def cmd_retrieval(args: argparse.Namespace) -> None:
             results[name] = {m: float(np.mean(v)) for m, v in rows.items()}
             results[name]["recall@5_ci"] = bootstrap_ci(lambda x: float(np.mean(x)), np.array(rows["recall@5"]))
             per_claim[name] = np.array(rows["recall@5"])
-            print(f"{name:16s} R@5={results[name]['recall@5']:.3f} R@20={results[name]['recall@20']:.3f} MRR={results[name]['mrr']:.3f}")
+            print(
+                f"{name:16s} R@5={results[name]['recall@5']:.3f} R@20={results[name]['recall@20']:.3f} MRR={results[name]['mrr']:.3f}"
+            )
     # is each system really different from plain BM25? (paired test on recall@5)
     tests = {
         name: paired_permutation_test(scores, per_claim["bm25"])
@@ -311,8 +333,13 @@ def cmd_pipeline(args: argparse.Namespace) -> None:
     oracle_records = with_oracle_evidence(pipeline, claims, records)
     print("no reranker...")
     no_rerank = ClaimGuard(
-        pipeline.verifier, None, pipeline.retriever, pipeline.corpus,
-        top_k=pipeline.top_k, n_sentences=pipeline.n_sentences, depth=pipeline.depth,
+        pipeline.verifier,
+        None,
+        pipeline.retriever,
+        pipeline.corpus,
+        top_k=pipeline.top_k,
+        n_sentences=pipeline.n_sentences,
+        depth=pipeline.depth,
     )
     no_rerank_records = collect(no_rerank, claims)
 
@@ -323,9 +350,18 @@ def cmd_pipeline(args: argparse.Namespace) -> None:
         "main": main_metrics(records, main_k, main_strategy, temp),
         "A2_no_reranker": main_metrics(no_rerank_records, main_k, main_strategy, temp),
         "A3_number_of_evidence": [main_metrics(records, k, main_strategy, temp) for k in (1, 3, 5, 10)],
-        "A4_aggregation": [main_metrics(records, main_k, s, temp) for s in STRATEGIES],
+        "A4_aggregation_same_k_and_T": [main_metrics(records, main_k, s, temp) for s in STRATEGIES],
         "A6_oracle_evidence": main_metrics(oracle_records, main_k, main_strategy, temp),
     }
+    # A4 at equal tuning: each aggregation with its own k and T from the dev grid
+    grid = dev_choice.get("grid")
+    if grid is None and out_path(args, "calibration").exists():
+        grid = load_json(out_path(args, "calibration"))["chosen_on_dev"].get("grid")
+    if grid:
+        out["A4_aggregation"] = {
+            s: {**main_metrics(records, g["k"], s, g["temperature"]), "dev_macro_f1": g["dev_macro_f1"]}
+            for s, g in best_per_method(grid).items()
+        }
     # significance: main system vs each variant, on the same test claims
     ref = score(records, main_k, main_strategy, temp)
     ref_correct = ref["pred"] == ref["gold"]
@@ -480,9 +516,7 @@ def cmd_given(args: argparse.Namespace) -> None:
     if args.dataset == "contrast":
         # sanity check on the untouched pairs: they should all be SUPPORTED
         originals = load_evidence_claims(Path(cfg["data"]["dir"]) / "contrast_originals.jsonl")
-        orig_pred = {
-            ex.claim_id: pipeline.verify_with_evidence(ex.text, ex.evidence_texts).label for ex in originals
-        }
+        orig_pred = {ex.claim_id: pipeline.verify_with_evidence(ex.text, ex.evidence_texts).label for ex in originals}
         out["originals_supported_rate"] = float(np.mean([v == "SUPPORTED" for v in orig_pred.values()]))
         # consistent = right on the original AND notices the edit
         consistent = [
@@ -491,7 +525,9 @@ def cmd_given(args: argparse.Namespace) -> None:
         ]
         out["consistency"] = float(np.mean(consistent)) if consistent else 0.0
     save_json(out_path(args, f"given_{args.dataset}"), out)
-    print(f"{args.dataset}: acc={out['accuracy']['value']:.3f} macroF1={out['macro_f1']['value']:.3f} (n={len(examples)})")
+    print(
+        f"{args.dataset}: acc={out['accuracy']['value']:.3f} macroF1={out['macro_f1']['value']:.3f} (n={len(examples)})"
+    )
 
 
 # --------------------------------------------------------------------------- baselines
@@ -567,8 +603,11 @@ def cmd_efficiency(args: argparse.Namespace) -> None:
             "macro_f1_sr_gold_evidence": float(np.mean([per_class[0]["f1"], per_class[1]["f1"]])),
             "latency_5_pairs": benchmark(lambda v=v: v.predict_logits(batch), n_runs=args.runs),
         }
-        print(name, {k: (round(x, 3) if isinstance(x, float) else x) for k, x in out[name].items() if k != "latency_5_pairs"},
-              f"p50={out[name]['latency_5_pairs']['p50_ms']:.1f}ms")
+        print(
+            name,
+            {k: (round(x, 3) if isinstance(x, float) else x) for k, x in out[name].items() if k != "latency_5_pairs"},
+            f"p50={out[name]['latency_5_pairs']['p50_ms']:.1f}ms",
+        )
     out["n_parameters"] = count_parameters(fp32.model)
     out["n_pairs"] = len(pairs)
     # seconds to verify 1,000 claims (5 passages each) -> multiply by the price per second of a machine

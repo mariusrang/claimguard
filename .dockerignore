@@ -5,7 +5,10 @@ __pycache__
 .pytest_cache
 .ruff_cache
 .coverage
-models
+models/*
+!models/calibration.json
+!models/verifier.sha256
+!models/*.py
 results
 logs
 notebooks

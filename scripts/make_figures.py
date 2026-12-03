@@ -13,8 +13,6 @@ Creates (when the needed file exists) in results/figures/:
 from __future__ import annotations
 
 import argparse
-import csv
-from collections import Counter
 from pathlib import Path
 
 import matplotlib
@@ -30,6 +28,7 @@ BLUE, ORANGE, GREY = "#2a6fbb", "#e07b39", "#888888"
 
 
 def save(fig, path: Path) -> None:
+    """Save a figure as PNG in results/figures/."""
     fig.tight_layout()
     fig.savefig(path, dpi=200)
     plt.close(fig)
@@ -37,6 +36,7 @@ def save(fig, path: Path) -> None:
 
 
 def fig_calibration(calib: dict, out: Path) -> None:
+    """Reliability diagram and risk-coverage curve, before and after temperature scaling."""
     fig, axes = plt.subplots(1, 2, figsize=(8, 3.6), sharey=True)
     for ax, name in zip(axes, ("before", "after")):
         bins = calib[name]["reliability_bins"]
@@ -61,6 +61,7 @@ def fig_calibration(calib: dict, out: Path) -> None:
 
 
 def fig_pipeline(pipe: dict, out: Path) -> None:
+    """Architecture of the pipeline."""
     rows = pipe["A3_number_of_evidence"]
     ks = [m["k"] for m in rows]
     f1 = np.array([m["macro_f1"]["value"] for m in rows])
@@ -86,25 +87,38 @@ def fig_pipeline(pipe: dict, out: Path) -> None:
     save(fig, out / "confusion.png")
 
 
-def fig_errors(csv_path: Path, out: Path) -> None:
-    with open(csv_path, encoding="utf-8") as f:
-        rows = [r for r in csv.DictReader(f) if r.get("category")]
-    if not rows:
-        print("no annotated category yet in", csv_path)
-        return
-    counts = Counter(r["category"] for r in rows).most_common()
-    fig, ax = plt.subplots(figsize=(6, 0.45 * len(counts) + 1.2))
-    names = [c for c, _ in counts][::-1]
-    values = [n for _, n in counts][::-1]
-    ax.barh(names, values, color=ORANGE)
-    for y, v in enumerate(values):
-        ax.text(v + 0.3, y, f"{v} ({v / len(rows):.0%})", va="center", fontsize=8)
-    ax.set_xlabel(f"number of errors (n = {len(rows)})")
-    ax.spines[["top", "right"]].set_visible(False)
+def fig_errors(two_axis: dict, out: Path) -> None:
+    """Error analysis: stage x phenomenon counts as a heat map (results/errors_two_axis.json)."""
+    stages = list(two_axis["cross"])
+    phenomena = list(next(iter(two_axis["cross"].values())))
+    grid = np.array([[two_axis["cross"][s][p] for p in phenomena] for s in stages])
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    ax.imshow(grid, cmap="Blues")
+    for i in range(len(stages)):
+        for j in range(len(phenomena)):
+            ax.text(
+                j,
+                i,
+                int(grid[i, j]),
+                ha="center",
+                va="center",
+                fontsize=10,
+                color="white" if grid[i, j] > grid.max() / 2 else "black",
+            )
+    ax.set_xticks(
+        range(len(phenomena)),
+        [p.split("_", 1)[1].replace("_", " ") for p in phenomena],
+        rotation=25,
+        ha="right",
+        fontsize=10,
+    )
+    ax.set_yticks(range(len(stages)), [s.split("_", 1)[1].replace("_", " ") for s in stages], fontsize=10)
+    ax.set_title(f"{two_axis['n']} errors: where the pipeline failed x what made the claim hard", fontsize=11)
     save(fig, out / "errors.png")
 
 
 def main() -> None:
+    """Draw every figure of the report."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", default="results")
     args = parser.parse_args()
@@ -115,9 +129,8 @@ def main() -> None:
         fig_calibration(load_json(res / "calibration.json"), out)
     if (res / "pipeline.json").exists():
         fig_pipeline(load_json(res / "pipeline.json"), out)
-    annotated = res / "errors_annotated.csv"
-    if annotated.exists():
-        fig_errors(annotated, out)
+    if (res / "errors_two_axis.json").exists():  # written by scripts/annotation_kit.py tables
+        fig_errors(load_json(res / "errors_two_axis.json"), out)
 
 
 if __name__ == "__main__":

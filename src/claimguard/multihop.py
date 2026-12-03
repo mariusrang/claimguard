@@ -38,6 +38,7 @@ SUPPORTED_IDX = 0  # our label order is SUPPORTED, REFUTED, NEI
 @dataclass
 class HoverClaim:
     """One HoVer claim with its label, number of hops and gold article titles."""
+
     uid: str
     claim: str
     supported: bool  # True = SUPPORTED, False = NOT_SUPPORTED
@@ -60,9 +61,7 @@ def load_hover(path: str | Path, per_cell: int | None = None, seed: int = 13) ->
         for title, _ in row["supporting_facts"]:
             if norm_title(title) not in titles:
                 titles.append(norm_title(title))
-        claims.append(
-            HoverClaim(row["uid"], row["claim"], row["label"] == "SUPPORTED", int(row["num_hops"]), titles)
-        )
+        claims.append(HoverClaim(row["uid"], row["claim"], row["label"] == "SUPPORTED", int(row["num_hops"]), titles))
     if per_cell is None:
         return claims
     rng = random.Random(seed)
@@ -84,6 +83,7 @@ class WikiTexts:
     Only the titles we need are kept in memory (the full dump has 5M articles)."""
 
     def __init__(self, texts: dict[str, str]):
+        """Store the settings; nothing is loaded before the first call."""
         self.texts = texts
 
     @classmethod
@@ -120,9 +120,11 @@ class WikiTexts:
         return self.texts.get(norm_title(title), "")
 
     def __contains__(self, title: str) -> bool:
+        """True if the article title is in the store."""
         return norm_title(title) in self.texts
 
     def __len__(self) -> int:
+        """Number of articles in the store."""
         return len(self.texts)
 
 
@@ -179,6 +181,7 @@ class PoolRetriever:
     be in a full index too). This keeps the experiment small enough for one GPU session."""
 
     def __init__(self, wiki: WikiTexts, reranker, first_stage: int = 50):
+        """Store the settings; nothing is loaded before the first call."""
         self.wiki = wiki
         self.titles = list(wiki.texts)
         self.index = BM25Index().build(self.titles, [doc_text(t, wiki.texts[t]) for t in self.titles])  # noqa: E501

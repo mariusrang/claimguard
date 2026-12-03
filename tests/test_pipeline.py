@@ -80,10 +80,80 @@ def test_pipeline_abstains_below_threshold(offline_pipeline):
 
 
 def test_pipeline_citation_mode(offline_pipeline):
-    items = [{"sentence": "Aspirin increases the risk of bleeding.", "cited_text": "Aspirin increases the risk of gastrointestinal bleeding."}]
+    items = [
+        {
+            "sentence": "Aspirin increases the risk of bleeding.",
+            "cited_text": "Aspirin increases the risk of gastrointestinal bleeding.",
+        }
+    ]
     assert offline_pipeline.verify_citations(items)[0].label == "SUPPORTED"
     with pytest.raises(InvalidInputError):
-        offline_pipeline.verify_citations([{"sentence": "only one field"}])
+        offline_pipeline.verify_citations([])
+
+
+def test_citations_bad_item_does_not_stop_the_batch(offline_pipeline):
+    good = {
+        "sentence": "Aspirin increases the risk of bleeding.",
+        "cited_text": "Aspirin increases the risk of gastrointestinal bleeding.",
+    }
+    results = offline_pipeline.verify_citations(
+        [{"sentence": "only one field"}, good, {"sentence": "", "cited_text": ""}]
+    )
+    assert [r.decision for r in results][0] == "INVALID" and results[2].decision == "INVALID"
+    assert results[1].label == "SUPPORTED"
+
+
+def test_citations_quote_must_be_in_the_source(offline_pipeline):
+    source = "Aspirin increases the risk of \u201cgastrointestinal bleeding\u201d in older adults."
+    ok = {
+        "sentence": "Aspirin increases bleeding.",
+        "cited_text": 'Aspirin increases the risk of "gastrointestinal bleeding"',
+        "source": source,
+    }
+    made_up = {
+        "sentence": "Aspirin increases bleeding.",
+        "cited_text": "Aspirin doubles the risk of bleeding.",
+        "source": source,
+    }
+    first, second = offline_pipeline.verify_citations([ok, made_up])
+    assert first.decision != "INVALID"
+    assert second.decision == "INVALID" and "not in the given source" in second.note
+
+
+def test_quantity_check_turns_a_wrong_amount_into_uncertain(offline_pipeline):
+    offline_pipeline.threshold = 0.0
+    source = "The minimum personal contribution is 10% of the project amount. Application fees are 900 euros."
+    wrong = offline_pipeline.verify_claim("The personal contribution is 10,000 euros of the project amount.", [source])
+    assert wrong.decision != "SUPPORTED"
+    bound = offline_pipeline.verify_claim("The personal contribution is at most 10% of the project amount.", [source])
+    assert bound.decision != "SUPPORTED"
+    right = offline_pipeline.verify_claim("Application fees are 900 euros.", [source])
+    assert right.note == ""
+
+
+def test_conflicting_passages_give_conflict():
+    import numpy as np
+
+    from claimguard.guards import conflicting_passages
+
+    assert conflicting_passages(np.array([[0.8, 0.1, 0.1], [0.1, 0.7, 0.2]]))
+    assert not conflicting_passages(np.array([[0.8, 0.1, 0.1], [0.1, 0.2, 0.7]]))
+
+
+def test_bullet_list_gives_one_claim_per_item(offline_pipeline):
+    answer = "Key facts:\n- Application fees are 900 euros\n- The fixed rate is 3.45% over 20 years"
+    results = offline_pipeline.verify_answer(
+        answer, ["Application fees are 900 euros. The fixed rate is 3.45% over 20 years."]
+    )
+    assert [r.claim for r in results] == ["Application fees are 900 euros", "The fixed rate is 3.45% over 20 years"]
+
+
+def test_missing_fine_tuned_verifier_is_an_error_not_a_silent_switch(monkeypatch):
+    from claimguard.pipeline import build_verifier
+
+    monkeypatch.delenv("CLAIMGUARD_ALLOW_PUBLIC_VERIFIER", raising=False)
+    with pytest.raises(FileNotFoundError, match="download_weights"):
+        build_verifier({"kind": "nli", "model": "models/does_not_exist", "fallback_model": "some/public-model"})
 
 
 @pytest.mark.parametrize("bad", ["", "   ", "12345 !!!", None, "x" * 5000])
@@ -161,24 +231,33 @@ def test_demo_handlers(monkeypatch, tmp_path):
 
     importlib.reload(app)
     app.PIPELINE.audit = None  # do not write logs from the tests
-    card, scores = app.verify_claim_ui(
-        "Tobacco smoking accounts for about 85 percent of lung cancer cases.", "", None, 0.0, 5
-    )
-    assert "Supported by the sources" in card and set(scores) == {"Supported", "Contradicted", "Not in the sources"}
+    card = app.verify_claim_ui("Tobacco smoking accounts for about 85 percent of lung cancer cases.", "", None, 0.0, 5)
+    assert "Supported by the sources" in card and "cg-probs" in card
     assert "Inference time" in card and "Model size" in card
-    assert "cg-msg" in app.verify_claim_ui("", "", None, 0.0, 5)[0]  # empty claim -> error message, no crash
-    assert "at least 3 words" in app.verify_claim_ui("ok", "", None, 0.0, 5)[0]  # too short to be a claim
+    assert "cg-msg" in app.verify_claim_ui("", "", None, 0.0, 5)  # empty claim -> error message, no crash
+    assert "at least 3 words" in app.verify_claim_ui("ok", "", None, 0.0, 5)  # too short to be a claim
     bad_file = tmp_path / "x.pdf"
     bad_file.write_bytes(b"%PDF")
-    assert "upload a .txt" in app.verify_claim_ui("Aspirin lowers the risk of heart attack.", "", str(bad_file), 0.0, 5)[0]
+    assert "upload a .txt" in app.verify_claim_ui("Aspirin lowers the risk of heart attack.", "", str(bad_file), 0.0, 5)
     summary, page, rows = app.check_answer_ui(app.ANSWER_EXAMPLE, app.SOURCE_EXAMPLE, None, 0.0)
     assert "5 claims, 3 to review" in summary and len(rows) == 5
-    assert "   " and "empty" in app.verify_claim_ui("   ", "", None, 0.0, 5)[0]  # spaces: empty, not "3 words"
+    assert "   " and "empty" in app.verify_claim_ui("   ", "", None, 0.0, 5)  # spaces: empty, not "3 words"
     assert "Offline mode" in app.STARTUP_NOTE and "12-document" in app.STARTUP_NOTE  # honest banner
     assert "12 indexed documents" in app.CORPUS_HINT
     assert page.count("class='claim ") == 5 and "Model size" in page
     # the contradicted rate must come back as contradicted, with the source passage in the margin
     assert rows[0][2] == "Contradicted" and "3.45%" in page
+
+
+def test_summary_never_says_all_supported_when_a_sentence_was_skipped(offline_pipeline, monkeypatch):
+    pytest.importorskip("gradio")
+    monkeypatch.setenv("CLAIMGUARD_CONFIG", "configs/offline.yaml")
+    monkeypatch.chdir(__import__("pathlib").Path(__file__).resolve().parents[1])
+    import app
+
+    results = offline_pipeline.verify_answer("Application fees are 900 euros.", ["Application fees are 900 euros."])
+    html_out = app.summary_bar(results, [{"sentence": "Thanks!", "reason": "not a factual statement"}])
+    assert "All 1 claims are supported" not in html_out and "skipped" in html_out
 
 
 def test_aggrefact_evaluation_logic(offline_pipeline):

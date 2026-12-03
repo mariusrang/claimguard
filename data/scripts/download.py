@@ -28,12 +28,11 @@ SCIFACT_SHA256 = {
     "claims_dev.jsonl": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217",
     "claims_test.jsonl": "558930d75215c73f84a28fe538307d6d397c9de1ec7239514cf45f80d75d2ca3",
 }
-CLIMATE_URL = (
-    "https://raw.githubusercontent.com/tdiggelm/climate-fever-dataset/main/dataset/climate-fever.jsonl"
-)
+CLIMATE_URL = "https://raw.githubusercontent.com/tdiggelm/climate-fever-dataset/main/dataset/climate-fever.jsonl"
 
 
 def sha256(path: Path) -> str:
+    """Hex sha256 of a file."""
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
@@ -62,6 +61,7 @@ def check_scifact(folder: Path) -> bool:
 
 
 def download_scifact(raw_dir: Path) -> None:
+    """SciFact release (AllenAI bucket, GitHub mirror as fallback), checked against the official sha256."""
     out = raw_dir / "scifact"
     if out.exists() and check_scifact(out):
         print("SciFact already downloaded and verified")
@@ -89,10 +89,12 @@ def download_scifact(raw_dir: Path) -> None:
 
 
 def download_climate_fever(raw_dir: Path) -> None:
+    """Climate-FEVER JSONL from the authors' GitHub."""
     fetch(CLIMATE_URL, raw_dir / "climate_fever" / "climate-fever.jsonl")
 
 
 def main() -> None:
+    """Download every dataset into data/raw/."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-dir", default="data/raw")
     parser.add_argument("--only", choices=["scifact", "climate_fever"], default=None)

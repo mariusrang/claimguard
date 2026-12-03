@@ -24,9 +24,15 @@ from claimguard.stats import mcnemar_test  # noqa: E402
 from claimguard.utils import read_jsonl, save_json  # noqa: E402
 
 SYSTEMS = {
-    "main": "", "seed13": "_seed13", "seed42": "_seed42", "seed2026": "_seed2026",
-    "zero_shot_nli": "_zeroshot", "llm_judge": "_llm_judge", "bm25_zero_shot": "_bm25_zeroshot",
-    "rules": "_lexical", "plain_encoder": "_plain_encoder",
+    "main": "",
+    "seed13": "_seed13",
+    "seed42": "_seed42",
+    "seed2026": "_seed2026",
+    "zero_shot_nli": "_zeroshot",
+    "llm_judge": "_llm_judge",
+    "bm25_zero_shot": "_bm25_zeroshot",
+    "rules": "_lexical",
+    "plain_encoder": "_plain_encoder",
 }
 BASELINES = ["zero_shot_nli", "llm_judge", "bm25_zero_shot", "rules", "plain_encoder"]
 
@@ -50,11 +56,16 @@ def paired_bootstrap_f1(gold, a, b, n_boot: int = 2000, seed: int = 13) -> dict:
         idx = rng.integers(0, n, n)
         diffs.append(macro_f1(gold[idx], a[idx]) - macro_f1(gold[idx], b[idx]))
     diffs = np.array(diffs)
-    return {"diff": float(macro_f1(gold, a) - macro_f1(gold, b)), "low": float(np.percentile(diffs, 2.5)),
-            "high": float(np.percentile(diffs, 97.5)), "share_above_0": float((diffs > 0).mean())}
+    return {
+        "diff": float(macro_f1(gold, a) - macro_f1(gold, b)),
+        "low": float(np.percentile(diffs, 2.5)),
+        "high": float(np.percentile(diffs, 97.5)),
+        "share_above_0": float((diffs > 0).mean()),
+    }
 
 
 def main() -> None:
+    """Paired bootstrap and McNemar tests between the main system and every other system."""
     results = Path("results")
     preds = {name: predictions(results, tag) for name, tag in SYSTEMS.items()}
     ref_ids = preds["main"][0]
@@ -74,7 +85,9 @@ def main() -> None:
     save_json(results / "paired_tests.json", out)
     for key, c in out["comparisons"].items():
         d = c["f1_difference"]
-        print(f"{key:32s} dF1 {d['diff']:+.3f} [{d['low']:+.3f}, {d['high']:+.3f}]  McNemar p={c['mcnemar']['p_value']:.4f}")
+        print(
+            f"{key:32s} dF1 {d['diff']:+.3f} [{d['low']:+.3f}, {d['high']:+.3f}]  McNemar p={c['mcnemar']['p_value']:.4f}"
+        )
 
 
 if __name__ == "__main__":

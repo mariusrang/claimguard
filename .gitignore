@@ -16,6 +16,8 @@ models/*
 !models/*.py
 # T, k, aggregation and threshold chosen on dev: tiny, needed by the demo
 !models/calibration.json
+# sha256 + hub name of my verifier, checked by scripts/download_weights.py
+!models/verifier.sha256
 logs/
 # Windows / OneDrive
 desktop.ini
