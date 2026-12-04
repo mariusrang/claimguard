@@ -330,7 +330,7 @@ docker run --rm -p 7860:7860 -v "$(pwd)/models:/app/models" -v "$(pwd)/data/proc
 
 On Windows PowerShell, use `${PWD}` instead of `$(pwd)`.
 
-Tested on Windows 11 with Docker Desktop, 3 Dec 2026: the light image builds in 2 minutes, reports *healthy* and runs as `app`. **[Full image: to fill after its build.]**
+Tested on Windows 11 with Docker Desktop, 3 Dec 2026: the light image builds in 2 minutes, reports *healthy* and runs as `app`. The full image builds in about 17 minutes (mostly the dense index on CPU), then starts with the fine-tuned verifier and the SciFact corpus, without the offline banner.
 
 ## Project Structure
 
