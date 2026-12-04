@@ -69,7 +69,7 @@ To try the demo without downloading any model, run `make demo-offline`.
 | SciFact | Wadden et al., 2020 (AllenAI release) | main benchmark | 5,183 abstracts; 1,109 labelled claims |
 | Climate-FEVER | Diggelmann et al., 2020 | other domain; conflict test | 1,535 claims × 5 evidence sentences |
 | VitaminC | Schuster et al., 2021 (hub: `tals/vitaminc`) | numeric contrast pairs | test split, pairs with a quantity and a unit |
-| Numeric contrast v2 (Climate-FEVER part) | `src/claimguard/contrast.py`, checked by hand | quantity edits | 39 pairs before the hand check |
+| Numeric contrast v2 (Climate-FEVER part) | `src/claimguard/contrast.py`, checked by hand | quantity edits | 39 pairs; only 6 survive the hand check, so no score is reported |
 | French bank set | `data/french_bank/` | French + numbers | 60 claims, 20 per label |
 | HoVer | Jiang et al., 2020 | multi-hop extension | 600 dev claims sampled |
 | LLM-AggreFact | Tang et al., 2024 | sentences written by LLMs | 100 claims per sub-dataset |

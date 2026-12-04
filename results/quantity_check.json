@@ -64,7 +64,38 @@
       "n_edits": 200
     }
   },
-  "climate_checked": "hand check not done yet",
+  "climate_checked": {
+    "none": {
+      "originals_supported": 0.6666666666666666,
+      "edits_caught": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0
+      },
+      "n_originals": 6,
+      "n_edits": 6
+    },
+    "v1": {
+      "originals_supported": 0.6666666666666666,
+      "edits_caught": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0
+      },
+      "n_originals": 6,
+      "n_edits": 6
+    },
+    "v2": {
+      "originals_supported": 0.6666666666666666,
+      "edits_caught": {
+        "value": 1.0,
+        "low": 1.0,
+        "high": 1.0
+      },
+      "n_originals": 6,
+      "n_edits": 6
+    }
+  },
   "scifact_test_v2": {
     "n_supported_turned_uncertain": 1,
     "of_which_were_errors": 1,

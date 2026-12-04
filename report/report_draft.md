@@ -6,7 +6,7 @@ fontsize: 10.5pt
 ---
 
 > **Draft status (remove before export).** Values marked **[S6c]** come from Kaggle session 6c
-> (`results/session6.json`), **[HAND CHECK]** from my check of `results/contrast_v2_review.xlsx`. Values marked **[ANN]** come from my own annotation
+> (`results/session6.json`). Values marked **[ANN]** come from my own annotation
 > (`results/annotation/pass1.xlsx`, then `make annotation`). Every sentence of this draft must be
 > reread and rewritten in my own words before export.
 
@@ -196,8 +196,11 @@ GATA-5.5. I withdrew it for numbers. Version 2 only uses quantities with a unit,
   supports and one it refutes, written by annotators. I keep the pairs where the two claims differ
   in a quantity with a unit, and draw 200 of them at random (seed 13).
 - *Climate-FEVER.* Rule-made edits of 39 supported claims: a value changed or a bound flipped,
-  only for quantities that the evidence also contains. I checked every edit by hand
-  (`results/contrast_v2_review.xlsx`) and kept **[HAND CHECK]** valid pairs.
+  only for quantities that the evidence also contains. My hand check
+  (`results/contrast_v2_review.xlsx`) kept only 6 of the 39 pairs. In the other 33, the
+  "supporting" sentence does not back the number of the claim. Climate-FEVER labels a sentence
+  as relevant support, not as proof of every detail. I do not report scores on 6 pairs, so the
+  numeric test rests on VitaminC.
 
 **Negation and direction edits.** These come from the first contrast set (64 negation and 41
 direction edits). They are made by rules and were not checked by hand.
@@ -427,17 +430,17 @@ have a confidence of at least 0.8. A confidence threshold alone will not catch c
 
 ### 4.6 Stress tests (RQ3)
 
-Table 6 – Numeric contrast set v2, verifier given the evidence. "Originals" is the share of
-supported claims still SUPPORTED; "edits" is the share of edited claims no longer SUPPORTED.
-VitaminC: 200 human-written pairs (95% interval about ±0.06 on edits).
+Table 6 – VitaminC quantity pairs (200 test pairs written by annotators), verifier given the
+evidence. "Correct claims kept" is the share still SUPPORTED. "Changes caught" is the share of
+changed claims no longer SUPPORTED.
 
-| System | VitaminC: originals | VitaminC: edits caught | Climate: originals | Climate: edits caught |
-| --- | --- | --- | --- | --- |
-| Fine-tuned | 0.945 | 0.685 [0.615, 0.750] | [HAND CHECK] | [HAND CHECK] |
-| Fine-tuned + quantity check v1 | 0.100 | 0.930 | [HAND CHECK] | [HAND CHECK] |
-| Fine-tuned + quantity check v2 | 0.900 | 0.830 [0.780, 0.880] | [HAND CHECK] | [HAND CHECK] |
-| Zero-shot NLI | 0.740 | 0.915 [0.875, 0.950] | [HAND CHECK] | [HAND CHECK] |
-| Rules | 0.095 | 0.895 | [HAND CHECK] | [HAND CHECK] |
+| System | Correct claims kept | Changes caught |
+| --- | --- | --- |
+| Fine-tuned | 0.945 | 0.685 [0.615, 0.750] |
+| Fine-tuned + quantity check v1 | 0.100 | 0.930 |
+| Fine-tuned + quantity check v2 | 0.900 | 0.830 [0.780, 0.880] |
+| Zero-shot NLI | 0.740 | 0.915 [0.875, 0.950] |
+| Rules | 0.095 | 0.895 |
 
 On real pairs, the fine-tuned verifier keeps 95% of the correct claims but lets 32% of the changed
 quantities through. Zero-shot NLI catches more changes (92%) but rejects 26% of the correct claims.
