@@ -5,10 +5,6 @@ geometry: margin=2.2cm
 fontsize: 10.5pt
 ---
 
-> **Draft status (remove before export).** Values marked **[ANN]** come from my own annotation
-> (`results/annotation/pass1.xlsx`, then `make annotation`). Every sentence of this draft must be
-> reread and rewritten in my own words before export.
-
 ## Abstract
 
 Language models write fluent answers that their sources do not always support. I built
@@ -392,7 +388,7 @@ I gave each error two labels from closed lists, with the definitions in the shee
   but different population or outcome), vocabulary, several sentences needed, causal or hedged
   wording, or other.
 
-I annotated the 110 errors on 1st December 2026. For the second pass (**[ANN: date]**), I plan to reannotate a random sample of 30 errors in a different order with my first labels hidden. I will report Cohen's κ for the stage (**[ANN]**) and the phenomenon (**[ANN]**), with bootstrap intervals (`results/kappa.json`). One annotator cannot measure how well another person would agree.
+I annotated the 110 errors on 1 December 2026. On 4 December, I reannotated a random sample of 30 of them in a different order with my first labels hidden. I had planned a gap of one week, so memory of the first labels may inflate the agreement. Cohen's κ is 0.86 for the stage (95% bootstrap interval 0.68 to 1.00; 27 of 30 identical) and 0.58 for the phenomenon (0.30 to 0.80; 22 of 30) (`results/kappa.json`). The stage labels are stable. The phenomenon labels are less so: all eight changes involve P3 (specificity), so its boundary with the other phenomena is the least reliable part of the scheme. Table 8 should be read with this in mind. One annotator cannot measure how well another person would agree.
 
 ### 5.2 Quantitative breakdown
 
@@ -541,7 +537,7 @@ I wrote the project code with help from Claude (Anthropic), which assisted with 
 
 I wrote the report draft. For this revision, I gave ChatGPT my interpretation of Table 8, my annotations and the points I wanted to make. It checked the selected examples against my spreadsheet, drafted the prose for Sections 5.2 and 5.3 and the supporting sentence in Section 5.5, and edited the protocol, French-set description, ethics discussion and this statement. I used an AI assistant to draft the French banking documents and claims and reviewed the set with it, correcting one label.
 
-I withdrew the earlier error sheet because I could not establish its provenance. I annotated all 110 errors in the replacement first pass myself, without AI, and plan to carry out the second pass under the same conditions. I checked the Climate-FEVER numeric contrast set by hand. I also requested a separate AI review of the contrast-set spreadsheet. I recorded the video narration and screen captures myself. The only language models appearing in the reported results are the systems I evaluated.
+I withdrew the earlier error sheet because I could not establish its provenance. I annotated all 110 errors in the replacement first pass myself, without AI, and carried out the second pass on 4 December under the same conditions. I checked the Climate-FEVER numeric contrast set by hand. I also requested a separate AI review of the contrast-set spreadsheet. I recorded the video narration and screen captures myself. The only language models appearing in the reported results are the systems I evaluated.
 
 ## Appendix
 

@@ -12,7 +12,8 @@ Each error gets two labels, picked from closed lists. The definitions are in the
 - **phenomenon**: what made the claim hard.
 
 `pass2.xlsx` holds 30 of these errors, drawn at random (seed 2026), in another order and without
-the first labels. It is annotated at least one week after pass 1. `scripts/annotation_kit.py kappa`
+the first labels. It was planned one week after pass 1 and done three days later (1 and 4 December
+2026), which may inflate κ. `scripts/annotation_kit.py kappa`
 then computes Cohen's kappa per axis (`results/kappa.json`), and `scripts/annotation_kit.py tables`
 writes `results/errors_two_axis.json` and `results/errors_table.md`.
 

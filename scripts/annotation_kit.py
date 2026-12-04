@@ -20,8 +20,9 @@ Climate-FEVER errors as before, drawn at random among its 604):
 Two axes, each label chosen by me from a closed list (definitions in the "guide" sheet):
 - stage      : where the pipeline went wrong
 - phenomenon : what in the claim / evidence made it hard
-The second pass (30 rows drawn at random, other order, no first labels) is done at least
-one week after the first one; `kappa` then gives Cohen's kappa for each axis.
+The second pass (30 rows drawn at random, other order, no first labels) was planned one week
+after the first; it was done three days later (1 and 4 December 2026). `kappa` then gives
+Cohen's kappa for each axis.
 """
 
 from __future__ import annotations
@@ -271,7 +272,8 @@ def cmd_kappa(_args) -> None:
     first, second = read_labels(OUT / "pass1.xlsx"), read_labels(OUT / "pass2.xlsx")
     out = {
         "protocol": f"{PASS2_SIZE} errors drawn at random (seed {PASS2_SEED}) among the {len(first)} of pass 1, "
-        "shown in another order without the first labels; second pass at least 7 days later.",
+        "shown in another order without the first labels. Pass 1 on 1 Dec 2026, pass 2 on 4 Dec 2026: three "
+        "days later instead of the planned week, so memory of the first labels may inflate kappa.",
         "axes": {},
     }
     for axis in ("stage", "phenomenon"):

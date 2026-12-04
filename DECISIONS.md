@@ -291,3 +291,5 @@ to be able to explain without notes.
 - **4 Dec, session 6c.** Seed 2026 with the cross-encoder picker: 0.679, against 0.686 with the
   lexical picker (p = 0.51). Over 3 seeds: 0.706 ± 0.031 vs 0.693 ± 0.012, with no seed
   significant. Picking training sentences with the test-time picker does not explain the errors.
+- **4 Dec, second annotation pass done three days after the first** (1 and 4 December), not the
+  planned week, to fit the deadline. The report says so, and κ may be inflated by memory.

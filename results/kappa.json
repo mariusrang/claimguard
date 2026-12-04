@@ -1,0 +1,82 @@
+{
+  "protocol": "30 errors drawn at random (seed 2026) among the 110 of pass 1, shown in another order without the first labels. Pass 1 on 1 Dec 2026, pass 2 on 4 Dec 2026: three days later instead of the planned week, so memory of the first labels may inflate kappa.",
+  "axes": {
+    "stage": {
+      "n": 30,
+      "agreement": 0.9,
+      "cohen_kappa": 0.8582677165354332,
+      "kappa_95ci": [
+        0.6762531659337757,
+        1.0
+      ],
+      "disagreements": [
+        {
+          "claim_id": "956",
+          "first": "S4_nei_distractor",
+          "second": "S5_label_questionable"
+        },
+        {
+          "claim_id": "834",
+          "first": "S5_label_questionable",
+          "second": "S4_nei_distractor"
+        },
+        {
+          "claim_id": "847",
+          "first": "S5_label_questionable",
+          "second": "S2_sentences_missed"
+        }
+      ]
+    },
+    "phenomenon": {
+      "n": 30,
+      "agreement": 0.7333333333333333,
+      "cohen_kappa": 0.5774647887323943,
+      "kappa_95ci": [
+        0.3049519619287061,
+        0.8007565361837349
+      ],
+      "disagreements": [
+        {
+          "claim_id": "239",
+          "first": "P5_several_sentences",
+          "second": "P3_specificity"
+        },
+        {
+          "claim_id": "956",
+          "first": "P3_specificity",
+          "second": "P4_vocabulary"
+        },
+        {
+          "claim_id": "982",
+          "first": "P3_specificity",
+          "second": "P2_negation_direction"
+        },
+        {
+          "claim_id": "431",
+          "first": "P6_causal_hedge",
+          "second": "P3_specificity"
+        },
+        {
+          "claim_id": "834",
+          "first": "P5_several_sentences",
+          "second": "P3_specificity"
+        },
+        {
+          "claim_id": "183",
+          "first": "P3_specificity",
+          "second": "P2_negation_direction"
+        },
+        {
+          "claim_id": "cf-2720",
+          "first": "P5_several_sentences",
+          "second": "P3_specificity"
+        },
+        {
+          "claim_id": "759",
+          "first": "P3_specificity",
+          "second": "P2_negation_direction"
+        }
+      ]
+    }
+  }
+}
