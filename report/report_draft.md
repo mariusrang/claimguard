@@ -12,30 +12,20 @@ fontsize: 10.5pt
 ## Abstract
 
 Language models write fluent answers that their sources do not always support. I built
-ClaimGuard, a pipeline that checks a claim against a document collection. It returns SUPPORTED,
-REFUTED or NOT ENOUGH INFO, with the evidence passage and a confidence. It can also abstain
-(UNSURE) or report that two sources disagree (CONFLICT). The pipeline has four stages: hybrid
-retrieval, cross-encoder reranking, a DeBERTa-v3 verifier fine-tuned on SciFact, and a calibrated
-decision step. On my SciFact test split it reaches 0.693 ± 0.012 macro-F1 over 3 seeds. This is
-above a zero-shot NLI verifier (0.609). I find no evidence of a difference with a 7B LLM judge
-(0.671), which is four times slower.
-
-Three results matter more than the headline score:
-
-- Combining several passages brings no measurable gain over reading only the best one, once each
-  method is tuned on dev. Reading one passage gives 0.678, noisy-OR 0.676.
-- 22 of the 47 errors on claims with evidence happen although the verifier read every gold
-  sentence. Keeping the same passages but cutting the gold one down to its gold sentences fixes 10
-  of them; also removing the other passages fixes only 2 more. The verifier is misled by the
-  extra sentences read next to the right one, not by the other passages.
-- Temperature scaling halves the calibration error (0.260 → 0.141). But at the threshold chosen on
-  dev the system abstains on only 2% of the claims, and the risk-coverage area gets slightly worse.
-
-On real contrast pairs from VitaminC, where only a quantity changes, the fine-tuned verifier
-misses 32% of the changes. My first rule-based quantity check catches almost all of them, but it
-also rejects 90% of the correct claims. A second version, refined on dev pairs only, halves the
-missed changes (32% → 17%) and keeps 90% of the correct claims, against 95% without it. On HoVer multi-hop claims, reading the gold articles
-together instead of one by one raises zero-shot accuracy from 0.61 to 0.72.
+ClaimGuard, a pipeline that checks a claim against a document collection and returns SUPPORTED,
+REFUTED or NOT ENOUGH INFO with the evidence passage and a confidence, or abstains (UNSURE), or
+reports that two sources disagree (CONFLICT). It combines hybrid retrieval, cross-encoder
+reranking, a DeBERTa-v3 verifier fine-tuned on SciFact and a calibrated decision step. On my
+SciFact test split it reaches 0.693 ± 0.012 macro-F1 over 3 seeds, above a zero-shot NLI verifier
+(0.609); I find no evidence of a difference with a 7B LLM judge (0.671), four times slower.
+Three diagnostic results matter more than this score. Combining several passages brings no
+measurable gain over reading the best one. Retrieval is not the bottleneck: in 22 of the 47 errors
+on claims with evidence the verifier read every gold sentence, and removing the extra sentences
+picked next to them fixes 10 of those errors. Calibration halves the calibration error, but the
+dev threshold abstains on only 2% of test claims. On real VitaminC contrast pairs, the verifier
+misses 32% of changed quantities; a quantity check tuned on dev pairs brings this to 17%. On HoVer,
+reading the articles of a multi-hop claim together instead of one by one raises zero-shot accuracy
+from 0.61 to 0.72.
 
 ## 1. Introduction
 
@@ -58,56 +48,41 @@ up when such a verifier is deployed:
 - **RQ4. Does reading passages one at a time break on multi-hop claims?** These are claims that no
   single document proves.
 
-The project delivers:
-
-- a tested pipeline where every stage can be swapped and measured on its own;
-- five baselines, ablations with significance tests, and a search of the training settings on dev;
-- a calibration and abstention study that reports alert precision, a metric a non-technical
-  reader can follow;
-- numeric and negation stress tests, and an evaluation on Climate-FEVER;
-- an analysis of 110 errors on two axes;
-- a joint reader for multi-hop claims;
-- a demo, a Docker image and an MCP server with an audit log.
+The project delivers a tested pipeline whose stages are evaluated one by one, five baselines,
+ablations with paired tests, a calibration and abstention study, numeric and negation stress tests,
+a two-axis analysis of 110 errors, a joint reader for multi-hop claims, and a demo, Docker image and
+MCP server with an audit log.
 
 One limit frames everything below: the system measures whether a claim is supported **by the
 documents**. It cannot tell whether the documents are right.
 
 ## 2. Related Work
 
-**Fact verification.** FEVER (Thorne et al., 2018) defined the task at scale, with a score that
-needs both the right label and the right evidence. SciFact (Wadden et al., 2020) moved it to
-scientific abstracts with sentence-level rationales. Climate-FEVER (Diggelmann et al., 2020) moved
-it to real climate claims. Claims alone already predict FEVER labels well above chance (Schuster
-et al., 2019), so I include a claim-only baseline. VitaminC (Schuster et al., 2021) builds
-contrastive claim pairs from Wikipedia revisions, often around a changed number. I use it to test
-quantities.
+**Fact verification.** FEVER (Thorne et al., 2018) defined the task at scale; SciFact (Wadden et
+al., 2020) moved it to scientific abstracts with sentence rationales, and Climate-FEVER (Diggelmann
+et al., 2020) to real climate claims. Claims alone already predict FEVER labels (Schuster et al.,
+2019), hence my claim-only baseline. VitaminC (Schuster et al., 2021) pairs claims that differ by
+one fact, often a number; I use it to test quantities.
 
-**Retrieval and verification.** BM25 (Robertson and Zaragoza, 2009) remains a strong lexical
-baseline. Dense bi-encoders (Karpukhin et al., 2020) such as BGE (Xiao et al., 2023) match meaning.
-Reciprocal Rank Fusion (Cormack et al., 2009) combines rankings using only the ranks.
-Cross-encoders trained on MS MARCO (Nogueira and Cho, 2019; Nguyen et al., 2016) are the usual
-second stage. Verification is close to natural language inference: models trained on MultiNLI and
-ANLI (Williams et al., 2018; Nie et al., 2020) transfer well (Laurer et al., 2024). DeBERTa-v3
-(He et al., 2023) is a strong encoder for sentence pairs. On SciFact, MultiVerS (Wadden et al.,
-2022) reads the whole abstract instead of selected sentences.
+**Retrieval and verification.** BM25 (Robertson and Zaragoza, 2009) is a strong lexical baseline;
+dense bi-encoders (Karpukhin et al., 2020) such as BGE (Xiao et al., 2023) match meaning; Reciprocal
+Rank Fusion (Cormack et al., 2009) merges rankings; cross-encoders trained on MS MARCO (Nogueira and
+Cho, 2019; Nguyen et al., 2016) rerank. Verification is close to NLI, and models trained on MultiNLI
+and ANLI (Williams et al., 2018; Nie et al., 2020) transfer well (Laurer et al., 2024). DeBERTa-v3
+(He et al., 2023) is a strong pair encoder. MultiVerS (Wadden et al., 2022) reads the whole abstract.
 
-**Multi-hop verification.** HoVer (Jiang et al., 2020) turned HotpotQA questions (Yang et al.,
-2018) into claims that need 2 to 4 articles. Models that match the claim with one passage at a time
-degrade as the number of hops grows. Multi-hop dense retrieval (Xiong et al., 2021) builds each
-query from the passages found before.
+**Multi-hop, LLM outputs, calibration.** HoVer (Jiang et al., 2020) builds claims that need 2 to 4
+Wikipedia articles from HotpotQA (Yang et al., 2018); multi-hop dense retrieval (Xiong et al., 2021)
+searches iteratively. FActScore (Min et al., 2023), SummaC (Laban et al., 2022) and MiniCheck (Tang
+et al., 2024) check generated text against sources. Temperature scaling (Guo et al., 2017),
+selective classification (Geifman and El-Yaniv, 2017) and contrast sets (Gardner et al., 2020)
+frame my calibration and stress tests.
 
-**Checking LLM outputs, calibration.** FActScore (Min et al., 2023) checks the atomic facts of a
-generated text. SummaC (Laban et al., 2022) applies NLI to summaries. MiniCheck (Tang et al., 2024)
-trains small checkers that match GPT-4-class judges. Temperature scaling corrects over-confidence
-(Guo et al., 2017). Selective classification studies abstention (Geifman and El-Yaniv, 2017).
-Contrast sets test small edits that change the meaning (Gardner et al., 2020).
-
-**Where this project stands.** My verifier belongs to the MiniCheck family, but it is smaller in
-ambition. It is trained on 687 SciFact claims and not on synthetic data, so I do not expect it to
-beat MultiVerS or MiniCheck on their benchmarks. My aim is diagnostic. I evaluate each stage
-separately, I compare oracle conditions that change one thing at a time, and I test abstention and
-small edits. Published SciFact systems report abstract-level scores on the hidden test set, while
-mine are claim-level scores on the official dev set (Section 3.1), so they are not comparable.
+**Where this project stands.** My verifier is a small MiniCheck-style checker trained on 687 SciFact
+claims, so I do not expect it to beat MultiVerS or MiniCheck. My aim is diagnostic: I evaluate each
+stage on its own and use oracle conditions that change one thing at a time. My scores are
+claim-level on the official dev set (Section 3.1), so they are not comparable with published
+abstract-level SciFact results.
 
 ## 3. Methodology
 
@@ -134,56 +109,39 @@ training claim. Section 4.4 measures the effect of this overlap.
 
 ![Figure 1 – The ClaimGuard pipeline. Every stage is evaluated alone in Section 4.](../results/figures/architecture.png){width=100%}
 
-**Retrieval.** I use three interchangeable retrievers over title and abstract:
-
-- BM25 (k1 = 1.5, b = 0.75), with my own inverted index;
-- a dense bi-encoder, BGE-small-en-v1.5 with exact cosine search;
-- a hybrid that fuses the two top-50 lists with RRF, score(d) = Σ 1 / (60 + rank(d)).
-
-**Reranking and sentence selection.** A MiniLM cross-encoder trained on MS MARCO scores the 50
-candidates and keeps the top k. It then scores the sentences of each kept abstract, and the 3 best
-become the passage given to the verifier.
+**Retrieval and reranking.** Three interchangeable retrievers search title and abstract: BM25
+(k1 = 1.5, b = 0.75) with my own inverted index; BGE-small-en-v1.5 with exact cosine search; and a
+hybrid that fuses the two top-50 lists with RRF, score(d) = Σ 1 / (60 + rank(d)). A MiniLM
+cross-encoder trained on MS MARCO reranks the 50 candidates, keeps the top k, and picks the 3 best
+sentences of each as the passage given to the verifier.
 
 **Verification.** DeBERTa-v3-base reads (passage, claim) as an NLI pair. I start from a public
-checkpoint trained on MNLI, FEVER-NLI and ANLI, and fine-tune it on pairs built from SciFact:
+checkpoint trained on MNLI, FEVER-NLI and ANLI and fine-tune it on SciFact pairs: gold rationales
+with the claim's label; sentences of the cited abstracts for NEI claims; and one BM25 hard negative
+per claim, labelled NEI. Training uses AdamW with warm-up and linear decay and keeps the best dev
+epoch. These training pairs pick their sentences lexically, while the cross-encoder picks them at
+test time (Section 4.4 tests this mismatch).
 
-- the gold rationale sentences, with the claim's label;
-- for NEI claims, sentences of the cited abstracts, labelled NEI;
-- one hard negative per claim: an abstract retrieved by BM25 that is not gold, labelled NEI.
+**Decision.** Each of the k passages gives a probability vector, after dividing the logits by a
+temperature T. I compare three ways to combine them: the mean, the most decisive passage, and a
+noisy-OR (P(S) = 1 − Π(1 − pᵢ(S)), likewise for R, P(NEI) = Π pᵢ(NEI), renormalised). Under a
+confidence threshold τ the system answers UNSURE. Two checks were added after the error analysis
+(tested in Section 5.4); they change the decision shown to the user, never the label used for the
+metrics:
 
-Training uses AdamW with 10% warm-up and linear decay, and keeps the epoch with the best dev
-macro-F1. One mismatch matters for Section 4.4: these training pairs pick their sentences with a
-lexical overlap score, while at test time the cross-encoder picks them.
-
-**Decision.** Each of the k passages gives a probability vector, computed after dividing the logits
-by a temperature T. I compare three ways to combine them:
-
-- the mean of the k vectors;
-- the most decisive passage;
-- a noisy-OR: P(S) = 1 − Π(1 − pᵢ(S)), P(R) = 1 − Π(1 − pᵢ(R)), P(NEI) = Π pᵢ(NEI), renormalised.
-
-The confidence is the largest combined probability. Under a threshold τ the system answers UNSURE.
-Two checks were added after the error analysis, and Section 5.4 tests them:
-
-- *Quantity check.* If the verdict is SUPPORTED but a quantity of the claim is not backed by the
-  supporting passage, the decision becomes UNSURE and the note names the number. A quantity is
-  checked if it has a unit, a scale ("million") or a bound ("at least"). It is backed by a passage
-  value with a compatible unit that is equal at the precision of the claim ("21.8 million" for
-  21,811,600), within 10% for "about", or on the right side of the bound. A bound must not meet
-  the opposite bound on the same value ("at most 10%" against "a minimum of 10%").
-- *Conflict check.* If one passage supports the claim and another contradicts it, each with
-  probability ≥ 0.5, the decision becomes CONFLICT.
-
-Neither check changes the label used for the metrics, only the decision shown to the user.
+- *Quantity check.* A SUPPORTED verdict becomes UNSURE if a quantity of the claim with a unit, a
+  scale ("million") or a bound ("at least") is not backed by the supporting passage: an equal
+  value at the claim's precision ("21.8 million" for 21,811,600), within 10% for "about", or on the
+  right side of a bound, never against the opposite bound ("at most 10%" vs "a minimum of 10%").
+- *Conflict check.* If one passage supports and another contradicts, each with probability ≥ 0.5,
+  the decision becomes CONFLICT.
 
 ### 3.3 Baselines
 
-1. Majority class.
-2. Claim only: TF-IDF and logistic regression on the claim, no evidence.
-3. Rules: word overlap, number mismatch and negation mismatch.
-4. Minimal system: BM25, no reranker, the NLI checkpoint without fine-tuning.
-5. LLM judge: Qwen2.5-7B-Instruct in 4-bit (Qwen Team, 2024) reads the same evidence and answers
-   with one letter. I read the logits of the three letters.
+(1) Majority class; (2) claim only: TF-IDF and logistic regression, no evidence; (3) rules: word
+overlap, number and negation mismatch; (4) BM25 with the NLI checkpoint, not fine-tuned; (5) an LLM
+judge, Qwen2.5-7B-Instruct in 4-bit (Qwen Team, 2024), which reads the same evidence and answers
+with one letter whose logits I read.
 
 ### 3.4 Stress tests
 
@@ -205,69 +163,41 @@ GATA-5.5. I withdrew it for numbers. Version 2 only uses quantities with a unit,
 direction edits). They are made by rules and were not checked by hand.
 
 **French banking set.** 60 claims on 20 invented documents, 20 per label. The documents and
-claims were first drafted with an AI assistant and reviewed once with it (one label corrected);
-**[only if done: I then checked every item by hand]** (`data/french_bank/README.md`). The set only shows that the pipeline runs on French text.
+claims were drafted with an AI assistant. I reviewed the set with the assistant and corrected one label (`data/french_bank/README.md`). The set only shows that the pipeline runs on French text.
 
 **Climate-FEVER.** 1,381 claims (DISPUTED removed), each with its five evidence sentences given.
 There is no fine-tuning on this domain.
 
 ### 3.5 Evaluation protocol and tuning
 
-**What was tuned, and on what.** All of these were tuned on dev only (`results/calibration.json`):
+**Tuning.** Only dev is used to choose the learning rate and epochs (6 settings), k ∈ {1, 3, 5, 10},
+the aggregation, T (fitted for each k and aggregation on claim-level probabilities) and τ (the
+smallest value reaching 0.9 alert precision on dev); see `results/calibration.json`. One choice was
+revised after seeing test numbers: T was first fitted on passage pairs, which made the test ECE
+worse. The 3 sentences per passage and the RRF constant 60 (Cormack et al., 2009) were never tuned.
 
-- the training learning rate and number of epochs (6 settings, one seed each);
-- the number of passages k ∈ {1, 3, 5, 10};
-- the aggregation method;
-- T, fitted for each (k, aggregation) on the claim-level probabilities;
-- the threshold τ, the smallest value that reaches an alert precision of 0.9 on dev.
-
-One choice was revised after I saw test numbers. An early run showed that fitting T on passage
-pairs made the test ECE worse, so T is now fitted on the claim-level probabilities. No value was
-tuned on test after that. Two settings were never tuned: the 3 sentences per passage, and the RRF
-constant 60, taken from Cormack et al. (2009). The baselines and the three seeds go through the
-same dev selection with T = 1.
-
-**Metrics.** Retrieval is evaluated alone on the 188 test claims that have evidence, with
-recall@k, precision@k and MRR. End to end I report:
-
-- accuracy and macro-F1;
-- a FEVER-style score: the right label, and a gold abstract among the evidence;
-- evidence-sentence F1.
-
-Calibration uses ECE with 10 bins, the risk-coverage curve and its area (AURC), and the precision
-and recall of alerts.
-
-**Statistics.** Intervals are 95% bootstrap intervals (1,000 resamples). Paired systems are
-compared with McNemar's exact test and a paired bootstrap of the macro-F1 difference.
-
-The report contains about 40 tests, and I give raw p-values. I treat p < 0.01, or a result that
-holds for all 3 seeds, as evidence. A p-value near 0.05 is only an indication. A large p-value
-means I see **no evidence of a difference** on 300 claims, not that the systems are equal: the
-interval of a difference is about ±0.06 macro-F1.
+**Metrics and statistics.** Retrieval: recall@k, precision@k and MRR on the 188 test claims with
+evidence. End to end: accuracy, macro-F1, a FEVER-style score (right label and a gold abstract
+among the evidence) and evidence-sentence F1. Calibration: ECE (10 bins), risk-coverage (AURC),
+alert precision and recall. Intervals are 95% bootstrap intervals; paired systems are compared
+with McNemar's exact test. With about 40 tests and raw p-values, I count p < 0.01, or a result that
+holds for all 3 seeds, as evidence. A large p-value means **no evidence of a difference** on 300
+claims, where a difference must be about 0.06 macro-F1 to be detected.
 
 ### 3.6 Multi-hop extension
 
-ClaimGuard reads each passage on its own, which cannot work when no single document proves a claim
-("the director of film X was born in Y"). I added two components and tested them on HoVer
-(Jiang et al., 2020):
-
-- a *joint reader*, which concatenates the articles into one premise and gives each the same share
-  of the 512-token window;
-- an *iterative retriever*, which adds the title and first sentence of the two best articles to
-  the claim and searches again.
-
-I sample 600 HoVer dev claims, 100 per number of hops (2, 3, 4) and per label. HoVer test labels
-are not public, so this sample is my test set and nothing is tuned on it. The retrieval pool
-(49,903 articles) is built from these claims only. I compare three readers:
-
-- the zero-shot NLI model;
-- my SciFact verifier;
-- a joint reader fine-tuned from my SciFact verifier on 3,780 HoVer training claims (3 seeds).
+ClaimGuard reads each passage on its own, which cannot work when no single document proves a claim.
+I added a *joint reader*, which concatenates the articles into one premise with an equal share of
+the 512-token window, and an *iterative retriever*, which adds the title and first sentence of the
+two best articles to the claim and searches again. I sample 600 HoVer dev claims (100 per number of
+hops and label) as a test set, with a retrieval pool of 49,903 articles built from these claims
+only, and compare three readers: the zero-shot NLI model, my SciFact verifier, and a joint reader
+fine-tuned from it on 3,780 HoVer training claims (3 seeds).
 
 ## 4. Experiments
 
-All GPU runs used a free Kaggle T4 in six unattended sessions. All per-claim predictions are saved,
-so every table below can be recomputed on CPU (`scripts/reanalysis.py`, `scripts/paired_tests.py`).
+All GPU runs used a free Kaggle T4. Per-claim predictions are saved, so every table can be
+recomputed on CPU (`scripts/reanalysis.py`).
 
 ### 4.1 Retrieval
 
@@ -283,11 +213,9 @@ P@3 cannot exceed about 0.37).
 | Hybrid (RRF) | 0.741 | 0.912 | 0.966 | 0.766 | 0.301 | 0.836 |
 | Hybrid + rerank | 0.755 | 0.934 | 0.972 | 0.777 | 0.312 | 0.850 |
 
-BM25 is already strong (R@5 = 0.859), which is expected because SciFact claims reuse the words of
-their abstract. Dense + rerank gains +0.076 R@5 over BM25 (paired permutation test, p = 0.0007).
-With the reranker, dense and hybrid are almost equal. With k = 3, the verifier sees a gold abstract
-for 92% of the claims that have one. The rest of the paper shows that what limits the pipeline is
-what happens after retrieval.
+BM25 is already strong (R@5 = 0.859), since SciFact claims reuse the words of their abstract.
+Dense + rerank gains +0.076 R@5 over it (paired permutation test, p = 0.0007). With k = 3 the
+verifier sees a gold abstract for 92% of the claims that have one.
 
 ### 4.2 Main results and baselines
 
@@ -305,18 +233,11 @@ pipeline on a T4, each system at its own k chosen on dev.
 | **ClaimGuard**, 3 seeds (T = 1) | 0.701 ± 0.012 | **0.693 ± 0.012** | 0.672 | 0.329 | – |
 | ClaimGuard main (seed 13, T = 2.42) | 0.683 | 0.676 [0.620, 0.726] | 0.663 | 0.308 | 0.42 s |
 
-The claim-only baseline reaches 0.401 without any evidence, twice the majority class, as reported
-for FEVER. Fine-tuning helps:
-
-- Against zero-shot NLI, the main system gains +0.067 macro-F1 (paired interval [+0.009, +0.124],
-  McNemar p = 0.04). Each of the 3 seeds is above zero-shot with p ≤ 0.02, so I count this as
-  evidence.
-- Against the 7B judge, I see no evidence of a difference: +0.005 [−0.055, +0.064], McNemar
-  b = 41, c = 42, p = 1.0.
-
-The judge is 4 times slower end to end and 30 times slower for the verification step alone
-(1.36 s vs 0.04 s). On CPU (2 threads) the main system takes 5.9 s per claim, 5.1 s of which is
-reranking.
+Without any evidence, the claim-only baseline already doubles the majority class. Against zero-shot
+NLI, the main system gains +0.067 macro-F1 (paired interval [+0.009, +0.124]), and each of the 3
+seeds is above it with p ≤ 0.02. Against the 7B judge I see no evidence of a difference (+0.005
+[−0.055, +0.064], McNemar p = 1.0), and the judge is 4 times slower end to end. On CPU the main
+system takes 5.9 s per claim, 5.1 s of which is reranking.
 
 ### 4.3 Ablations
 
@@ -330,41 +251,23 @@ Table 3 – Ablations of the main system (macro-F1 on test unless stated).
 | A5 starting checkpoint | plain DeBERTa-v3 / NLI checkpoint, both fine-tuned on SciFact | 0.509 / 0.693 (3 seeds) |
 | A6 evidence (accuracy, 188 claims with evidence) | retrieved / gold sentences + same distractors / gold sentences only | 0.750 / 0.851 / 0.851 |
 
-**A2. The reranker brings no measurable end-to-end gain.** In my first draft, removing the
-reranker also switched the sentence picker from the cross-encoder to the lexical one, so two things
-changed at once. The 2 × 2 design separates them. None of the three variants differs from the main
-system:
+**A2. The reranker brings no measurable end-to-end gain.** My first draft removed the reranker
+and, without meaning to, also changed the sentence picker. The 2 × 2 design separates the two:
+no variant differs from the main system (lexical picker p = 1.0; no reranker 0.697, p = 0.34; both
+removed p = 1.0). The reranker's retrieval gain does not reach the verdicts, so a CPU deployment
+could drop it; I keep it because the main system was chosen on dev before this test.
 
-- lexical sentence picker: 0.680 (McNemar b = 17, c = 17, p = 1.0);
-- no document reranker: 0.697 (b = 17, c = 11, p = 0.34);
-- both removed: 0.676 (p = 1.0).
+**A4. No measurable gain from combining passages.** My first draft compared the three methods at the
+k and T tuned for noisy-OR, where the mean scored 0.369, and called aggregation "the biggest
+lesson". That was unfair: the mean is best at k = 1, where it equals reading the best passage. Each
+at its own dev choice, the three are within 0.005 of each other and of k = 1 (McNemar p = 1.0).
+What the first draft showed is that averaging many neutral passages hurts.
 
-So the reranker's gain in retrieval (+0.02 to +0.05 R@5, Table 1) does not reach the verdicts.
-With k = 3 and a hybrid first stage, the gold abstract is usually among the passages anyway. The
-reranker costs 5.1 of the 5.9 s per claim on CPU, so a CPU deployment could drop it. I keep it in
-the main system because that system was chosen on dev before this test.
-
-**A4. No measurable gain from combining passages.** My first draft compared the three methods at
-the k and T tuned for noisy-OR. The mean then scored 0.369, and I called aggregation "the biggest
-lesson". That comparison was unfair: the mean is best at k = 1, where it is the same as reading
-only the best passage. With each method at its own dev choice of k and T, the three are within
-0.005 of each other and of the k = 1 reference. McNemar against k = 1 gives p = 1.0 for both
-noisy-OR (b = 18, c = 18) and the most decisive passage (b = 16, c = 15). Noisy-OR was chosen on
-dev by 0.003, which is noise. What the first draft really showed is that averaging many neutral
-passages hurts, not that noisy-OR helps.
-
-**A5.** The fine-tuned NLI checkpoint has seen MNLI, FEVER-NLI and ANLI, while plain DeBERTa has
-not. This ablation therefore measures what prior NLI training brings: +0.18 macro-F1 with 687
-training claims. It is not a fair comparison of two models trained on the same data, and I do not
-present it as one.
-
-**A6.** NEI claims have no gold evidence, so perfect evidence cannot change them; I compare on the
-188 claims that have some. Gold sentences alone fix 24 of the 47 errors and create 5 (0.851,
-p = 0.0005). My first oracle changed two things at once: it gave the gold sentences and removed the
-other passages. The middle condition keeps the same k passages and only replaces each gold
-abstract's passage by its gold sentences (or puts the gold sentences in place of the last passage
-when no gold abstract was retrieved). It reaches the same 0.851 (21 errors fixed, 2 created,
-p < 0.001). Removing the other passages therefore adds nothing.
+**A5** measures what prior NLI training brings (+0.18 with 687 claims), not a fair comparison of two
+models trained on the same data. **A6** is computed on the 188 claims with evidence. My first
+oracle gave the gold sentences and removed the other passages at once. The middle condition keeps
+the same k passages and only replaces the gold abstract's passage by its gold sentences: it reaches
+the same 0.851 (21 errors fixed, 2 created, p < 0.001), so removing the other passages adds nothing.
 
 ### 4.4 Where the remaining errors come from (RQ1)
 
@@ -378,55 +281,40 @@ Table 4 – The 188 claims with evidence, grouped by what the verifier actually 
 | Gold abstract not retrieved | 15 | 0.400 | 9 | 5 |
 
 On average the verifier reads 67% of the gold sentences. The largest group of errors, 22 of 47,
-comes from claims where it had **every** gold sentence. Missing sentences explain only 15 errors
-(6 + 9). For the 22, the three oracle conditions separate the causes:
+comes from claims where it had **every** gold sentence; missing sentences explain only 15. For the
+22, cutting the gold passage down to its gold sentences fixes 10 (accuracy 0.768 → 0.874 on the
+group), and also removing the other passages fixes only 2 more. The verifier is therefore misled by
+the one or two sentences the picker adds **next to** the gold sentence, not by other passages. My
+first draft's "errors are in sentence selection" was half right: the picker finds the right
+sentences but adds others that change the verdict, so a smaller passage, or scoring each sentence
+before joining them, is the most promising fix. Retraining with the test-time picker gives
+0.706 ± 0.031 against 0.693 ± 0.012 for the same seeds (two up, one down, no seed significant), so
+the train/test mismatch of Section 3.2 does not explain the errors.
 
-- Keeping the same passages but cutting the gold passage down to its gold sentences fixes 10 of
-  them (accuracy 0.768 → 0.874 on the 95 claims of the group).
-- Also removing the other two passages fixes only 2 more (0.895).
-
-So the verifier is not mainly distracted by the other passages. It is misled by the one or two
-sentences that the picker adds **next to** the gold sentence in the same passage. My first draft
-said "the errors are in sentence selection" because the gold-only oracle helps; that was half
-right. The picker finds the right sentences, but it also adds sentences that change the verdict.
-Two consequences:
-
-- Precision of the picked sentences matters as much as their recall. A smaller passage, or the
-  verifier scoring each sentence before they are joined, is the most promising fix.
-- Retraining with the cross-encoder as the sentence picker, as at test time, gives
-  0.706 ± 0.031 over the 3 seeds, against 0.693 ± 0.012 for the same seeds trained with the
-  lexical picker. Two seeds go up and one goes down (0.700 / 0.739 / 0.679 against
-  0.685 / 0.707 / 0.686), and no seed differs significantly (McNemar p = 0.34, 0.26, 0.51).
-  So the train/test mismatch of Section 3.2 does not explain the errors.
-
-**Train/test overlap.** 177 of the 300 test claims cite an abstract that a training claim also
-cites. They get 0.723 macro-F1, against 0.607 for the others. 76 claims have a near-duplicate
-training claim (word Jaccard ≥ 0.7); they get 0.721 against 0.659. The verifier may partly
-recognise abstracts it was trained on, or these abstracts may simply be easier. With this split I
-cannot tell the two apart. In either case, 0.61 is the more honest estimate for claims about
-unseen abstracts.
+**Train/test overlap.** 177 of the 300 test claims cite an abstract also cited in training; they get
+0.723 macro-F1, against 0.607 for the others (near-duplicate claims: 0.721 vs 0.659). The verifier
+may recognise abstracts it was trained on, or these abstracts may be easier; I cannot tell the two
+apart, so 0.61 is the more honest estimate for unseen abstracts.
 
 ### 4.5 Calibration and abstention (RQ2)
 
-Before scaling, the verifier is over-confident (ECE 0.260). Temperature scaling (T = 2.42) cuts
-the ECE to 0.141, but the area under the risk-coverage curve gets slightly worse (0.142 → 0.153).
-Scaling before noisy-OR changes how the claims are ranked by confidence, so the confidences are
-better calibrated but no better at sorting right answers from wrong ones.
+Temperature scaling (T = 2.42) cuts the ECE from 0.260 to 0.141, but the area under the
+risk-coverage curve gets slightly worse (0.142 → 0.153): scaling before noisy-OR changes how claims
+are ranked, so confidences are better calibrated but no better at sorting right from wrong.
 
-Table 5 – Abstention after scaling. An alert is a REFUTED or NEI decision. Only the 0.5 row was
-chosen on dev; the other rows are read on test and are only indicative.
+Table 5 – Abstention after scaling (an alert is a REFUTED or NEI decision). Only 0.5 was chosen on
+dev; the other rows are read on test and are only indicative. Without a threshold, accuracy is
+0.683 and alert precision 0.841.
 
 | Threshold | Coverage | Selective accuracy | Alert precision | Alert recall |
 | --- | --- | --- | --- | --- |
-| 0.0 | 1.000 | 0.683 | 0.841 | 0.750 |
 | 0.5 (dev) | 0.980 | 0.694 | 0.850 | 0.739 |
 | 0.7 | 0.823 | 0.753 | 0.876 | 0.642 |
 | 0.8 | 0.697 | 0.794 | 0.905 | 0.540 |
 
-The threshold chosen on dev does not transfer. Dev is easier than test (macro-F1 0.83 vs 0.68), so
-0.5 already reached the target there. On test the system abstains on 2% of the claims only. Right
-answers have a mean confidence of 0.86 and wrong ones 0.75, but 43 of the 95 wrong answers still
-have a confidence of at least 0.8. A confidence threshold alone will not catch confident errors.
+The dev threshold does not transfer: dev is easier than test (0.83 vs 0.68), so on test the system
+abstains on 2% of claims only. Right answers have a mean confidence of 0.86 and wrong ones 0.75,
+but 43 of the 95 wrong answers still have a confidence of at least 0.8.
 
 ### 4.6 Stress tests (RQ3)
 
@@ -442,31 +330,20 @@ changed claims no longer SUPPORTED.
 | Zero-shot NLI | 0.740 | 0.915 [0.875, 0.950] |
 | Rules | 0.095 | 0.895 |
 
-On real pairs, the fine-tuned verifier keeps 95% of the correct claims but lets 32% of the changed
-quantities through. Zero-shot NLI catches more changes (92%) but rejects 26% of the correct claims.
-Counting a pair as right only when both claims are, the two are close (0.63 vs 0.66). Fine-tuning on
-SciFact made the verifier more willing to say SUPPORTED, which helps on SciFact and hurts here.
+The fine-tuned verifier keeps 95% of correct claims but lets 32% of changed quantities through;
+zero-shot NLI catches more (92%) but rejects 26% of correct claims. Fine-tuning on SciFact made the
+verifier more willing to say SUPPORTED. My first quantity check (v1) looked for the same number in
+the passage and rejected 90% of correct claims, which mostly state a bound or a rounded value
+("less than 30 million speakers" for 21,811,600). I wrote v2 after reading these failures and
+refined it on 200 VitaminC **dev** pairs only: bare numbers (mostly dates and titles) are skipped,
+counted nouns share one unit, and a lower bound accepts any larger value. Frozen and scored once on
+test, it catches 0.83 of the changes and keeps 0.90 of correct claims: about half of the missed
+changes are recovered for 4.5 points of correct claims.
 
-My first quantity check (v1) failed on VitaminC. Most VitaminC claims state a bound or a rounded
-value ("less than 30 million speakers" for 21,811,600). v1 looked for the same number in the
-passage, so it rejected 90% of the correct claims. I wrote v2 (Section 3.2) after reading these
-failures, then refined it on 200 VitaminC **dev** pairs only:
-
-- bare numbers are skipped, because they were mostly dates and titles ("March 20, 2020",
-  "The Equalizer 2");
-- counted nouns (cases, deaths, people) share one unit;
-- a lower bound accepts any larger value.
-
-On dev it keeps 0.94 of the correct claims (0.96 without it) and catches 0.855 of the edits (0.67).
-I froze it and scored it once on the test pairs: it keeps 0.90 of the correct claims and catches
-0.83 [0.78, 0.88] of the edits, against 0.945 and 0.685 for the verifier alone. So it recovers
-about half of the missed changes, for 4.5 points of correct claims.
-
-On the rule-made negation and direction edits, the fine-tuned model flags 97% and 88%
-(zero-shot: 92% and 98%). These edits were not checked by hand, so I only report them as an
-indication. On Climate-FEVER, a new domain, the fine-tuned verifier keeps a clear lead (macro-F1
-0.522 vs 0.405 zero-shot and 0.386 rules). On LLM-AggreFact, fine-tuning does not help on average
-(Table A1). On the French set the verifier gets 57 of 60 right.
+On rule-made negation and direction edits (not checked by hand), the fine-tuned model flags 97%
+and 88% (zero-shot: 92% and 98%). On Climate-FEVER it keeps a clear lead (macro-F1 0.522 vs 0.405
+zero-shot), on LLM-AggreFact fine-tuning does not help on average (Table A1), and on the French set
+it gets 57 of 60 right.
 
 ### 4.7 Multi-hop claims (RQ4)
 
@@ -480,21 +357,14 @@ All.
 | Fine-tuned on HoVer (upper bound, 3 seeds) | 0.556 | 0.857 ± 0.003 | 0.865 / 0.862 / 0.843 |
 | Claim only (TF-IDF + LR) | 0.562 | – | – |
 
-The fair comparison is the zero-shot reader, because nothing in it was trained on HoVer. Reading the
-articles together raises its accuracy from 0.613 to 0.723 (McNemar b = 144, c = 78, p < 0.001).
-Read one by one, accuracy falls from 0.68 at 2 hops to 0.58 at 3 and 4: per-article scores cannot
-recover a link that no single article states. Cutting each article to the joint-reader length
-gives the same one-by-one accuracy, so the gain does not come from shorter inputs.
-
-The HoVer-tuned reader (0.857) is an upper bound, not a headline. It is trained on HoVer claims
-written with the same templates as the test claims. The claim-only control already reaches 0.562,
-so part of its gain may come from wording patterns, not from reading. With 3 distractor articles
-it drops to 0.744.
-
-End to end, retrieval is the bottleneck. All the needed articles are in the top 10 for 74%, 21%
-and 3% of the 2-, 3- and 4-hop claims. The best end-to-end setting (iterative retrieval, joint
-reading, top 5) reaches 0.648 [0.608, 0.687], against 0.538 for ClaimGuard's one-by-one reading.
-The second retrieval round adds +0.016 (p = 0.11), which is no evidence of a gain.
+The fair comparison is the zero-shot reader, since nothing in it was trained on HoVer: reading the
+articles together raises its accuracy from 0.613 to 0.723 (McNemar p < 0.001). Read one by one,
+accuracy falls from 0.68 at 2 hops to 0.58 at 3 and 4. The HoVer-tuned reader (0.857) is an upper
+bound: it is trained on claims written with the same templates, the claim-only control already
+reaches 0.562, and it drops to 0.744 with 3 distractor articles. End to end, retrieval is the
+bottleneck: all needed articles are in the top 10 for 74%, 21% and 3% of 2-, 3- and 4-hop claims,
+and the best setting (iterative retrieval, joint reading) reaches 0.648 against 0.538 for one-by-one
+reading.
 
 ## 5. Error Analysis
 
@@ -522,10 +392,7 @@ I gave each error two labels from closed lists, with the definitions in the shee
   but different population or outcome), vocabulary, several sentences needed, causal or hedged
   wording, or other.
 
-I annotated the 110 errors on **[ANN: date]**. One week later (**[ANN: date]**), I annotated 30 of
-them again, drawn at random and shown in another order without the first labels. Cohen's κ is
-**[ANN]** for the stage and **[ANN]** for the phenomenon (`results/kappa.json`, bootstrap
-intervals included). One annotator cannot measure how well another person would agree.
+I annotated the 110 errors on 1st December 2026. For the second pass (**[ANN: date]**), I plan to reannotate a random sample of 30 errors in a different order with my first labels hidden. I will report Cohen's κ for the stage (**[ANN]**) and the phenomenon (**[ANN]**), with bootstrap intervals (`results/kappa.json`). One annotator cannot measure how well another person would agree.
 
 ### 5.2 Quantitative breakdown
 
@@ -554,46 +421,31 @@ These facts do not depend on my labels:
   only 4% of the test claims contain a quantity with a unit. The contrast set (Section 4.6) tests
   the opposite question: does the verdict change when only the value changes?
 
-**[ANN: 4–6 sentences reading Table 8. Which stage × phenomenon cells dominate? Does "verifier" go
-with "specificity"? Do the NEI distractor errors share one phenomenon? How do the 15 Climate-FEVER
-errors differ?]**
+In 41 of the 110 errors, the largest cell in Table 8, I found that the verifier treated a passage on the right topic as evidence for a specific detail of an NEI claim. Of the 22 errors I attributed to the verifier, 13 concerned negation or the direction of an effect, even though the verifier had read relevant gold evidence. I traced only 11 errors to retrieval or sentence selection (6 missing abstracts and 5 missed sentences), consistent with Section 4.4. I questioned 26 benchmark labels, including 22 on SciFact, so the benchmark may understate performance, although my judgment as the sole annotator cannot establish a corrected score. Of the 15 Climate-FEVER errors, I classified 11 as NEI distractors and 4 as questionable labels, the same two categories that accounted for 40 and 22 of the 95 SciFact errors, respectively.
 
 ### 5.3 Qualitative analysis: one example per category
 
-**[ANN: for each phenomenon category, choose one error from your sheet and describe it in 2–3
-sentences: the claim, what the verifier read, why it failed. Check every fact in the sheet: the decisive passage is the one with the highest
-probability for the predicted label, not always the first one.]**
-
-- *Quantity.* [ANN]
-- *Negation or direction.* [ANN]
-- *Specificity.* [ANN]
-- *Vocabulary.* [ANN]
-- *Several sentences.* [ANN]
-- *Causal or hedged wording.* [ANN]
-- *Questionable gold label.* [ANN]
+- *Quantity.* SciFact 5 reads “1/2000 in UK have abnormal PrP positivity.” The verifier returned NEI after reading the gold sentence, which SciFact labels as evidence for SUPPORTED. I attributed the error to the change of units because 493 per million is about one in 2,028, which rounds to the prevalence in the claim.
+- *Negation or direction.* SciFact 1385 reads “cSMAC formation enhances weak ligand signalling.” The verifier returned REFUTED, while SciFact labels the claim SUPPORTED. I questioned the label because the gold sentence says that enhancing cSMAC formation *reduced* the weak peptide’s ability to stimulate T cells.
+- *Specificity.* SciFact 132 reads “Aspirin inhibits the production of PGE2.” The system returned SUPPORTED with confidence 0.929, while SciFact labels the claim NEI. I found that the passage driving the prediction discussed aspirin and prostaglandins as a group, while the passage that measured PGE2 used other inhibitors.
+- *Vocabulary.* SciFact 832 reads “NFAT4 activation requires IP3R-mediated Ca2+ mobilization.” The verifier returned NEI, while SciFact labels the claim SUPPORTED. I attributed the error to terminology because the verifier read the sentence describing the calcium release NFAT4 requires, but the paper calls IP3R “InsP3 receptors.”
+- *Several sentences.* SciFact 239 reads “Cellular aging closely links to an older appearance.” The system returned NEI, while SciFact labels the claim SUPPORTED. I traced the error to the missing cohort study, where one sentence links perceived age to leucocyte telomere length after adjustment for age and sex and the next interprets perceived age as a marker of molecular ageing.
+- *Causal or hedged wording.* SciFact 411 reads “Febrile seizures reduce the threshold for development of epilepsy.” The system returned SUPPORTED, while SciFact labels the claim NEI. I found evidence of lasting changes in synaptic communication after febrile seizures, but the same passage describes their contribution to later epilepsy as controversial.
+- *Questionable gold label.* SciFact pairs “Statins decrease blood cholesterol.” (1099) with “Statins increase blood cholesterol.” (1100). It labels both claims NEI, while the system returned SUPPORTED for 1099 and REFUTED for 1100. I would assign the same two verdicts as the system because the retrieved review explicitly describes cholesterol lowering as an effect of statins.
 
 ### 5.4 A fix tested before and after
 
-The error analysis points to confident SUPPORTED verdicts that the passage does not fully back, and
-the contrast set to quantities. So I added the two checks of Section 3.2 and measured them on the
-saved predictions, with no new training:
+The analysis points to confident SUPPORTED verdicts that the passage does not fully back, and the
+contrast set to quantities. I measured the two checks of Section 3.2 on the saved predictions,
+without new training:
 
-- **Quantity check, SciFact test.** v2 turns 1 SUPPORTED verdict into UNSURE, and it was an error
-  (claim 491, "by the age of 14 years", gold NEI). No correct verdict is lost. The effect is small
-  because SciFact rarely hinges on a value.
-- **Quantity check, VitaminC test pairs.** v1 raises the edits caught from 0.685 to 0.93 but drops
-  the correct claims kept from 0.945 to 0.10, so it is unusable. v2, tuned on dev only, gives
-  0.83 and 0.90 (Table 6).
-- **Conflict check, SciFact test.** It fires on 7 claims, all predicted SUPPORTED. 5 of them were
-  errors (3 gold REFUTED, 2 gold NEI). The decision tells the user to read both passages instead of
-  showing a confident SUPPORTED.
-- **Conflict check, Climate-FEVER.** On DISPUTED claims, given one supporting and one refuting
-  sentence, it fires for 23% (36 of 154). With two sentences of the same label it fires for 3.4%
-  (SUPPORTS, 471 claims) and 1.2% (REFUTES, 165 claims). It is specific but misses most conflicts,
-  because the verifier often reads the refuting sentence as NEI.
-
-Neither check changes the macro-F1, which is computed on the labels. They change what the user is
-told.
+- **Quantity check.** On SciFact test, v2 turns 1 SUPPORTED verdict into UNSURE, an error (claim
+  491, gold NEI), and loses no correct verdict. On VitaminC pairs, v1 catches 0.93 of the changes
+  but keeps only 0.10 of correct claims; v2 gives 0.83 and 0.90 (Table 6).
+- **Conflict check.** On SciFact test it fires on 7 claims, all predicted SUPPORTED, 5 of them errors.
+  On Climate-FEVER DISPUTED claims (one supporting and one refuting sentence) it fires for 23%,
+  against 3.4% and 1.2% for controls with two sentences of the same label: specific, but it misses
+  most conflicts because the verifier often reads the refuting sentence as NEI.
 
 ### 5.5 What the errors tell me
 
@@ -601,7 +453,7 @@ told.
    support; for claims with evidence, extra sentences next to the gold one change its verdict
    (Section 4.4). Both point to the same fix, still open: train with hard negatives taken from the
    gold abstract itself, so that the model learns that the right topic is not enough.
-   **[ANN: support with Table 8.]**
+   In Table 8, I counted 41 specificity errors on NEI claims with a distractor and 3 more where the verifier read gold evidence but still accepted or rejected a claim at the wrong level of detail.
 2. **Confident errors need evidence shown, not a threshold.** The demo always shows the passage
    behind the verdict.
 3. **Quantities are a hidden risk, and a naive rule does not fix them.** They are rare in SciFact
@@ -620,32 +472,16 @@ set, at a quarter of the time. Two results of my first draft did not survive a f
 aggregation gives no measurable gain, and the oracle gain is not about finding the gold sentences,
 since the picker usually finds them. It comes from removing the sentences read next to them.
 
-**Ethical considerations.** **[Your text, kept word for word. Two things to fix yourself: it says
-"we" while the rest says "I", and "we wrote the 60 claims ourselves" is not accurate, because the
-French set was drafted with an AI assistant.]** When ClaimGuard says SUPPORTED, it means the documents we gave it back
-up the claim. If a product sheet lists the wrong rate, a claim that repeats that rate can still get
-a SUPPORTED verdict. It's easy to read that label as proof that the rate is correct, especially when
-the score is high. In our review, 44 of the 110 wrong answers had a confidence score of at least
-0.8. Someone should always read the original passage before making a decision based on the result.
-SciFact uses English biomedical texts, and we wrote the 60 claims in our French banking set
-ourselves. We'd need more testing before we could expect similar results in other languages or
-fields. ClaimGuard runs locally without calling any external APIs, but the audit log still saves the
-claims people enter. A company using it should decide how long to keep those claims and delete them
-when that time is up.
+**Ethical considerations.** When ClaimGuard says SUPPORTED, it means the documents I gave it back up the claim. If a product sheet lists the wrong rate, a claim that repeats that rate can still get a SUPPORTED verdict. In my review, 44 of the 110 wrong answers had a confidence score of at least 0.8. I would therefore read the original passage before making a decision based on a verdict, even when the score is high.
 
-**Limitations.**
+SciFact uses English biomedical texts. I used an AI assistant to draft the 20 documents and 60 claims in the French banking set and reviewed them with the assistant. This small, synthetic set gives me too little evidence to generalise to French banking documents in practice. ClaimGuard runs locally without calling external APIs, but its audit log saves the claims people enter. A company using it should set a retention period and delete the claims when that period ends.
 
-1. The system measures faithfulness to the documents, not truth.
-2. With 300 test claims, a difference must be about 0.06 macro-F1 to be detected.
-3. 59% of the test claims share an abstract with a training claim (Section 4.4).
-4. Dev is easier than test, so values tuned on dev, the threshold above all, are optimistic.
-5. SciFact annotations are incomplete, so some hard negatives may be real evidence.
-6. The French set is small and was drafted with an AI assistant.
-7. The negation and direction edits are rule-made and not checked by hand.
-8. There is one annotator. The κ measures my own consistency over a week, not agreement between
-   two people.
-9. The demo and the MCP server read passages one by one, which fits single-document claims only.
-10. Pronouns are not resolved when an answer is split into sentences.
+**Limitations.** The system measures faithfulness to the documents, not truth. With 300 test claims
+a difference must be about 0.06 macro-F1 to be detected, 59% of the test claims share an abstract
+with training, and dev is easier than test, so dev-tuned values are optimistic. SciFact annotations
+are incomplete, the French set is small and AI-drafted, the negation edits are not checked by hand,
+and the κ measures one annotator's consistency, not agreement between two people. The demo reads
+passages one by one and does not resolve pronouns.
 
 ## 7. Conclusion
 
@@ -701,13 +537,11 @@ with MiniCheck on the full LLM-AggreFact benchmark.
 
 ## AI use statement
 
-**[Rewrite this so it matches exactly what happened.]** I used Claude (Anthropic) as a coding
-assistant for most of the code, the Kaggle notebooks and the evaluation scripts. I also used it to
-draft parts of this report, which I then rewrote, and to review the project. It wrote the first
-draft of the French banking set **[say whether you then checked every item yourself]**. The error annotation of Section 5
-and the hand check of the numeric contrast set are my own work, done without AI. The first
-annotation, whose provenance I could not show, was withdrawn. The only language models in the
-results are the systems being evaluated.
+I wrote the project code with help from Claude (Anthropic), which assisted with research, suggested code structure and helped me debug the implementation, Kaggle notebooks and evaluation scripts. I designed the evaluation and decided what needed correcting during my critical review. Claude suggested some of the follow-up experiments, including the oracle with distractors, the 2 × 2 version of A2 and checks on numerical claims.
+
+I wrote the report draft. For this revision, I gave ChatGPT my interpretation of Table 8, my annotations and the points I wanted to make. It checked the selected examples against my spreadsheet, drafted the prose for Sections 5.2 and 5.3 and the supporting sentence in Section 5.5, and edited the protocol, French-set description, ethics discussion and this statement. I used an AI assistant to draft the French banking documents and claims and reviewed the set with it, correcting one label.
+
+I withdrew the earlier error sheet because I could not establish its provenance. I annotated all 110 errors in the replacement first pass myself, without AI, and plan to carry out the second pass under the same conditions. I checked the Climate-FEVER numeric contrast set by hand. I also requested a separate AI review of the contrast-set spreadsheet. I recorded the video narration and screen captures myself. The only language models appearing in the reported results are the systems I evaluated.
 
 ## Appendix
 
@@ -748,6 +582,6 @@ beats the default (2e-5, 5 epochs) by 0.003, less than the seed noise, so I kept
 
 ![Figure A1 – Reliability diagram before and after temperature scaling (left), risk-coverage curve (right).](../results/figures/calibration.png){width=90%}
 
-![Figure A2 – Errors by stage and phenomenon (110 errors). [ANN: regenerated by make tables]](../results/figures/errors.png){width=85%}
+![Figure A2 – Errors by stage and phenomenon (110 errors).](../results/figures/errors.png){width=85%}
 
 ![Figure A3 – The demo: each claim of an answer is underlined by decision; the margin shows the passage read and, for a contradicted claim, the words that differ.](../results/figures/demo.png){width=100%}
