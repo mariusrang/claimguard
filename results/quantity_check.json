@@ -1,0 +1,80 @@
+{
+  "note": "v1 = exact value match (sessions 6), v2 = values compared with their bound, scale and precision. v2 was first written after reading v1's failures on VitaminC test pairs, then refined on the VitaminC DEV pairs only (session 6b): bare numbers (dates, titles) are skipped, counted nouns share one unit, a lower bound accepts any larger value. It was frozen before being scored once on the test pairs, SciFact test and the hand-checked Climate-FEVER edits.",
+  "vitaminc_dev": {
+    "none": {
+      "originals_supported": 0.96,
+      "edits_caught": {
+        "value": 0.67,
+        "low": 0.61,
+        "high": 0.74
+      },
+      "n_originals": 200,
+      "n_edits": 200
+    },
+    "v1": {
+      "originals_supported": 0.145,
+      "edits_caught": {
+        "value": 0.935,
+        "low": 0.895,
+        "high": 0.965
+      },
+      "n_originals": 200,
+      "n_edits": 200
+    },
+    "v2": {
+      "originals_supported": 0.94,
+      "edits_caught": {
+        "value": 0.855,
+        "low": 0.8,
+        "high": 0.9
+      },
+      "n_originals": 200,
+      "n_edits": 200
+    }
+  },
+  "vitaminc_test": {
+    "none": {
+      "originals_supported": 0.945,
+      "edits_caught": {
+        "value": 0.685,
+        "low": 0.615,
+        "high": 0.75
+      },
+      "n_originals": 200,
+      "n_edits": 200
+    },
+    "v1": {
+      "originals_supported": 0.1,
+      "edits_caught": {
+        "value": 0.93,
+        "low": 0.895,
+        "high": 0.96
+      },
+      "n_originals": 200,
+      "n_edits": 200
+    },
+    "v2": {
+      "originals_supported": 0.9,
+      "edits_caught": {
+        "value": 0.83,
+        "low": 0.78,
+        "high": 0.8801249999999999
+      },
+      "n_originals": 200,
+      "n_edits": 200
+    }
+  },
+  "climate_checked": "hand check not done yet",
+  "scifact_test_v2": {
+    "n_supported_turned_uncertain": 1,
+    "of_which_were_errors": 1,
+    "cases": [
+      {
+        "claim_id": "491",
+        "gold": "NEI",
+        "pred": "SUPPORTED",
+        "reason": "the number 14 of the sentence is not in the passage"
+      }
+    ]
+  }
+}

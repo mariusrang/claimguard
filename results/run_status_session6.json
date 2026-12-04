@@ -34,5 +34,23 @@
     "ok": false,
     "minutes": 1.2,
     "error": "   rel_embeddings=rel_embeddings,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1779, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py\", line 1790, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/transformers/models/deberta_v2/modeling_deberta_v2.py\", line 246, in forward\n    rel_att = self.disentangled_attention_bias(\n        query_layer, key_layer, relative_pos, rel_embeddings, scale_factor\n    )\n  File \"/usr/local/lib/python3.13/dist-packages/transformers/models/deberta_v2/modeling_deberta_v2.py\", line 337, in disentangled_attention_bias\n    p2c_att = torch.bmm(key_layer, pos_query_layer.transpose(-1, -2))\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 144.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 98.81 MiB is free. Including non-PyTorch memory, this process has 14.46 GiB memory in use. Of the allocated memory 13.11 GiB is allocated by PyTorch, and 1.22 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"
+  },
+  {
+    "step": "data",
+    "ok": true,
+    "minutes": 0.0,
+    "error": null
+  },
+  {
+    "step": "contrast_dev",
+    "ok": true,
+    "minutes": 1.0,
+    "error": null
+  },
+  {
+    "step": "retrain",
+    "ok": false,
+    "minutes": 35.5,
+    "error": "0:00<?, ?it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 105/105 [00:00<00:00, 2450.43it/s]\n\nLoading weights:   0%|          | 0/199 [00:00<?, ?it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 199/199 [00:00<00:00, 2412.93it/s]\nTraceback (most recent call last):\n  File \"/kaggle/working/claimguard/scripts/session6.py\", line 488, in <module>\n    main()\n    ~~~~^^\n  File \"/kaggle/working/claimguard/scripts/session6.py\", line 482, in main\n    cmd_retrain(args)\n    ~~~~~~~~~~~^^^^^^\n  File \"/kaggle/working/claimguard/scripts/session6.py\", line 424, in cmd_retrain\n    test = ev.collect(pipeline, test_claims)\n  File \"/kaggle/working/claimguard/scripts/evaluate.py\", line 93, in collect\n    result = pipeline.verify_claim(claim.text)\n  File \"/kaggle/working/claimguard/src/claimguard/pipeline.py\", line 301, in verify_claim\n    return self._finish(claim, evidence, first_stage, timings, mode, threshold, top_k)\n           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/kaggle/working/claimguard/src/claimguard/pipeline.py\", line 225, in _finish\n    problem = quantity_problem(claim, supporting)\n  File \"/kaggle/working/claimguard/src/claimguard/guards.py\", line 268, in quantity_problem\n    found = [q for p in passages for q in quantities(p)]\n                                          ~~~~~~~~~~^^^\n  File \"/kaggle/working/claimguard/src/claimguard/guards.py\", line 192, in quantities\n    unit = _UNITS[um.group(1).lower()]\n           ~~~~~~^^^^^^^^^^^^^^^^^^^^^\nKeyError: '\u03bcg'\n"
   }
 ]

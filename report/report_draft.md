@@ -5,7 +5,7 @@ geometry: margin=2.2cm
 fontsize: 10.5pt
 ---
 
-> **Draft status (remove before export).** Values marked **[S6b]** come from Kaggle session 6b
+> **Draft status (remove before export).** Values marked **[S6c]** come from Kaggle session 6c
 > (`results/session6.json`), **[HAND CHECK]** from my check of `results/contrast_v2_review.xlsx`. Values marked **[ANN]** come from my own annotation
 > (`results/annotation/pass1.xlsx`, then `make annotation`). Every sentence of this draft must be
 > reread and rewritten in my own words before export.
@@ -34,7 +34,8 @@ Three results matter more than the headline score:
 
 On real contrast pairs from VitaminC, where only a quantity changes, the fine-tuned verifier
 misses 32% of the changes. My first rule-based quantity check catches almost all of them, but it
-also rejects 90% of the correct claims, so I report it as a failed fix. On HoVer multi-hop claims, reading the gold articles
+also rejects 90% of the correct claims. A second version, refined on dev pairs only, halves the
+missed changes (32% → 17%) and keeps 90% of the correct claims, against 95% without it. On HoVer multi-hop claims, reading the gold articles
 together instead of one by one raises zero-shot accuracy from 0.61 to 0.72.
 
 ## 1. Introduction
@@ -165,9 +166,12 @@ by a temperature T. I compare three ways to combine them:
 The confidence is the largest combined probability. Under a threshold τ the system answers UNSURE.
 Two checks were added after the error analysis, and Section 5.4 tests them:
 
-- *Quantity check.* If the verdict is SUPPORTED but a quantity of the claim (number, unit, or a
-  bound such as "at least") is not in the supporting passage, the decision becomes UNSURE and the
-  note says which number is missing.
+- *Quantity check.* If the verdict is SUPPORTED but a quantity of the claim is not backed by the
+  supporting passage, the decision becomes UNSURE and the note names the number. A quantity is
+  checked if it has a unit, a scale ("million") or a bound ("at least"). It is backed by a passage
+  value with a compatible unit that is equal at the precision of the claim ("21.8 million" for
+  21,811,600), within 10% for "about", or on the right side of the bound. A bound must not meet
+  the opposite bound on the same value ("at most 10%" against "a minimum of 10%").
 - *Conflict check.* If one passage supports the claim and another contradicts it, each with
   probability ≥ 0.5, the decision becomes CONFLICT.
 
@@ -387,8 +391,10 @@ Two consequences:
 
 - Precision of the picked sentences matters as much as their recall. A smaller passage, or the
   verifier scoring each sentence before they are joined, is the most promising fix.
-- **[S6b]** Retraining with the cross-encoder as the sentence picker, as at test time, changes test
-  macro-F1 by [value] (3 seeds). This answers the train/test mismatch of Section 3.2.
+- Retraining with the cross-encoder as the sentence picker, as at test time, gives 0.700 and
+  0.739 against 0.685 and 0.707 for the same seeds trained with the lexical picker (McNemar
+  p = 0.34 and 0.26). **[S6c: seed 2026]** Both seeds go up, but neither difference is
+  significant, so the train/test mismatch of Section 3.2 costs at most a few points.
 
 **Train/test overlap.** 177 of the 300 test claims cite an abstract that a training claim also
 cites. They get 0.723 macro-F1, against 0.607 for the others. 76 claims have a near-duplicate
@@ -428,7 +434,8 @@ VitaminC: 200 human-written pairs (95% interval about ±0.06 on edits).
 | System | VitaminC: originals | VitaminC: edits caught | Climate: originals | Climate: edits caught |
 | --- | --- | --- | --- | --- |
 | Fine-tuned | 0.945 | 0.685 [0.615, 0.750] | [HAND CHECK] | [HAND CHECK] |
-| Fine-tuned + quantity check v1 | 0.100 | 0.935 | [HAND CHECK] | [HAND CHECK] |
+| Fine-tuned + quantity check v1 | 0.100 | 0.930 | [HAND CHECK] | [HAND CHECK] |
+| Fine-tuned + quantity check v2 | 0.900 | 0.830 [0.780, 0.880] | [HAND CHECK] | [HAND CHECK] |
 | Zero-shot NLI | 0.740 | 0.915 [0.875, 0.950] | [HAND CHECK] | [HAND CHECK] |
 | Rules | 0.095 | 0.895 | [HAND CHECK] | [HAND CHECK] |
 
@@ -437,12 +444,20 @@ quantities through. Zero-shot NLI catches more changes (92%) but rejects 26% of 
 Counting a pair as right only when both claims are, the two are close (0.63 vs 0.66). Fine-tuning on
 SciFact made the verifier more willing to say SUPPORTED, which helps on SciFact and hurts here.
 
-My quantity check v1 fails on VitaminC. Most VitaminC claims state a bound or a rounded value
-("less than 30 million speakers" for 21,811,600). The check looks for the same number in the
-passage, so it rejects 90% of the correct claims. On SciFact it did no harm (Section 5.4), because
-SciFact claims rarely give numbers. **[S6b]** A v2 that compares values with their bounds and scales
-("30 million" > 21,811,600) is designed on VitaminC dev pairs only, then applied once to these test
-pairs: originals [value], edits caught [value].
+My first quantity check (v1) failed on VitaminC. Most VitaminC claims state a bound or a rounded
+value ("less than 30 million speakers" for 21,811,600). v1 looked for the same number in the
+passage, so it rejected 90% of the correct claims. I wrote v2 (Section 3.2) after reading these
+failures, then refined it on 200 VitaminC **dev** pairs only:
+
+- bare numbers are skipped, because they were mostly dates and titles ("March 20, 2020",
+  "The Equalizer 2");
+- counted nouns (cases, deaths, people) share one unit;
+- a lower bound accepts any larger value.
+
+On dev it keeps 0.94 of the correct claims (0.96 without it) and catches 0.855 of the edits (0.67).
+I froze it and scored it once on the test pairs: it keeps 0.90 of the correct claims and catches
+0.83 [0.78, 0.88] of the edits, against 0.945 and 0.685 for the verifier alone. So it recovers
+about half of the missed changes, for 4.5 points of correct claims.
 
 On the rule-made negation and direction edits, the fine-tuned model flags 97% and 88%
 (zero-shot: 92% and 98%). These edits were not checked by hand, so I only report them as an
@@ -560,11 +575,12 @@ The error analysis points to confident SUPPORTED verdicts that the passage does 
 the contrast set to quantities. So I added the two checks of Section 3.2 and measured them on the
 saved predictions, with no new training:
 
-- **Quantity check, SciFact test.** It turns 2 SUPPORTED verdicts into UNSURE, and both were errors
-  (gold NEI): claim 491 ("by the age of 14 years") and claim 514 ("above 75 nmol/liter"). No correct
-  verdict is lost. The effect is small because SciFact rarely hinges on a value.
-- **Quantity check, VitaminC pairs.** v1 raises the edits caught from 0.685 to 0.935 but drops
-  the correct claims kept from 0.945 to 0.100 (Table 6). It is unusable as it is. **[S6b: v2]**
+- **Quantity check, SciFact test.** v2 turns 1 SUPPORTED verdict into UNSURE, and it was an error
+  (claim 491, "by the age of 14 years", gold NEI). No correct verdict is lost. The effect is small
+  because SciFact rarely hinges on a value.
+- **Quantity check, VitaminC test pairs.** v1 raises the edits caught from 0.685 to 0.93 but drops
+  the correct claims kept from 0.945 to 0.10, so it is unusable. v2, tuned on dev only, gives
+  0.83 and 0.90 (Table 6).
 - **Conflict check, SciFact test.** It fires on 7 claims, all predicted SUPPORTED. 5 of them were
   errors (3 gold REFUTED, 2 gold NEI). The decision tells the user to read both passages instead of
   showing a confident SUPPORTED.
@@ -587,7 +603,8 @@ told.
    behind the verdict.
 3. **Quantities are a hidden risk, and a naive rule does not fix them.** They are rare in SciFact
    errors but central in banking documents. The verifier lets a third of real quantity changes
-   through, and an exact-match rule rejects correct rounded claims. **[S6b: v2 result]**
+   through. An exact-match rule rejects correct rounded claims; a rule that reads bounds and
+   precision recovers about half of the missed changes for a small cost.
 
 ## 6. Discussion
 
@@ -638,8 +655,8 @@ when that time is up.
   abstains on 2% of test claims, and half of the errors are made with a confidence of 0.8 or more.
   Showing the passage is more useful than a threshold.
 - **RQ3.** Partly. The verifier catches most negation and direction edits, but lets 32% of real
-  quantity changes through. An exact-match rule catches them but rejects correct rounded claims;
-  **[S6b: v2]**.
+  quantity changes through. A quantity check that reads bounds and precision brings this down to
+  17%, and keeps 90% of the correct claims instead of 95%.
 - **RQ4.** Yes. Reading the articles one by one fails on multi-hop claims. Reading them together
   raises zero-shot accuracy from 0.61 to 0.72, but end to end, retrieval of the 3rd and 4th article
   remains the limit.

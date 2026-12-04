@@ -203,3 +203,10 @@ def test_quantity_check_accepts_bounds_and_rounding_but_not_wrong_values():
     assert quantity_problem("Fees are at most 800 euros.", [passage]) != ""
     assert quantity_problem("The contribution is at most 10%.", [passage]) != ""  # the passage says minimum
     assert quantity_problem("The contribution is 10,000 euros.", [passage]) != ""
+
+
+def test_units_with_greek_mu_do_not_crash():
+    # session 6b crashed on "μg" (Greek mu) while the table had "µg" (micro sign)
+    from claimguard.guards import quantities
+
+    assert quantities("a dose of 5 μg per day")[0]["unit"] == "ug"

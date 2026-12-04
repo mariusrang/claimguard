@@ -281,3 +281,10 @@ to be able to explain without notes.
     after reading v1's failures, is scored on VitaminC dev first (session 6b), then once on test.
   - *Retraining with the cross-encoder picker* ran out of GPU memory (two models on one GPU). The
     picker now runs on the second T4 (session 6b).
+- **3 Dec, session 6b.**
+  - *Retraining with the cross-encoder picker:* seeds 13 and 42 go up (0.685 → 0.700,
+    0.707 → 0.739), but neither difference is significant. Seed 2026 crashed on a "μg" unit, which
+    is now fixed with a test; it is rerun in session 6c.
+  - *Quantity check v2,* refined on VitaminC dev pairs only: dates and titles are skipped,
+    counted nouns share a unit, a lower bound accepts larger values. It was frozen before the
+    test: correct claims kept 0.945 → 0.90, edits caught 0.685 → 0.83.

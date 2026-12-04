@@ -1,4 +1,4 @@
-# Exact versions on which the 87 tests pass, Linux, Python 3.11, 1 Dec 2026
+# Exact versions on which the tests pass, Linux, Python 3.11, 1 Dec 2026
 # (resolved with `uv pip compile requirements.txt requirements-dev.txt --python-version 3.11`).
 # Python 3.11 is also the version of the Docker image.
 #

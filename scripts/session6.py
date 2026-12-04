@@ -403,10 +403,14 @@ def cmd_retrain(args) -> None:
 
     cfg = load_config(args.config)
     cfg["train"]["sentence_selector"] = "cross_encoder"
-    seeds = cfg["train"].get("seeds", [13])[: args.n_seeds]
+    seeds = args.seeds or cfg["train"].get("seeds", [13])[: args.n_seeds]
     _, dev_claims = load_scifact(cfg["data"]["dir"], "dev")
     _, test_claims = load_scifact(cfg["data"]["dir"], "test")
-    out = {"note": "verifier trained on sentences picked by the cross-encoder (as at test time)", "seeds": {}}
+    old = json.loads((OUTDIR / "session6.json").read_text()) if (OUTDIR / "session6.json").exists() else {}
+    out = old.get("retrain_ce_selector") or {
+        "note": "verifier trained on sentences picked by the cross-encoder (as at test time)",
+        "seeds": {},
+    }
     for seed in seeds:
         folder = f"models/verifier_ce-seed{seed}"
         summary = tv.run_one(cfg, seed, folder)
@@ -452,6 +456,7 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--n-pairs", type=int, default=200)
     parser.add_argument("--n-seeds", type=int, default=3)
+    parser.add_argument("--seeds", type=int, nargs="*", default=None, help="retrain only these seeds")
     parser.add_argument("--out", default="results")
     for opt in ("verifier_kind", "verifier_model", "retrieval_kind", "rerank_kind"):
         parser.add_argument("--" + opt.replace("_", "-"), dest=opt, default=None)

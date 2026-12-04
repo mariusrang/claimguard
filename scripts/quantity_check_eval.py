@@ -3,10 +3,10 @@
     python scripts/quantity_check_eval.py            # -> results/quantity_check.json
 
 v1 = exact value match (sessions 6), v2 = values compared with their bound, scale and precision.
-v2 was written after reading v1's failures on VitaminC test pairs; it has one parameter, the
-10% margin for "about", fixed before any score was computed. It is scored on the VitaminC DEV
-pairs first (session 6b), then once on the test pairs, SciFact test and the hand-checked
-Climate-FEVER edits.
+v2 was first written after reading v1's failures on VitaminC test pairs, then refined on the
+VitaminC DEV pairs only (session 6b): bare numbers (dates, titles) are skipped, counted nouns
+share one unit, a lower bound accepts any larger value. It was frozen before being scored once
+on the test pairs, SciFact test and the hand-checked Climate-FEVER edits.
 
 For each set: share of correct claims still SUPPORTED (originals) and share of edited claims
 no longer SUPPORTED (edits caught), for the fine-tuned verifier alone, with v1, with v2.
@@ -71,7 +71,7 @@ def climate_checked() -> list[dict] | None:
 
 
 def main() -> None:
-    out = {"note": __doc__.split("\n\n")[1].replace("\n", " ")}
+    out = {"note": " ".join(__doc__.split("\n\n")[2].split())}
     for name, path in (
         ("vitaminc_dev", "contrast_v2_vitaminc_dev.jsonl"),
         ("vitaminc_test", "contrast_v2_vitaminc.jsonl"),

@@ -526,5 +526,113 @@
       },
       "note": "before the hand check; scripts/contrast_v2_review.py rescored after it"
     }
+  },
+  "contrast_v2_dev": {
+    "n_pairs": 200,
+    "systems": {
+      "finetuned": {
+        "originals_supported": 0.96,
+        "edits_not_supported": {
+          "value": 0.67,
+          "low": 0.61,
+          "high": 0.74
+        },
+        "pairs_fully_right": 0.66
+      },
+      "finetuned+quantity_check": {
+        "originals_supported": 0.7,
+        "edits_not_supported": {
+          "value": 0.905,
+          "low": 0.865,
+          "high": 0.945
+        },
+        "pairs_fully_right": 0.62
+      },
+      "zeroshot": {
+        "originals_supported": 0.73,
+        "edits_not_supported": {
+          "value": 0.87,
+          "low": 0.82,
+          "high": 0.915
+        },
+        "pairs_fully_right": 0.61
+      },
+      "zeroshot+quantity_check": {
+        "originals_supported": 0.535,
+        "edits_not_supported": {
+          "value": 0.945,
+          "low": 0.91,
+          "high": 0.975
+        },
+        "pairs_fully_right": 0.49
+      },
+      "lexical": {
+        "originals_supported": 0.125,
+        "edits_not_supported": {
+          "value": 0.875,
+          "low": 0.83,
+          "high": 0.915
+        },
+        "pairs_fully_right": 0.125
+      },
+      "lexical+quantity_check": {
+        "originals_supported": 0.12,
+        "edits_not_supported": {
+          "value": 0.88,
+          "low": 0.835,
+          "high": 0.92
+        },
+        "pairs_fully_right": 0.12
+      }
+    }
+  },
+  "retrain_ce_selector": {
+    "note": "verifier trained on sentences picked by the cross-encoder (as at test time)",
+    "seeds": {
+      "13": {
+        "train": {
+          "best_dev_macro_f1": 0.8641198772235623
+        },
+        "chosen_on_dev": {
+          "top_k": 5,
+          "aggregation": "max_conf",
+          "temperature": 3.2799138297534065,
+          "dev_macro_f1": 0.7925750719868367
+        },
+        "test_macro_f1": {
+          "value": 0.6995683209553802,
+          "low": 0.6416468475885494,
+          "high": 0.7492090877668802
+        },
+        "lexical_selector_same_seed_test_macro_f1": 0.6854624787395664,
+        "mcnemar_ce_vs_lexical_selector": {
+          "b": 17,
+          "c": 11,
+          "p_value": 0.34492845088243484
+        }
+      },
+      "42": {
+        "train": {
+          "best_dev_macro_f1": 0.8682736181071364
+        },
+        "chosen_on_dev": {
+          "top_k": 5,
+          "aggregation": "noisy_or",
+          "temperature": 2.114670629240134,
+          "dev_macro_f1": 0.8382780161059683
+        },
+        "test_macro_f1": {
+          "value": 0.7390365545971953,
+          "low": 0.6838652751889549,
+          "high": 0.7844003115397519
+        },
+        "lexical_selector_same_seed_test_macro_f1": 0.7066908119179875,
+        "mcnemar_ce_vs_lexical_selector": {
+          "b": 30,
+          "c": 21,
+          "p_value": 0.2624375357110438
+        }
+      }
+    }
   }
 }

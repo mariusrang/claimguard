@@ -154,20 +154,14 @@
   },
   "checks_on_test": {
     "quantity_check": {
-      "n_supported_turned_uncertain": 2,
-      "of_which_were_errors": 2,
+      "n_supported_turned_uncertain": 1,
+      "of_which_were_errors": 1,
       "cases": [
         {
           "claim_id": "491",
           "gold": "NEI",
           "pred": "SUPPORTED",
           "reason": "the number 14 of the sentence is not in the passage"
-        },
-        {
-          "claim_id": "514",
-          "gold": "NEI",
-          "pred": "SUPPORTED",
-          "reason": "the number 75 of the sentence is not in the passage"
         }
       ]
     },

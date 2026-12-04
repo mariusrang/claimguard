@@ -3,7 +3,7 @@
 Evidence-based claim verification with abstention.
 NLP final project, topic 2: *Fact Verification with Evidence Retrieval*.
 
-![tests](https://img.shields.io/badge/tests-87%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![tests](https://img.shields.io/badge/tests-89%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 Report: [`report.pdf`](report.pdf). Video: sent by email.
 
@@ -48,7 +48,7 @@ Everything else runs on CPU.
 git clone https://github.com/mariusrang/claimguard.git && cd claimguard
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 make install          # pip install -r requirements-dev.txt && pip install -e .
-make test             # 87 tests, no download needed
+make test             # 89 tests, no download needed
 ```
 
 Exact versions on which the tests pass (Python 3.11, the version of the Docker image):
@@ -223,10 +223,11 @@ GATA-5.5). I withdrew it for numbers. Version 2 only uses quantities that have a
 VitaminC's real contrast pairs. The fine-tuned verifier lets 32% of the changed quantities
 through.
 
-My first quantity check required the same value in the passage. It caught 94% of the changes but
+My first quantity check required the same value in the passage. It caught 93% of the changes but
 rejected 90% of the correct claims, because those claims are bounded or rounded ("less than 30
-million" for 21,811,600). Version 2 compares values with their bound, scale and precision.
-**[S6b: v2 result]**
+million" for 21,811,600). Version 2 compares values with their bound, scale and precision. I
+refined it on VitaminC dev pairs only, then scored it once on test: it catches 83% of the changes
+instead of 69%, and keeps 90% of the correct claims instead of 95%.
 
 **Multi-hop claims (HoVer, gold articles given).** The fair comparison uses the zero-shot NLI
 reader, since nothing in it was trained on HoVer. Reading the articles together instead of one by
@@ -353,7 +354,7 @@ claimguard/
 │                             # annotation_kit.py, contrast_v2_review.py, download/upload_weights.py, ...
 ├── notebooks/                # exploration.ipynb, analysis.ipynb, 01 + 03-09 (Kaggle / Colab runs)
 ├── configs/                  # config.yaml (= default.yaml), offline.yaml, train_verifier.yaml, ...
-├── tests/                    # 87 tests: test_model.py, test_preprocessing.py, test_metrics.py, ...
+├── tests/                    # 89 tests: test_model.py, test_preprocessing.py, test_metrics.py, ...
 ├── results/                  # every JSON result, per-claim predictions, figures, annotation/
 ├── report/                   # report_draft.md, figures_src/ -> report.pdf
 ├── app.py  Dockerfile  Makefile  requirements.txt  requirements-lock.txt  pyproject.toml

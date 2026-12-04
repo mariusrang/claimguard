@@ -70,10 +70,10 @@ _UNITS = {
     "fold": "fold",
     "times": "fold",
     "x": "fold",
-    "patients": "people",
-    "people": "people",
-    "participants": "people",
-    "subjects": "people",
+    "patients": "count",
+    "people": "count",
+    "participants": "count",
+    "subjects": "count",
     "°c": "degC",
     "° c": "degC",
     "degrees celsius": "degC",
@@ -176,7 +176,7 @@ def quantities(text: str) -> list[dict]:
         is_name = (
             prev.isalpha()
             or (prev == "-" and prev2.isalnum())  # GATA-3, COVID-19, H1N1
-            or (nxt.isalpha() and not _UNIT_RE.match(after))  # 5HT, 3D
+            or (nxt.isalpha() and not _UNIT_RE.match(after) and not _SCALE_RE.match(after))  # 5HT, 3D
             or (nxt == "-" and nxt2.isalpha())  # 3-kinase, 0-UTR
             or prev == "/"
             or nxt == "/"  # MEK 1/2, ratios
@@ -189,7 +189,9 @@ def quantities(text: str) -> list[dict]:
         unit = None
         um = _UNIT_RE.match(after)
         if um:
-            unit = _UNITS[um.group(1).lower()]
+            if um.group(1)[:1].isupper() and um.group(1)[1:2].islower():
+                continue  # "47 Meters Down", "99 Homes": a capitalised word after the number is a title
+            unit = _UNITS.get(um.group(1).lower().replace("\u03bc", "\u00b5"))
         elif before.rstrip()[-1:] in _CURRENCY_BEFORE:
             unit = _CURRENCY_BEFORE[before.rstrip()[-1]]
         # the bound must be in the same clause and after the previous number
@@ -206,7 +208,7 @@ def quantities(text: str) -> list[dict]:
         if sm:  # "$50 million dollars", "30 million people": the unit comes after the scale
             um2 = _UNIT_RE.match(after[sm.end() :])
             if um2:
-                unit = _UNITS[um2.group(1).lower()]
+                unit = _UNITS.get(um2.group(1).lower().replace("\u03bc", "\u00b5"), unit)
         number = float(normalize_number(m.group())) if re.fullmatch(r"[0-9.]+", normalize_number(m.group())) else None
         decimals = len(normalize_number(m.group()).split(".")[1]) if "." in normalize_number(m.group()) else 0
         out.append(
@@ -243,42 +245,66 @@ def quantity_problem_v1(claim: str, passages: list[str]) -> str:
     return ""
 
 
+_WORD_NUMBERS = {
+    w: str(i)
+    for i, w in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+        "seventeen eighteen nineteen twenty".split()
+    )
+}
+_WORD_NUMBERS.update(
+    {
+        w: str(10 * i)
+        for i, w in enumerate("x x twenty thirty forty fifty sixty seventy eighty ninety".split())
+        if i >= 2
+    }
+)
+_WORD_NUMBER_RE = re.compile(r"\b(" + "|".join(_WORD_NUMBERS) + r")\b", re.IGNORECASE)
+
+
+def _comparable(q: dict, f: dict) -> bool:
+    """Same kind of quantity: no conflicting units, and a value within a factor 2 (so a bound on
+    one rate is not checked against another rate of the passage)."""
+    if f["number"] is None or q["number"] is None or (q["unit"] and f["unit"] and q["unit"] != f["unit"]):
+        return False
+    if q["number"] == 0 or f["number"] == 0:
+        return q["number"] == f["number"]
+    ratio = f["number"] / q["number"]
+    if q["bound2"] == "lower":  # "more than $10 billion" is backed by $30 billion
+        return ratio >= 0.5
+    return 0.5 <= ratio <= 2
+
+
 def _satisfies(q: dict, f: dict) -> bool:
     """Does the passage quantity f back the claim quantity q? Values are compared after the
     scale ("30 million"), with the bound of the claim and the precision it was written with."""
-    if q["number"] is None or f["number"] is None:
-        return q["value"] == f["value"]
-    if q["unit"] and f["unit"] and q["unit"] != f["unit"]:
+    if not _comparable(q, f):
         return False
     v, e, kind = q["number"], f["number"], q["bound2"]
-    if kind == "lower":  # "more than 50%": the passage value must be at least 50, and not a maximum
-        return e >= v and f["bound2"] != "upper"
-    if kind == "upper":
-        return e <= v and f["bound2"] != "lower"
+    if kind in ("lower", "upper"):
+        if f["bound2"] in ("lower", "upper") and f["bound2"] != kind and abs(e - v) <= q["step"] / 2:
+            return False  # "at most 10%" where the passage says "a minimum of 10%"
+        slack = q["step"] / 2 + (f["step"] if f["bound2"] == kind else 0)  # "> 298,000" backs ">= 298,001"
+        return e >= v - slack if kind == "lower" else e <= v + slack
     if kind == "approx":
         return abs(e - v) <= 0.1 * abs(v) + q["step"] / 2
-    # an exact value: equal at the precision of the claim ("21.8 million" for 21,811,600), and
-    # the passage must not give it as a bound in one direction only
-    return abs(e - v) <= q["step"] / 2 + 1e-9 and f["bound2"] in (None, "approx")
+    # an exact value: equal at the precision of the claim ("21.8 million" for 21,811,600)
+    return abs(e - v) <= q["step"] / 2 + 1e-9
 
 
 def quantity_problem(claim: str, passages: list[str]) -> str:
-    """'' if every quantity of the claim is backed by a quantity of the passages, else the reason
-    shown to the user. Version 2: designed on VitaminC dev pairs (session 6b), see the report."""
-    found = [q for p in passages for q in quantities(p)]
+    """'' if every quantity of the claim is backed by the passages, else the reason shown to the
+    user. Version 2, designed on VitaminC dev pairs (session 6b): only quantities with a unit, a
+    scale or a bound are checked (bare numbers are mostly dates and titles: "March 20, 2020",
+    "The Equalizer 2"), and values are compared with their bound and precision."""
+    text = " ".join(_WORD_NUMBER_RE.sub(lambda m: _WORD_NUMBERS[m.group(1).lower()], p) for p in passages)
+    found = quantities(text)
     for q in quantities(claim):
-        if q["bound2"] in ("lower", "upper") and q["number"]:
-            # a bound is checked against the passage's counterpart: the comparable quantity with
-            # the closest value ("at most 10%" vs "a minimum of 10%", not vs another rate of 3.45%)
-            comparable = [f for f in found if f["number"] and not (q["unit"] and f["unit"] and q["unit"] != f["unit"])]
-            if comparable:
-                f = min(comparable, key=lambda f: abs(np.log(abs(f["number"]) + 1e-12) - np.log(abs(q["number"]))))
-                if _satisfies(q, f):
-                    continue
-        elif any(_satisfies(q, f) for f in found):
+        if not (q["unit"] or q["bound2"] or q["step"] >= 1000):
             continue
-        same_unit = [f for f in found if q["unit"] and f["unit"] == q["unit"]]
-        if q["bound2"] in ("lower", "upper") and same_unit:
+        if any(_satisfies(q, f) for f in found):
+            continue
+        if q["bound2"] in ("lower", "upper"):
             word = "at least" if q["bound2"] == "lower" else "at most"
             unit = "" if not q["unit"] else (q["unit"] if q["unit"] == "%" else " " + q["unit"])
             return f"the passage does not give {word} {q['raw']}{unit}"

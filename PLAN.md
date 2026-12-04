@@ -151,6 +151,6 @@ confusion · domain vocabulary · questionable gold label.
 | (not planned) | paired tests against every baseline (`results/paired_tests.json`) |
 | (not planned) | session 6 after the second review: fair A4, 2 x 2 A2, oracle with distractors, numeric contrast v2, conflict test, retraining with the test-time sentence picker |
 
-Code: 87 tests pass offline (1 Dec). Remaining: session 6 on Kaggle, my annotation (pass 1, then
+Code: 89 tests pass offline (3 Dec). Remaining: session 6 on Kaggle, my annotation (pass 1, then
 pass 2 a week later), hand check of contrast v2, publishing the weights, the report in my own words
 with the new numbers, and the video re-edited with the new conclusions.
