@@ -5,8 +5,7 @@ geometry: margin=2.2cm
 fontsize: 10.5pt
 ---
 
-> **Draft status (remove before export).** Values marked **[S6c]** come from Kaggle session 6c
-> (`results/session6.json`). Values marked **[ANN]** come from my own annotation
+> **Draft status (remove before export).** Values marked **[ANN]** come from my own annotation
 > (`results/annotation/pass1.xlsx`, then `make annotation`). Every sentence of this draft must be
 > reread and rewritten in my own words before export.
 
@@ -394,10 +393,11 @@ Two consequences:
 
 - Precision of the picked sentences matters as much as their recall. A smaller passage, or the
   verifier scoring each sentence before they are joined, is the most promising fix.
-- Retraining with the cross-encoder as the sentence picker, as at test time, gives 0.700 and
-  0.739 against 0.685 and 0.707 for the same seeds trained with the lexical picker (McNemar
-  p = 0.34 and 0.26). **[S6c: seed 2026]** Both seeds go up, but neither difference is
-  significant, so the train/test mismatch of Section 3.2 costs at most a few points.
+- Retraining with the cross-encoder as the sentence picker, as at test time, gives
+  0.706 ± 0.031 over the 3 seeds, against 0.693 ± 0.012 for the same seeds trained with the
+  lexical picker. Two seeds go up and one goes down (0.700 / 0.739 / 0.679 against
+  0.685 / 0.707 / 0.686), and no seed differs significantly (McNemar p = 0.34, 0.26, 0.51).
+  So the train/test mismatch of Section 3.2 does not explain the errors.
 
 **Train/test overlap.** 177 of the 300 test claims cite an abstract that a training claim also
 cites. They get 0.723 macro-F1, against 0.607 for the others. 76 claims have a near-duplicate

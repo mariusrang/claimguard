@@ -632,6 +632,28 @@
           "c": 21,
           "p_value": 0.2624375357110438
         }
+      },
+      "2026": {
+        "train": {
+          "best_dev_macro_f1": 0.8659673854570394
+        },
+        "chosen_on_dev": {
+          "top_k": 5,
+          "aggregation": "max_conf",
+          "temperature": 3.2436360358568392,
+          "dev_macro_f1": 0.8061712459278381
+        },
+        "test_macro_f1": {
+          "value": 0.6789627852087189,
+          "low": 0.6234075721559103,
+          "high": 0.7295936882513105
+        },
+        "lexical_selector_same_seed_test_macro_f1": 0.6862681126121987,
+        "mcnemar_ce_vs_lexical_selector": {
+          "b": 16,
+          "c": 21,
+          "p_value": 0.5113757815852296
+        }
       }
     }
   }

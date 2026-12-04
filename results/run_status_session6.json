@@ -52,5 +52,17 @@
     "ok": false,
     "minutes": 35.5,
     "error": "0:00<?, ?it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 105/105 [00:00<00:00, 2450.43it/s]\n\nLoading weights:   0%|          | 0/199 [00:00<?, ?it/s]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 199/199 [00:00<00:00, 2412.93it/s]\nTraceback (most recent call last):\n  File \"/kaggle/working/claimguard/scripts/session6.py\", line 488, in <module>\n    main()\n    ~~~~^^\n  File \"/kaggle/working/claimguard/scripts/session6.py\", line 482, in main\n    cmd_retrain(args)\n    ~~~~~~~~~~~^^^^^^\n  File \"/kaggle/working/claimguard/scripts/session6.py\", line 424, in cmd_retrain\n    test = ev.collect(pipeline, test_claims)\n  File \"/kaggle/working/claimguard/scripts/evaluate.py\", line 93, in collect\n    result = pipeline.verify_claim(claim.text)\n  File \"/kaggle/working/claimguard/src/claimguard/pipeline.py\", line 301, in verify_claim\n    return self._finish(claim, evidence, first_stage, timings, mode, threshold, top_k)\n           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/kaggle/working/claimguard/src/claimguard/pipeline.py\", line 225, in _finish\n    problem = quantity_problem(claim, supporting)\n  File \"/kaggle/working/claimguard/src/claimguard/guards.py\", line 268, in quantity_problem\n    found = [q for p in passages for q in quantities(p)]\n                                          ~~~~~~~~~~^^^\n  File \"/kaggle/working/claimguard/src/claimguard/guards.py\", line 192, in quantities\n    unit = _UNITS[um.group(1).lower()]\n           ~~~~~~^^^^^^^^^^^^^^^^^^^^^\nKeyError: '\u03bcg'\n"
+  },
+  {
+    "step": "data",
+    "ok": true,
+    "minutes": 0.0,
+    "error": null
+  },
+  {
+    "step": "retrain_2026",
+    "ok": true,
+    "minutes": 14.3,
+    "error": null
   }
 ]
