@@ -312,4 +312,6 @@ to be able to explain without notes.
 - **Empty evidence.** `verify_with_evidence` with only empty texts returned NEI with confidence 1.0;
   it now returns INVALID with a reason (new test, 90 tests).
 - **Negation edits.** `scripts/negation_review.py` writes a sheet to check the 105 rule-made edits
-  by hand; the report keeps "not checked by hand" until that sheet is filled.
+  by hand. Marius read them on 5 Dec and kept 93 (12 rejected: same meaning, ambiguous scope or a
+  change outside the main claim). On the 93, the fine-tuned model flags 98% of negations and 92% of
+  direction edits (zero-shot 91% and 97%); the report now uses these numbers.

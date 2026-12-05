@@ -1,0 +1,30 @@
+{
+  "n_edits": 105,
+  "n_valid": 93,
+  "by_kind": {
+    "negation": {
+      "fine_tuned": {
+        "all_edits_flagged": 0.96875,
+        "valid_edits": 57,
+        "valid_edits_flagged": 0.9824561403508771
+      },
+      "zero_shot": {
+        "all_edits_flagged": 0.921875,
+        "valid_edits": 57,
+        "valid_edits_flagged": 0.9122807017543859
+      }
+    },
+    "antonym": {
+      "fine_tuned": {
+        "all_edits_flagged": 0.8780487804878049,
+        "valid_edits": 36,
+        "valid_edits_flagged": 0.9166666666666666
+      },
+      "zero_shot": {
+        "all_edits_flagged": 0.975609756097561,
+        "valid_edits": 36,
+        "valid_edits_flagged": 0.9722222222222222
+      }
+    }
+  }
+}

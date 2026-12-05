@@ -152,7 +152,8 @@ GATA-5.5. I withdrew it for numbers. Version 2 only uses quantities with a unit,
   not back the claim's number. I report no score on 6 pairs; the numeric test rests on VitaminC.
 
 **Negation and direction edits.** These come from the first contrast set (64 negation and 41
-direction edits). They are made by rules and were not checked by hand.
+direction edits). They are made by rules; I read all 105 and kept the 93 that state the opposite of
+the original claim (`results/negation_review.xlsx`).
 
 **French banking set.** 60 claims on 20 invented documents, 20 per label. The documents and
 claims were drafted with an AI assistant. I reviewed the set with the assistant and corrected one label (`data/french_bank/README.md`). The set only shows that the pipeline runs on French text.
@@ -340,8 +341,8 @@ test it catches 0.83 of the changes and keeps 0.90 of correct claims: about half
 changes are recovered for 4.5 points of correct claims. Because its design came from test failures,
 this test score is not fully held out; the dev scores (0.855 and 0.94) are close to it.
 
-On rule-made negation and direction edits (not checked by hand), the fine-tuned model flags 97%
-and 88% (zero-shot: 92% and 98%). On Climate-FEVER it keeps a clear lead (macro-F1 0.522 vs 0.405
+On the 93 negation and direction edits I kept by hand, the fine-tuned model flags 98% and 92%
+(zero-shot: 91% and 97%). On Climate-FEVER it keeps a clear lead (macro-F1 0.522 vs 0.405
 zero-shot), on LLM-AggreFact fine-tuning does not help on average (Table A1), and on the French set
 it gets 57 of 60 right.
 
@@ -483,7 +484,7 @@ SciFact uses English biomedical texts. I used an AI assistant to draft the 20 do
 a difference must be about 0.06 macro-F1 to be detected, 59% of the test claims share an abstract
 with training, and dev is split by claim, not by cited abstract, so it is easier than test and
 dev-tuned values are optimistic. The quantity check was designed after reading test failures. SciFact annotations
-are incomplete, the French set is small and AI-drafted, the negation edits are not checked by hand,
+are incomplete, the French set is small and AI-drafted, the negation edits were checked by one person only,
 and the κ measures one annotator's consistency, not agreement between two people. The demo reads
 passages one by one and does not resolve pronouns.
 
