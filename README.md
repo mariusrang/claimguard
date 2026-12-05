@@ -332,6 +332,9 @@ docker run --rm -p 7860:7860 -v "$(pwd)/models:/app/models" -v "$(pwd)/data/proc
 On Windows PowerShell, use `${PWD}` instead of `$(pwd)`.
 
 Tested on Windows 11 with Docker Desktop, 3 Dec 2026: the light image builds in 2 minutes, reports *healthy* and runs as `app`. The full image builds in about 17 minutes (mostly the dense index on CPU), then starts with the fine-tuned verifier and the SciFact corpus, without the offline banner.
+Tested again on 5 Dec 2026 from a fresh `git clone` of this repository (nothing else on disk): the
+full image built in 11 minutes, downloaded the weights from Hugging Face with the sha256 check, ran
+*healthy* as `app`, and answered the insomnia example *Supported* at 94%, as in the report.
 
 ## Project Structure
 
