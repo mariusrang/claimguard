@@ -3,7 +3,7 @@
 Evidence-based claim verification with abstention.
 NLP final project, topic 2: *Fact Verification with Evidence Retrieval*.
 
-![tests](https://img.shields.io/badge/tests-90%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+[![CI](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml/badge.svg)](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-90%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 Report: [`report.pdf`](report.pdf). Video: sent by email.
 
@@ -335,6 +335,10 @@ Tested on Windows 11 with Docker Desktop, 3 Dec 2026: the light image builds in 
 Tested again on 5 Dec 2026 from a fresh `git clone` of this repository (nothing else on disk): the
 full image built in 11 minutes, downloaded the weights from Hugging Face with the sha256 check, ran
 *healthy* as `app`, and answered the insomnia example *Supported* at 94%, as in the report.
+The same check runs on every push to `main` on a clean GitHub machine (job `docker-full` in
+`.github/workflows/ci.yml`): full build with the sha256 check of the weights, container healthy,
+user `app`, and the insomnia claim answered SUPPORTED by the fine-tuned verifier (not the public
+fallback).
 
 ## Project Structure
 

@@ -315,3 +315,17 @@ to be able to explain without notes.
   by hand. Marius read them on 5 Dec and kept 93 (12 rejected: same meaning, ambiguous scope or a
   change outside the main claim). On the 93, the fine-tuned model flags 98% of negations and 92% of
   direction edits (zero-shot 91% and 97%); the report now uses these numbers.
+
+## 5 Dec 2026 – after the third correction (16.3/20)
+
+- **Verification that does not depend on my machine.** A CI job (`docker-full`) builds the full image
+  on a clean GitHub machine at every push to `main`: weights from the hub with the sha256 check,
+  container healthy, user `app`, insomnia claim SUPPORTED by the fine-tuned verifier. The 5 Dec test
+  from a fresh clone on Windows is also in the README.
+- **Demo audit trace.** `scripts/demo_check.py` replays every case of the video with the real system
+  and saves `results/demo_check_<date>.json`; it refuses to run with the public fallback or without
+  the SciFact corpus. To run on the day of filming.
+- **Readable test output.** `-p no:asyncio` and two filters for torch's quantization deprecation
+  notices, so `pytest` ends on a single "90 passed" line.
+- **Video script.** A5 is presented as what NLI pretraining brings; the 0.61 estimate for unseen
+  abstracts is said aloud.

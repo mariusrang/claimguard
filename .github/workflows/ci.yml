@@ -26,3 +26,34 @@ jobs:
         run: |
           python scripts/evaluate.py pipeline --config configs/offline.yaml --out /tmp/results
           python scripts/evaluate.py given --dataset french --config configs/offline.yaml --out /tmp/results
+
+  docker-full:
+    # The full image on a clean GitHub machine: downloads SciFact and my verifier from the
+    # Hugging Face hub (sha256 checked), builds the dense index, then runs the container and
+    # checks that it is healthy, runs as a non-root user and answers a known claim.
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the full image
+        run: docker build --build-arg FULL=1 -t claimguard-full .
+      - name: Run it and wait until healthy
+        run: |
+          docker run -d --name cg -p 7860:7860 claimguard-full
+          for i in $(seq 1 40); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' cg)
+            echo "health: $status"; [ "$status" = "healthy" ] && break; sleep 10
+          done
+          [ "$(docker inspect -f '{{.State.Health.Status}}' cg)" = "healthy" ]
+      - name: Non-root user, page served, known claim
+        run: |
+          test "$(docker exec cg whoami)" = "app"
+          curl -sf http://localhost:7860 > /dev/null
+          docker exec cg python -c "from claimguard.pipeline import build_pipeline; from claimguard.utils import load_config; \
+          r = build_pipeline(load_config('configs/config.yaml')).verify_claim('Insomnia can be effectively treated with cognitive behavioral therapy.'); \
+          print(r.decision, round(r.confidence, 2), r.model_version); assert r.decision == 'SUPPORTED' and 'PUBLIC_FALLBACK' not in r.model_version"
+      - name: Logs on failure
+        if: failure()
+        run: docker logs cg || true

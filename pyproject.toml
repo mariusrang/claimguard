@@ -16,7 +16,12 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]   # so the tests can import app.py without "make"
-addopts = "-q"
+addopts = "-q -p no:asyncio"  # no async tests here; a globally installed pytest-asyncio only adds a warning
+filterwarnings = [
+    # torch announces the move of dynamic quantization to torchao; the API we test still works
+    "ignore:torch.ao.quantization is deprecated:DeprecationWarning",
+    "ignore:.*quantize_per_tensor.*:UserWarning",
+]
 
 [tool.ruff]
 line-length = 120
