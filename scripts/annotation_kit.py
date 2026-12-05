@@ -3,6 +3,8 @@
     python scripts/annotation_kit.py export   # -> results/annotation/pass1.xlsx (+ pass2.xlsx, 30 rows)
     python scripts/annotation_kit.py kappa    # pass1 vs pass2 -> results/kappa.json
     python scripts/annotation_kit.py tables   # pass1 -> results/errors_two_axis.json + results/errors_table.md
+    python scripts/annotation_kit.py export-b # pass2 rows without labels -> results/annotation/annotator_b.xlsx
+    python scripts/annotation_kit.py kappa-b  # pass1 vs annotator B -> results/kappa_two_annotators.json
 
 Why again. The first annotation was made on a CSV that showed ONE passage (the most decisive
 one), not the three passages the verifier read, nor the gold sentences. Several labels were
@@ -267,39 +269,81 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
     return 1.0 if pe == 1 else (po - pe) / (1 - pe)
 
 
-def cmd_kappa(_args) -> None:
-    """Agreement between the two passes, per axis, with a bootstrap interval."""
-    first, second = read_labels(OUT / "pass1.xlsx"), read_labels(OUT / "pass2.xlsx")
-    out = {
-        "protocol": f"{PASS2_SIZE} errors drawn at random (seed {PASS2_SEED}) among the {len(first)} of pass 1, "
-        "shown in another order without the first labels. Pass 1 on 1 Dec 2026, pass 2 on 4 Dec 2026: three "
-        "days later instead of the planned week, so memory of the first labels may inflate kappa.",
-        "axes": {},
-    }
+def agreement(first: dict, second: dict, names: tuple[str, str]) -> dict:
+    """Per-axis agreement and Cohen's kappa (bootstrap 95% interval) on the rows of `second`."""
+    axes = {}
     for axis in ("stage", "phenomenon"):
         pairs = [
             (first[c][axis], second[c][axis]) for c in second if first.get(c, {}).get(axis) and second[c].get(axis)
         ]
         if not pairs:
-            raise SystemExit(f"no '{axis}' label in both passes yet")
+            raise SystemExit(f"no '{axis}' label in both sheets yet")
         a, b = [x for x, _ in pairs], [y for _, y in pairs]
         rng = np.random.default_rng(0)
         boot = []
         for _ in range(2000):
             idx = rng.integers(0, len(a), len(a))
             boot.append(cohen_kappa([a[i] for i in idx], [b[i] for i in idx]))
-        out["axes"][axis] = {
+        axes[axis] = {
             "n": len(pairs),
             "agreement": float(np.mean([x == y for x, y in pairs])),
             "cohen_kappa": cohen_kappa(a, b),
             "kappa_95ci": [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))],
             "disagreements": [
-                {"claim_id": c, "first": first[c][axis], "second": second[c][axis]}
+                {"claim_id": c, names[0]: first[c][axis], names[1]: second[c][axis]}
                 for c in second
                 if first.get(c, {}).get(axis) != second[c].get(axis)
             ],
         }
+    return axes
+
+
+def cmd_kappa(_args) -> None:
+    """Agreement between my two passes, per axis, with a bootstrap interval."""
+    first, second = read_labels(OUT / "pass1.xlsx"), read_labels(OUT / "pass2.xlsx")
+    out = {
+        "protocol": f"{PASS2_SIZE} errors drawn at random (seed {PASS2_SEED}) among the {len(first)} of pass 1, "
+        "shown in another order without the first labels. Pass 1 on 1 Dec 2026, pass 2 on 4 Dec 2026: three "
+        "days later instead of the planned week, so memory of the first labels may inflate kappa.",
+        "axes": agreement(first, second, ("first", "second")),
+    }
     save_json("results/kappa.json", out)
+    print(json.dumps(out, indent=1))
+
+
+ANNOTATOR_B = OUT / "annotator_b.xlsx"
+
+
+def cmd_export_b(_args) -> None:
+    """The 30 rows of pass 2 for a second annotator: same context, no label of mine."""
+    from openpyxl import load_workbook
+
+    wb = load_workbook(OUT / "pass2.xlsx")
+    ws = wb["errors"]
+    head = [c.value for c in ws[1]]
+    for name in ("stage", "phenomenon", "note"):
+        col = head.index(name) + 1
+        for r in range(2, ws.max_row + 1):
+            ws.cell(r, col).value = None
+    guide = wb["guide"]
+    guide["A1"] = "Second annotator - label each error on your own, without talking to Marius about it first"
+    guide["A2"] = (
+        "Read the claim, the gold label, the prediction, the gold sentences and the 3 passages the model read, "
+        "then choose ONE stage and ONE phenomenon (drop-down lists). Add a short note if unsure."
+    )
+    wb.save(ANNOTATOR_B)
+    print(f"-> {ANNOTATOR_B} ({ws.max_row - 1} rows, labels cleared)")
+
+
+def cmd_kappa_b(_args) -> None:
+    """Agreement between two people: my pass 1 (the labels behind Table 8) and annotator B."""
+    mine, other = read_labels(OUT / "pass1.xlsx"), read_labels(ANNOTATOR_B)
+    out = {
+        "protocol": f"The {PASS2_SIZE} errors of pass 2, labelled by a second annotator who did not see my labels; "
+        "compared with my pass 1 labels (those of Table 8).",
+        "axes": agreement(mine, other, ("marius", "annotator_b")),
+    }
+    save_json("results/kappa_two_annotators.json", out)
     print(json.dumps(out, indent=1))
 
 
@@ -349,6 +393,12 @@ def cmd_tables(_args) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["export", "kappa", "tables"])
+    parser.add_argument("command", choices=["export", "kappa", "tables", "export-b", "kappa-b"])
     args = parser.parse_args()
-    {"export": cmd_export, "kappa": cmd_kappa, "tables": cmd_tables}[args.command](args)
+    {
+        "export": cmd_export,
+        "kappa": cmd_kappa,
+        "tables": cmd_tables,
+        "export-b": cmd_export_b,
+        "kappa-b": cmd_kappa_b,
+    }[args.command](args)
