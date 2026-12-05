@@ -3,7 +3,7 @@ CONFIG ?= configs/config.yaml
 TRAIN_CONFIG ?= configs/train_verifier.yaml
 PY ?= python
 
-.PHONY: help install weights data sample train train-seeds sweep eval extras reanalysis annotation tables report demo demo-offline mcp test lint docker docker-full docker-run clean
+.PHONY: help install weights data sample train train-seeds sweep eval extras reanalysis annotation negation-review tables report demo demo-offline mcp test lint docker docker-full docker-run clean
 
 help:
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ :/'
@@ -47,10 +47,14 @@ extras: ## stress tests: contrast set, French bank set, Climate-FEVER, efficienc
 
 reanalysis: ## CPU re-analyses of the saved predictions (aggregation, oracle groups, overlap, abstention)
 	$(PY) scripts/reanalysis.py
+	$(PY) scripts/abstention_transfer.py
 
 annotation: ## error analysis tables + kappa from results/annotation/pass1.xlsx and pass2.xlsx
 	$(PY) scripts/annotation_kit.py tables
 	$(PY) scripts/annotation_kit.py kappa
+
+negation-review: ## score the negation/direction edits judged valid in results/negation_review.xlsx
+	$(PY) scripts/negation_review.py score
 
 tables: ## markdown tables + figures from results/
 	$(PY) scripts/make_tables.py

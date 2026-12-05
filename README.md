@@ -3,7 +3,7 @@
 Evidence-based claim verification with abstention.
 NLP final project, topic 2: *Fact Verification with Evidence Retrieval*.
 
-![tests](https://img.shields.io/badge/tests-89%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![tests](https://img.shields.io/badge/tests-90%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 Report: [`report.pdf`](report.pdf). Video: sent by email.
 
@@ -48,7 +48,7 @@ Everything else runs on CPU.
 git clone https://github.com/mariusrang/claimguard.git && cd claimguard
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 make install          # pip install -r requirements-dev.txt && pip install -e .
-make test             # 89 tests, no download needed
+make test             # 90 tests, no download needed
 ```
 
 Exact versions on which the tests pass (Python 3.11, the version of the Docker image):
@@ -150,7 +150,8 @@ All the GPU results come from Kaggle notebooks (T4, unattended):
 python src/evaluation.py retrieval   --config configs/config.yaml   # = scripts/evaluate.py
 python src/evaluation.py calibration --config configs/config.yaml   # every choice made on dev
 python src/evaluation.py pipeline    --config configs/config.yaml   # main table, ablations, McNemar
-make reanalysis      # CPU: fair aggregation, what the verifier read, train/test overlap, checks
+make reanalysis      # CPU: fair aggregation, what the verifier read, train/test overlap, checks,
+                     #      and the in-domain abstention threshold (results/abstention_transfer.json)
 make tables          # results/tables.md + results/figures/
 ```
 
@@ -354,7 +355,7 @@ claimguard/
 │                             # annotation_kit.py, contrast_v2_review.py, download/upload_weights.py, ...
 ├── notebooks/                # exploration.ipynb, analysis.ipynb, 01 + 03-09 (Kaggle / Colab runs)
 ├── configs/                  # config.yaml (= default.yaml), offline.yaml, train_verifier.yaml, ...
-├── tests/                    # 89 tests: test_model.py, test_preprocessing.py, test_metrics.py, ...
+├── tests/                    # 90 tests: test_model.py, test_preprocessing.py, test_metrics.py, ...
 ├── results/                  # every JSON result, per-claim predictions, figures, annotation/
 ├── report/                   # report_draft.md, figures_src/ -> report.pdf
 ├── app.py  Dockerfile  Makefile  requirements.txt  requirements-lock.txt  pyproject.toml

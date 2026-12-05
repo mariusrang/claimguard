@@ -277,3 +277,18 @@ def test_aggrefact_evaluation_logic(offline_pipeline):
     out = evaluate_rows(offline_pipeline, rows)
     assert out["n"] == 3 and set(out["by_dataset"]) == {"A", "B"}
     assert out["by_dataset"]["A"]["balanced_accuracy"] == 1.0
+
+
+def test_empty_evidence_is_invalid_not_a_confident_nei(offline_pipeline):
+    result = offline_pipeline.verify_with_evidence("Aspirin increases the risk of bleeding.", ["", "   "])
+    assert result.decision == "INVALID" and result.confidence == 0.0
+    batch = offline_pipeline.verify_citations(
+        [
+            {"sentence": "   ", "cited_text": "Aspirin increases the risk of bleeding."},
+            {"sentence": "Aspirin increases bleeding.", "cited_text": 5},
+            "not a dict",
+            {"sentence": "Aspirin increases bleeding.", "cited_text": "Aspirin increases the risk of bleeding."},
+        ]
+    )
+    assert [r.decision for r in batch[:3]] == ["INVALID"] * 3
+    assert batch[3].label == "SUPPORTED"

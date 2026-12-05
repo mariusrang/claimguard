@@ -293,3 +293,23 @@ to be able to explain without notes.
   significant. Picking training sentences with the test-time picker does not explain the errors.
 - **4 Dec, second annotation pass done three days after the first** (1 and 4 December), not the
   planned week, to fit the deadline. The report says so, and κ may be inflated by memory.
+
+## 4 Dec 2026 – after the second correction (15.4/20)
+
+- **Report numbers made consistent.** Confident errors are now always "43 of the 95 SciFact errors"
+  (the 110 include 15 Climate-FEVER errors, 1 of them confident). The 58 specificity errors of
+  Table 8 are broken down (41 + 10 + 3 + 4). The oracle gain is "21 fixed, 2 created, 19 of 47 net
+  (40%)", not "half". Table 2 says which row supports which sentence of the abstract.
+- **Quantity check v2 provenance.** Its design came from reading v1's failures on the VitaminC test
+  pairs; only its refinements were made on dev. The report and the video now say so, and the test
+  score is no longer called "frozen and scored once".
+- **The checks change the decision, not the score.** Stated in the abstract, Section 5.4 and the
+  video: on SciFact they touch 6 of 95 errors and 2 correct answers.
+- **RQ2 follow-up without new inference.** `scripts/abstention_transfer.py` picks the threshold on
+  n labelled test claims and scores the others (1,000 draws). With n = 150 the median held-out
+  alert precision reaches the 0.9 target, but only half of the draws meet it. Reported as a
+  measured negative result.
+- **Empty evidence.** `verify_with_evidence` with only empty texts returned NEI with confidence 1.0;
+  it now returns INVALID with a reason (new test, 90 tests).
+- **Negation edits.** `scripts/negation_review.py` writes a sheet to check the 105 rule-made edits
+  by hand; the report keeps "not checked by hand" until that sheet is filled.

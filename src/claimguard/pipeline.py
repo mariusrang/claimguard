@@ -304,6 +304,9 @@ class ClaimGuard:
         """Skip retrieval: the evidence is given (oracle experiments, citation checking)."""
         claim = validate_text(claim, MAX_CLAIM_CHARS, "claim")
         texts = [t for t in evidence_texts if isinstance(t, str) and t.strip()]
+        if not texts:
+            # nothing to read: say so, never a confident NEI made from an empty list
+            return self._not_checked(claim, "no non-empty evidence text was given", None, "INVALID")
         timings: dict = {}
         with timer(timings, "verification"):
             logits = self.verifier.predict_logits([(claim, t) for t in texts])

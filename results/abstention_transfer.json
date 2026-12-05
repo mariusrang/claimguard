@@ -1,0 +1,86 @@
+{
+  "protocol": "Saved SciFact test predictions (k=3, noisy_or, T=2.42). For each size n, 1000 random draws of n labelled test claims; on them, the lowest threshold of 0.4..0.95 (step 0.05) with alert precision >= 0.9 and at least 5 alerts; scored on the remaining test claims only.",
+  "dev_threshold_on_all_test": {
+    "threshold": 0.5,
+    "coverage": 0.98,
+    "alert_precision": 0.8496732026143791,
+    "alert_recall": 0.7386363636363636
+  },
+  "in_domain_sample": [
+    {
+      "n_labelled": 50,
+      "share_threshold_found": 0.816,
+      "share_target_met_on_held_out": 0.35661764705882354,
+      "threshold_p5_median_p95": [
+        0.4,
+        0.7,
+        0.85
+      ],
+      "coverage_p5_median_p95": [
+        0.572,
+        0.824,
+        1.0
+      ],
+      "alert_precision_p5_median_p95": [
+        0.8193860635841572,
+        0.8679245283018868,
+        0.9305555555555556
+      ],
+      "alert_recall_p5_median_p95": [
+        0.4102599944087224,
+        0.6454976727533119,
+        0.7638888888888888
+      ]
+    },
+    {
+      "n_labelled": 100,
+      "share_threshold_found": 0.887,
+      "share_target_met_on_held_out": 0.47350620067643745,
+      "threshold_p5_median_p95": [
+        0.4,
+        0.8,
+        0.9
+      ],
+      "coverage_p5_median_p95": [
+        0.36,
+        0.705,
+        1.0
+      ],
+      "alert_precision_p5_median_p95": [
+        0.8064875491480996,
+        0.8970588235294118,
+        0.9473684210526315
+      ],
+      "alert_recall_p5_median_p95": [
+        0.16101694915254236,
+        0.5447154471544715,
+        0.75
+      ]
+    },
+    {
+      "n_labelled": 150,
+      "share_threshold_found": 0.924,
+      "share_target_met_on_held_out": 0.5010822510822511,
+      "threshold_p5_median_p95": [
+        0.55,
+        0.8,
+        0.9
+      ],
+      "coverage_p5_median_p95": [
+        0.39433333333333337,
+        0.6933333333333334,
+        0.96
+      ],
+      "alert_precision_p5_median_p95": [
+        0.8167018779342723,
+        0.9,
+        0.9534883720930233
+      ],
+      "alert_recall_p5_median_p95": [
+        0.20294459511817128,
+        0.5222222222222223,
+        0.7438983457204505
+      ]
+    }
+  ]
+}
