@@ -1,0 +1,86 @@
+{
+ "date": "2026-12-06T10:14:08",
+ "model_version": "claimguard=0.1.0;verifier=models/verifier@4a85b1f04d15;agg=noisy_or;T=2.419;threshold=0.50;top_k=3",
+ "cases": {
+  "clip10_insomnia": {
+   "claim": "Insomnia can be effectively treated with cognitive behavioral therapy.",
+   "decision": "SUPPORTED",
+   "label": "SUPPORTED",
+   "confidence": 0.941,
+   "note": ""
+  },
+  "clip10_cdca_increases": {
+   "claim": "Chenodeosycholic acid treatment increases whole-body energy expenditure.",
+   "decision": "SUPPORTED",
+   "label": "SUPPORTED",
+   "confidence": 0.928,
+   "note": ""
+  },
+  "clip10_cdca_reduces": {
+   "claim": "Chenodeosycholic acid treatment reduces whole-body energy expenditure.",
+   "decision": "REFUTED",
+   "label": "REFUTED",
+   "confidence": 0.858,
+   "note": ""
+  },
+  "clip11_aspirin_pge2": {
+   "claim": "Aspirin inhibits the production of PGE2.",
+   "decision": "SUPPORTED",
+   "label": "SUPPORTED",
+   "confidence": 0.929,
+   "note": ""
+  },
+  "clip12_mortgage_answer": {
+   "sentences": [
+    {
+     "claim": "The Horizon Home loan has a fixed rate of 4.35% over 20 years.",
+     "decision": "REFUTED",
+     "label": "REFUTED",
+     "confidence": 0.917,
+     "note": ""
+    },
+    {
+     "claim": "You need a personal contribution of at least 10% of the project.",
+     "decision": "SUPPORTED",
+     "label": "SUPPORTED",
+     "confidence": 0.97,
+     "note": ""
+    },
+    {
+     "claim": "Application fees are 900 euros.",
+     "decision": "SUPPORTED",
+     "label": "SUPPORTED",
+     "confidence": 0.967,
+     "note": ""
+    },
+    {
+     "claim": "It can be repaid early without any penalty.",
+     "decision": "REFUTED",
+     "label": "REFUTED",
+     "confidence": 0.922,
+     "note": ""
+    },
+    {
+     "claim": "It is the cheapest mortgage on the market.",
+     "decision": "NEI",
+     "label": "NEI",
+     "confidence": 0.962,
+     "note": ""
+    },
+    {
+     "claim": "You need a personal contribution of 10,000 euros.",
+     "decision": "REFUTED",
+     "label": "REFUTED",
+     "confidence": 0.882,
+     "note": ""
+    }
+   ],
+   "skipped": [
+    {
+     "sentence": "Thanks!",
+     "reason": "not a factual statement"
+    }
+   ]
+  }
+ }
+}

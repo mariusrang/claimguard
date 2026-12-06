@@ -20,8 +20,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
-from claimguard.pipeline import build_pipeline  # noqa: E402
-from claimguard.utils import load_config  # noqa: E402
 
 CLAIMS = {
     "clip10_insomnia": "Insomnia can be effectively treated with cognitive behavioral therapy.",
@@ -43,9 +41,10 @@ def short(result) -> dict:
 
 
 def main() -> None:
-    from app import ANSWER_EXAMPLE, SOURCE_EXAMPLE
+    import app  # the very pipeline the demo uses (same config, same weights)
 
-    pipeline = build_pipeline(load_config(ROOT / "configs/config.yaml"))
+    pipeline = app.PIPELINE
+    ANSWER_EXAMPLE, SOURCE_EXAMPLE = app.ANSWER_EXAMPLE, app.SOURCE_EXAMPLE
     version = pipeline.model_version
     if "PUBLIC_FALLBACK" in version or "lexical" in version or len(pipeline.corpus) < 5000:
         raise SystemExit(f"Not the system of the report ({version}): run `make weights` and `make data` first.")
