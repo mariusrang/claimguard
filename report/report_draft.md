@@ -486,7 +486,8 @@ SciFact uses English biomedical texts. I used an AI assistant to draft the 20 do
 **Limitations.** The system measures faithfulness to the documents, not truth. With 300 test claims
 a difference must be about 0.06 macro-F1 to be detected, 59% of the test claims share an abstract
 with training, and dev is split by claim, not by cited abstract (I measured that this overlap does
-not change the dev scores, but the verifier's epoch was still chosen on that dev). The quantity check was designed after reading test failures. SciFact annotations
+not change the dev scores, but the verifier's epoch was still chosen on that dev). Why dev stays
+easier than test (0.83 vs 0.68) is open, so no dev number here predicts test. The quantity check was designed after reading test failures. SciFact annotations
 are incomplete, the French set is small and AI-drafted, the negation edits were checked by one person only,
 and the κ measures one annotator's consistency, not agreement between two people. The demo reads
 passages one by one and does not resolve pronouns.
@@ -509,13 +510,11 @@ passages one by one and does not resolve pronouns.
   raises zero-shot accuracy from 0.61 to 0.72, but end to end, retrieval of the 3rd and 4th article
   remains the limit.
 
-**Future work.** Smaller passages, or scoring each sentence before joining them; training with hard
-negatives drawn from the gold abstract; calibration per claim
-type (a confidence on an amount is not the same as on a description); a small LLM to split answers
-into claims and resolve pronouns; multi-hop dense retrieval (Xiong et al., 2021); and a comparison
-with MiniCheck on the full LLM-AggreFact benchmark.
+**Future work.** Scoring each sentence before joining them; hard negatives from the gold abstract;
+calibration per claim type; a small LLM to split answers into claims; multi-hop dense retrieval
+(Xiong et al., 2021); a comparison with MiniCheck on LLM-AggreFact.
 
-## References (outside the 10-page limit)
+## References (excluded from the 5 to 10 pages by the guidelines)
 
 1. Cormack, G., Clarke, C., Büttcher, S. (2009). Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods. SIGIR.
 2. Diggelmann, T., Boyd-Graber, J., Bulian, J., Ciaramita, M., Leippold, M. (2020). CLIMATE-FEVER: A Dataset for Verification of Real-World Climate Claims. arXiv:2012.00614.

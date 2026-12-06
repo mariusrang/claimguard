@@ -32,3 +32,7 @@ The report does not use it, for two reasons:
 
 The current annotation (`pass1.xlsx` / `pass2.xlsx`) is made by hand by the author, from scratch,
 with the full context.
+
+`annotator_b.xlsx` is an empty sheet prepared for a second, independent annotator (same 30 rows as
+pass 2, without my labels). It was not filled by a second person in a way I could verify, so no
+inter-annotator κ is reported: the annotation is by one annotator, as the report says.
