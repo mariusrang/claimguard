@@ -306,7 +306,10 @@ dev; the other rows are read on test and are only indicative. Without a threshol
 | 0.8 | 0.697 | 0.794 | 0.905 | 0.540 |
 
 The dev threshold does not transfer: dev is easier than test (0.83 vs 0.68), so on test the system
-abstains on 2% of claims only. Right answers have a mean confidence of 0.86 and wrong ones 0.75,
+abstains on 2% of claims only. The gap is not due to dev claims citing abstracts seen in training:
+dev macro-F1 is 0.828 on those 70 claims and 0.822 on the other 52. Re-tuning k, aggregation, T and
+the threshold on those 52 only leaves test macro-F1 at 0.676 and gives a threshold of 0.7 (coverage
+0.83, alert precision 0.871), still below 0.9 (`results/dev_unseen.json`). Right answers have a mean confidence of 0.86 and wrong ones 0.75,
 but 43 of the 95 wrong answers still have a confidence of at least 0.8.
 
 **A threshold from the target domain.** Since dev does not transfer, I simulated what a deployment
@@ -482,8 +485,8 @@ SciFact uses English biomedical texts. I used an AI assistant to draft the 20 do
 
 **Limitations.** The system measures faithfulness to the documents, not truth. With 300 test claims
 a difference must be about 0.06 macro-F1 to be detected, 59% of the test claims share an abstract
-with training, and dev is split by claim, not by cited abstract, so it is easier than test and
-dev-tuned values are optimistic. The quantity check was designed after reading test failures. SciFact annotations
+with training, and dev is split by claim, not by cited abstract (I measured that this overlap does
+not change the dev scores, but the verifier's epoch was still chosen on that dev). The quantity check was designed after reading test failures. SciFact annotations
 are incomplete, the French set is small and AI-drafted, the negation edits were checked by one person only,
 and the κ measures one annotator's consistency, not agreement between two people. The demo reads
 passages one by one and does not resolve pronouns.

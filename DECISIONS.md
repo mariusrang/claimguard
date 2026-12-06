@@ -329,3 +329,17 @@ to be able to explain without notes.
   notices, so `pytest` ends on a single "90 passed" line.
 - **Video script.** A5 is presented as what NLI pretraining brings; the 0.61 estimate for unseen
   abstracts is said aloud.
+
+## 5 Dec 2026 (evening) – after the fourth correction (16.5/20)
+
+- **Dev split not grouped by abstract.** Instead of retraining, `scripts/dev_unseen.py` re-runs the
+  dev tuning on the 52 of 122 dev claims whose cited abstracts are unseen in training, and scores
+  both settings on the same test predictions. It tells whether the overlap biased the pipeline's
+  choices (k, aggregation, T, threshold); the verifier's epoch is still chosen on the full dev.
+  Result (6 Dec, run on my PC): dev macro-F1 0.828 on the 70 overlapping claims and 0.822 on the 52
+  others, so the overlap does not make dev easier. Tuned on all dev, the script finds the report's
+  setting again (k = 3, noisy-OR, T = 2.419, threshold 0.5). Tuned on the 52 only: k = 5, max_conf,
+  T = 3.011, threshold 0.7; test macro-F1 is the same (0.676), coverage 0.83, alert precision 0.871.
+  The report's sentence "dev is easier because of the overlap" was wrong and is corrected.
+- **Report length.** README says that the 10 pages are the main text and that the guidelines leave
+  references and appendices out of the 5 to 10 page limit.

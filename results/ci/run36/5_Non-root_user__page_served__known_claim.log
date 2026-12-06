@@ -1,0 +1,18 @@
+﻿2026-12-05T16:44:46.9782539Z ##[group]Run test "$(docker exec cg whoami)" = "app"
+2026-12-05T16:44:46.9782887Z test "$(docker exec cg whoami)" = "app"
+2026-12-05T16:44:46.9783183Z curl -sf http://localhost:7860 > /dev/null
+2026-12-05T16:44:46.9783648Z docker exec cg python -c "from claimguard.pipeline import build_pipeline; from claimguard.utils import load_config; \
+2026-12-05T16:44:46.9784370Z r = build_pipeline(load_config('configs/config.yaml')).verify_claim('Insomnia can be effectively treated with cognitive behavioral therapy.'); \
+2026-12-05T16:44:46.9785102Z print(r.decision, round(r.confidence, 2), r.model_version); assert r.decision == 'SUPPORTED' and 'PUBLIC_FALLBACK' not in r.model_version"
+2026-12-05T16:44:46.9814793Z shell: /usr/bin/bash -e {0}
+2026-12-05T16:44:46.9815187Z ##[endgroup]
+2026-12-05T16:44:51.1844807Z 
+2026-12-05T16:44:51.2167223Z Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]
+2026-12-05T16:44:51.2167982Z Loading weights: 100%|██████████| 202/202 [00:00<00:00, 6308.35it/s]
+2026-12-05T16:44:52.0477963Z 
+2026-12-05T16:44:52.0635845Z Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+2026-12-05T16:44:52.0636548Z Loading weights: 100%|██████████| 105/105 [00:00<00:00, 7081.56it/s]
+2026-12-05T16:44:52.8953399Z 
+2026-12-05T16:44:52.9259093Z Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+2026-12-05T16:44:52.9259908Z Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6592.21it/s]
+2026-12-05T16:44:58.7440728Z SUPPORTED 0.94 claimguard=0.1.0;verifier=models/verifier@4a85b1f04d15;agg=noisy_or;T=2.419;threshold=0.50;top_k=3

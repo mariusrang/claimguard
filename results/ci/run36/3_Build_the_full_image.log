@@ -1,0 +1,570 @@
+﻿2026-12-05T16:26:26.8992196Z ##[group]Run docker build --build-arg FULL=1 -t claimguard-full .
+2026-12-05T16:26:26.8992679Z docker build --build-arg FULL=1 -t claimguard-full .
+2026-12-05T16:26:26.9025483Z shell: /usr/bin/bash -e {0}
+2026-12-05T16:26:26.9025729Z ##[endgroup]
+2026-12-05T16:26:27.6534646Z #0 building with "default" instance using docker driver
+2026-12-05T16:26:27.6535165Z 
+2026-12-05T16:26:27.6535290Z #1 [internal] load build definition from Dockerfile
+2026-12-05T16:26:27.6536107Z #1 transferring dockerfile: 3.03kB done
+2026-12-05T16:26:27.6536333Z #1 DONE 0.0s
+2026-12-05T16:26:27.6536428Z 
+2026-12-05T16:26:27.6536616Z #2 [internal] load metadata for docker.io/library/python:3.11-slim
+2026-12-05T16:26:27.8441957Z #2 ...
+2026-12-05T16:26:27.8442184Z 
+2026-12-05T16:26:27.8442350Z #3 [auth] library/python:pull token for registry-1.docker.io
+2026-12-05T16:26:27.8442675Z #3 DONE 0.0s
+2026-12-05T16:26:27.9933464Z 
+2026-12-05T16:26:27.9934009Z #2 [internal] load metadata for docker.io/library/python:3.11-slim
+2026-12-05T16:26:28.3571074Z #2 DONE 0.9s
+2026-12-05T16:26:28.4755127Z 
+2026-12-05T16:26:28.4756214Z #4 [internal] load .dockerignore
+2026-12-05T16:26:28.4756653Z #4 transferring context: 240B done
+2026-12-05T16:26:28.4756994Z #4 DONE 0.0s
+2026-12-05T16:26:28.4757152Z 
+2026-12-05T16:26:28.4757263Z #5 [internal] load build context
+2026-12-05T16:26:28.4757605Z #5 transferring context: 435.96kB 0.0s done
+2026-12-05T16:26:28.4757894Z #5 DONE 0.0s
+2026-12-05T16:26:28.4758008Z 
+2026-12-05T16:26:28.4758550Z #6 [ 1/18] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+2026-12-05T16:26:28.4759450Z #6 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 done
+2026-12-05T16:26:28.4760224Z #6 sha256:7cb68d39cd284bb0f746ee037b6c487e5cb431f600487f124bca7f6b433851ea 248B / 248B 0.0s done
+2026-12-05T16:26:28.4761321Z #6 sha256:ac4f3e55c8492b4403bd1889a560387dc9a1fadff3bfc48a7b085e0738a5fcb4 1.29MB / 1.29MB 0.1s done
+2026-12-05T16:26:28.7080013Z #6 sha256:03bf319e97a9288588235831373f7e1eb9277b2b24375f84d97bd3c6192ba808 14.47MB / 14.47MB 0.3s
+2026-12-05T16:26:28.7080880Z #6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 23.07MB / 29.84MB 0.2s
+2026-12-05T16:26:28.9157311Z #6 sha256:03bf319e97a9288588235831373f7e1eb9277b2b24375f84d97bd3c6192ba808 14.47MB / 14.47MB 0.4s done
+2026-12-05T16:26:28.9158267Z #6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.4s done
+2026-12-05T16:26:28.9159100Z #6 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+2026-12-05T16:26:29.2860225Z #6 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.5s done
+2026-12-05T16:26:29.2861031Z #6 DONE 0.9s
+2026-12-05T16:26:29.4906304Z 
+2026-12-05T16:26:29.4907183Z #6 [ 1/18] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+2026-12-05T16:26:29.4908146Z #6 extracting sha256:ac4f3e55c8492b4403bd1889a560387dc9a1fadff3bfc48a7b085e0738a5fcb4 0.1s done
+2026-12-05T16:26:29.4908946Z #6 extracting sha256:03bf319e97a9288588235831373f7e1eb9277b2b24375f84d97bd3c6192ba808
+2026-12-05T16:26:29.6861508Z #6 extracting sha256:03bf319e97a9288588235831373f7e1eb9277b2b24375f84d97bd3c6192ba808 0.3s done
+2026-12-05T16:26:29.6862155Z #6 DONE 1.3s
+2026-12-05T16:26:29.8425146Z 
+2026-12-05T16:26:29.8427243Z #6 [ 1/18] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+2026-12-05T16:26:29.8428883Z #6 extracting sha256:7cb68d39cd284bb0f746ee037b6c487e5cb431f600487f124bca7f6b433851ea done
+2026-12-05T16:26:29.8429877Z #6 DONE 1.3s
+2026-12-05T16:26:29.8430182Z 
+2026-12-05T16:26:29.8430833Z #7 [ 2/18] RUN useradd --create-home --uid 1000 app
+2026-12-05T16:26:32.2502292Z #7 DONE 2.6s
+2026-12-05T16:26:32.4119599Z 
+2026-12-05T16:26:32.4120697Z #8 [ 3/18] WORKDIR /app
+2026-12-05T16:26:32.4121035Z #8 DONE 0.0s
+2026-12-05T16:26:32.4121182Z 
+2026-12-05T16:26:32.4121919Z #9 [ 4/18] RUN pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+2026-12-05T16:26:33.5098518Z #9 1.248 Looking in indexes: https://download.pytorch.org/whl/cpu
+2026-12-05T16:26:33.7424997Z #9 1.481 Collecting torch==2.15.0
+2026-12-05T16:26:33.8708567Z #9 1.609   Downloading https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (35 kB)
+2026-12-05T16:26:33.9914737Z #9 1.653 Collecting filelock (from torch==2.15.0)
+2026-12-05T16:26:33.9915773Z #9 1.706   Downloading filelock-4.2.4-py3-none-any.whl.metadata (2.0 kB)
+2026-12-05T16:26:33.9916245Z #9 1.730 Collecting typing-extensions>=4.13.0 (from torch==2.15.0)
+2026-12-05T16:26:34.1006800Z #9 1.737   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-05T16:26:34.1007766Z #9 1.740 Requirement already satisfied: setuptools>=77.0.3 in /usr/local/lib/python3.11/site-packages (from torch==2.15.0) (79.0.1)
+2026-12-05T16:26:34.1008495Z #9 1.765 Collecting sympy>=1.13.3 (from torch==2.15.0)
+2026-12-05T16:26:34.1009029Z #9 1.774   Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+2026-12-05T16:26:34.1009512Z #9 1.805 Collecting networkx>=2.5.1 (from torch==2.15.0)
+2026-12-05T16:26:34.1009993Z #9 1.813   Downloading networkx-3.6.1-py3-none-any.whl.metadata (6.8 kB)
+2026-12-05T16:26:34.1010304Z #9 1.829 Collecting jinja2 (from torch==2.15.0)
+2026-12-05T16:26:34.1010963Z #9 1.839   Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+2026-12-05T16:26:34.2587652Z #9 1.871 Collecting fsspec>=0.8.5 (from torch==2.15.0)
+2026-12-05T16:26:34.2588090Z #9 1.878   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-05T16:26:34.2588615Z #9 1.997 Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch==2.15.0)
+2026-12-05T16:26:34.4761045Z #9 2.005   Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+2026-12-05T16:26:34.4761530Z #9 2.030 Collecting MarkupSafe>=2.0 (from jinja2->torch==2.15.0)
+2026-12-05T16:26:34.4762316Z #9 2.039   Downloading https://download.pytorch.org/whl/markupsafe-3.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+2026-12-05T16:26:34.4763085Z #9 2.064 Downloading https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl (209.5 MB)
+2026-12-05T16:26:34.9400840Z #9 2.578    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 209.5/209.5 MB 212.2 MB/s eta 0:00:00
+2026-12-05T16:26:34.9401745Z #9 2.585 Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-05T16:26:34.9402630Z #9 2.598    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 221.7/221.7 kB 18.4 MB/s eta 0:00:00
+2026-12-05T16:26:34.9403048Z #9 2.606 Downloading networkx-3.6.1-py3-none-any.whl (2.1 MB)
+2026-12-05T16:26:34.9403474Z #9 2.625    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 118.4 MB/s eta 0:00:00
+2026-12-05T16:26:34.9403810Z #9 2.632 Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+2026-12-05T16:26:34.9404179Z #9 2.652    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 337.6 MB/s eta 0:00:00
+2026-12-05T16:26:34.9404550Z #9 2.659 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-05T16:26:34.9404967Z #9 2.661    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 368.7 MB/s eta 0:00:00
+2026-12-05T16:26:34.9405296Z #9 2.668 Downloading filelock-4.2.4-py3-none-any.whl (162 kB)
+2026-12-05T16:26:34.9405677Z #9 2.670    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 162.5/162.5 kB 500.3 MB/s eta 0:00:00
+2026-12-05T16:26:34.9406212Z #9 2.678 Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl (134 kB)
+2026-12-05T16:26:35.1112521Z #9 2.681    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.9/134.9 kB 340.2 MB/s eta 0:00:00
+2026-12-05T16:26:35.1113622Z #9 2.689 Downloading https://download.pytorch.org/whl/markupsafe-3.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+2026-12-05T16:26:35.1114550Z #9 2.697 Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+2026-12-05T16:26:35.1115866Z #9 2.699    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 464.7 MB/s eta 0:00:00
+2026-12-05T16:26:35.3702924Z #9 3.109 Installing collected packages: mpmath, typing-extensions, sympy, networkx, MarkupSafe, fsspec, filelock, jinja2, torch
+2026-12-05T16:26:49.3081447Z #9 17.05 Successfully installed MarkupSafe-3.0.3 filelock-4.2.4 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.6.1 sympy-1.14.0 torch-2.15.0+cpu typing-extensions-4.16.0
+2026-12-05T16:26:49.4588316Z #9 17.05 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+2026-12-05T16:26:54.3713209Z #9 DONE 22.1s
+2026-12-05T16:26:54.5126306Z 
+2026-12-05T16:26:54.5126814Z #10 [ 5/18] COPY requirements-lock.txt .
+2026-12-05T16:26:54.5127188Z #10 DONE 0.1s
+2026-12-05T16:26:54.6639272Z 
+2026-12-05T16:26:54.6639900Z #11 [ 6/18] RUN pip install -r requirements-lock.txt
+2026-12-05T16:26:54.9576706Z #11 0.444 Collecting annotated-doc==0.0.7 (from -r requirements-lock.txt (line 11))
+2026-12-05T16:26:55.0634125Z #11 0.477   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-05T16:26:55.0634708Z #11 0.492 Collecting annotated-types==0.8.0 (from -r requirements-lock.txt (line 15))
+2026-12-05T16:26:55.0635257Z #11 0.499   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-05T16:26:55.0635738Z #11 0.524 Collecting anyio==4.16.0 (from -r requirements-lock.txt (line 17))
+2026-12-05T16:26:55.0636161Z #11 0.531   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-05T16:26:55.0636587Z #11 0.550 Collecting attrs==26.1.0 (from -r requirements-lock.txt (line 26))
+2026-12-05T16:26:55.2387234Z #11 0.558   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+2026-12-05T16:26:55.2387927Z #11 0.598 Collecting brotli==1.2.1 (from -r requirements-lock.txt (line 30))
+2026-12-05T16:26:55.2388918Z #11 0.606   Downloading brotli-1.2.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.1 kB)
+2026-12-05T16:26:55.2389914Z #11 0.629 Collecting certifi==2026.11.20 (from -r requirements-lock.txt (line 32))
+2026-12-05T16:26:55.2390757Z #11 0.636   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-05T16:26:55.2391424Z #11 0.725 Collecting cffi==2.1.1 (from -r requirements-lock.txt (line 36))
+2026-12-05T16:26:55.3599277Z #11 0.733   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-05T16:26:55.3599976Z #11 0.754 Collecting click==8.5.1 (from -r requirements-lock.txt (line 38))
+2026-12-05T16:26:55.3600608Z #11 0.761   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-05T16:26:55.3601064Z #11 0.778 Collecting cloudpickle==3.1.3 (from -r requirements-lock.txt (line 42))
+2026-12-05T16:26:55.3601525Z #11 0.791   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-05T16:26:55.3601949Z #11 0.847 Collecting contourpy==1.3.3 (from -r requirements-lock.txt (line 44))
+2026-12-05T16:26:55.5177018Z #11 0.854   Downloading contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (5.5 kB)
+2026-12-05T16:26:55.7851641Z #11 1.272 Collecting coverage==7.18.0 (from -r requirements-lock.txt (line 46))
+2026-12-05T16:26:55.9432345Z #11 1.279   Downloading coverage-7.18.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.3 kB)
+2026-12-05T16:26:55.9716346Z #11 1.458 Collecting cryptography==50.0.2 (from -r requirements-lock.txt (line 48))
+2026-12-05T16:26:56.1391270Z #11 1.466   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-12-05T16:26:56.1391828Z #11 1.480 Collecting cycler==0.12.1 (from -r requirements-lock.txt (line 50))
+2026-12-05T16:26:56.1392214Z #11 1.487   Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+2026-12-05T16:26:56.1392583Z #11 1.520 Collecting datasets==5.2.0 (from -r requirements-lock.txt (line 52))
+2026-12-05T16:26:56.1393312Z #11 1.527   Downloading datasets-5.2.0-py3-none-any.whl.metadata (24 kB)
+2026-12-05T16:26:56.1393662Z #11 1.545 Collecting dill==0.4.1 (from -r requirements-lock.txt (line 54))
+2026-12-05T16:26:56.1394005Z #11 1.553   Downloading dill-0.4.1-py3-none-any.whl.metadata (10 kB)
+2026-12-05T16:26:56.1394370Z #11 1.626 Collecting fastapi==0.165.0 (from -r requirements-lock.txt (line 58))
+2026-12-05T16:26:56.3397527Z #11 1.633   Downloading fastapi-0.165.0-py3-none-any.whl.metadata (27 kB)
+2026-12-05T16:26:56.3398488Z #11 1.669 Collecting filelock==4.3.2 (from -r requirements-lock.txt (line 60))
+2026-12-05T16:26:56.3398908Z #11 1.676   Downloading filelock-4.3.2-py3-none-any.whl.metadata (2.3 kB)
+2026-12-05T16:26:56.3704073Z #11 1.857 Collecting fonttools==4.69.1 (from -r requirements-lock.txt (line 65))
+2026-12-05T16:26:56.4920229Z #11 1.865   Downloading fonttools-4.69.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+2026-12-05T16:26:56.4921284Z #11 1.874      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 147.7/147.7 kB 19.5 MB/s eta 0:00:00
+2026-12-05T16:26:56.4921879Z #11 1.881 Requirement already satisfied: fsspec==2026.9.0 in /usr/local/lib/python3.11/site-packages (from -r requirements-lock.txt (line 67)) (2026.9.0)
+2026-12-05T16:26:56.4922445Z #11 1.979 Collecting gradio==6.32.0 (from -r requirements-lock.txt (line 73))
+2026-12-05T16:26:56.5990598Z #11 1.986   Downloading gradio-6.32.0-py3-none-any.whl.metadata (16 kB)
+2026-12-05T16:26:56.5991361Z #11 2.020 Collecting gradio-client==2.7.2 (from -r requirements-lock.txt (line 75))
+2026-12-05T16:26:56.5991978Z #11 2.027   Downloading gradio_client-2.7.2-py3-none-any.whl.metadata (7.1 kB)
+2026-12-05T16:26:56.5992379Z #11 2.043 Collecting groovy==0.1.2 (from -r requirements-lock.txt (line 79))
+2026-12-05T16:26:56.5992767Z #11 2.051   Downloading groovy-0.1.2-py3-none-any.whl.metadata (6.1 kB)
+2026-12-05T16:26:56.5993122Z #11 2.065 Collecting h11==0.16.0 (from -r requirements-lock.txt (line 81))
+2026-12-05T16:26:56.5993490Z #11 2.072   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-05T16:26:56.5993862Z #11 2.086 Collecting hf-gradio==0.4.1 (from -r requirements-lock.txt (line 86))
+2026-12-05T16:26:56.7131970Z #11 2.094   Downloading hf_gradio-0.4.1-py3-none-any.whl.metadata (428 bytes)
+2026-12-05T16:26:56.7133211Z #11 2.141 Collecting hf-xet==1.8.0 (from -r requirements-lock.txt (line 88))
+2026-12-05T16:26:56.7133844Z #11 2.149   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-12-05T16:26:56.7134610Z #11 2.172 Collecting httpcore==1.0.9 (from -r requirements-lock.txt (line 90))
+2026-12-05T16:26:56.7135229Z #11 2.180   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-05T16:26:56.7135761Z #11 2.200 Collecting httpcore2==2.17.0 (from -r requirements-lock.txt (line 92))
+2026-12-05T16:26:56.8481907Z #11 2.208   Downloading httpcore2-2.17.0-py3-none-any.whl.metadata (29 kB)
+2026-12-05T16:26:56.8489017Z #11 2.235 Collecting httpx==0.29.0 (from -r requirements-lock.txt (line 94))
+2026-12-05T16:26:56.8489408Z #11 2.243   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-05T16:26:56.8489783Z #11 2.262 Collecting httpx2==2.17.0 (from -r requirements-lock.txt (line 99))
+2026-12-05T16:26:56.8490143Z #11 2.270   Downloading httpx2-2.17.0-py3-none-any.whl.metadata (12 kB)
+2026-12-05T16:26:56.8558211Z #11 2.335 Collecting huggingface-hub==2.5.0 (from -r requirements-lock.txt (line 103))
+2026-12-05T16:26:57.0355697Z #11 2.342   Downloading huggingface_hub-2.5.0-py3-none-any.whl.metadata (16 kB)
+2026-12-05T16:26:57.0356674Z #11 2.362 Collecting idna==3.20 (from -r requirements-lock.txt (line 110))
+2026-12-05T16:26:57.0357516Z #11 2.370   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-12-05T16:26:57.0358316Z #11 2.384 Collecting iniconfig==2.3.1 (from -r requirements-lock.txt (line 115))
+2026-12-05T16:26:57.0358774Z #11 2.392   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-05T16:26:57.0359649Z #11 2.394 Requirement already satisfied: jinja2==3.1.6 in /usr/local/lib/python3.11/site-packages (from -r requirements-lock.txt (line 117)) (3.1.6)
+2026-12-05T16:26:57.0360201Z #11 2.417 Collecting joblib==1.6.0 (from -r requirements-lock.txt (line 121))
+2026-12-05T16:26:57.0360800Z #11 2.425   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-05T16:26:57.0361179Z #11 2.522 Collecting jsonschema==4.26.0 (from -r requirements-lock.txt (line 123))
+2026-12-05T16:26:57.1382719Z #11 2.530   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+2026-12-05T16:26:57.1383302Z #11 2.555 Collecting jsonschema-specifications==2025.9.1 (from -r requirements-lock.txt (line 125))
+2026-12-05T16:26:57.1383825Z #11 2.562   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2026-12-05T16:26:57.1384291Z #11 2.625 Collecting kiwisolver==1.5.1 (from -r requirements-lock.txt (line 127))
+2026-12-05T16:26:57.3466420Z #11 2.633   Downloading kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+2026-12-05T16:26:57.3467120Z #11 2.653 Collecting markdown-it-py==4.3.0 (from -r requirements-lock.txt (line 129))
+2026-12-05T16:26:57.3467559Z #11 2.660   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-05T16:26:57.3467964Z #11 2.711 Collecting markupsafe==3.0.4 (from -r requirements-lock.txt (line 131))
+2026-12-05T16:26:57.3468528Z #11 2.718   Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+2026-12-05T16:26:57.3469078Z #11 2.833 Collecting matplotlib==3.11.2 (from -r requirements-lock.txt (line 135))
+2026-12-05T16:26:57.4646269Z #11 2.842   Downloading matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+2026-12-05T16:26:57.4647204Z #11 2.844      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.3/80.3 kB 427.5 MB/s eta 0:00:00
+2026-12-05T16:26:57.4647592Z #11 2.878 Collecting mcp==2.3.0 (from -r requirements-lock.txt (line 137))
+2026-12-05T16:26:57.4647996Z #11 2.886   Downloading mcp-2.3.0-py3-none-any.whl.metadata (6.6 kB)
+2026-12-05T16:26:57.4648389Z #11 2.901 Collecting mcp-types==2.3.0 (from -r requirements-lock.txt (line 139))
+2026-12-05T16:26:57.4648766Z #11 2.908   Downloading mcp_types-2.3.0-py3-none-any.whl.metadata (1.9 kB)
+2026-12-05T16:26:57.4649135Z #11 2.921 Collecting mdurl==0.1.2 (from -r requirements-lock.txt (line 141))
+2026-12-05T16:26:57.4649514Z #11 2.929   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-05T16:26:57.4650049Z #11 2.930 Requirement already satisfied: mpmath==1.3.0 in /usr/local/lib/python3.11/site-packages (from -r requirements-lock.txt (line 143)) (1.3.0)
+2026-12-05T16:26:57.4650800Z #11 2.951 Collecting multiprocess==0.70.19 (from -r requirements-lock.txt (line 145))
+2026-12-05T16:26:57.6851627Z #11 2.961   Downloading multiprocess-0.70.19-py311-none-any.whl.metadata (7.5 kB)
+2026-12-05T16:26:57.6852137Z #11 3.012 Collecting narwhals==2.30.0 (from -r requirements-lock.txt (line 147))
+2026-12-05T16:26:57.6852578Z #11 3.019   Downloading narwhals-2.30.0-py3-none-any.whl.metadata (15 kB)
+2026-12-05T16:26:57.6853143Z #11 3.022 Requirement already satisfied: networkx==3.6.1 in /usr/local/lib/python3.11/site-packages (from -r requirements-lock.txt (line 149)) (3.6.1)
+2026-12-05T16:26:57.7835488Z #11 3.270 Collecting numpy==2.4.6 (from -r requirements-lock.txt (line 151))
+2026-12-05T16:26:57.9768767Z #11 3.278   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+2026-12-05T16:26:57.9769427Z #11 3.306 Collecting opentelemetry-api==1.45.3 (from -r requirements-lock.txt (line 162))
+2026-12-05T16:26:57.9769881Z #11 3.313   Downloading opentelemetry_api-1.45.3-py3-none-any.whl.metadata (1.4 kB)
+2026-12-05T16:26:58.0295803Z #11 3.516 Collecting orjson==3.13.0 (from -r requirements-lock.txt (line 166))
+2026-12-05T16:26:58.1489241Z #11 3.524   Downloading orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (42 kB)
+2026-12-05T16:26:58.1491284Z #11 3.525      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.2/42.2 kB 347.4 MB/s eta 0:00:00
+2026-12-05T16:26:58.1492521Z #11 3.529 Requirement already satisfied: packaging==26.4 in /usr/local/lib/python3.11/site-packages (from -r requirements-lock.txt (line 168)) (26.4)
+2026-12-05T16:26:58.1493618Z #11 3.636 Collecting pandas==3.1.2 (from -r requirements-lock.txt (line 177))
+2026-12-05T16:26:58.3068177Z #11 3.643   Downloading pandas-3.1.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)
+2026-12-05T16:26:58.3966192Z #11 3.883 Collecting pillow==13.0.0 (from -r requirements-lock.txt (line 181))
+2026-12-05T16:26:58.5627384Z #11 3.892   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-05T16:26:58.5628246Z #11 3.909 Collecting pluggy==1.7.0 (from -r requirements-lock.txt (line 185))
+2026-12-05T16:26:58.5628826Z #11 3.917   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-05T16:26:58.5629452Z #11 4.049 Collecting protobuf==7.36.2 (from -r requirements-lock.txt (line 189))
+2026-12-05T16:26:58.6705076Z #11 4.057   Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+2026-12-05T16:26:58.6705884Z #11 4.133 Collecting pyarrow==26.0.1 (from -r requirements-lock.txt (line 191))
+2026-12-05T16:26:58.6706471Z #11 4.141   Downloading pyarrow-26.0.1-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (3.0 kB)
+2026-12-05T16:26:58.6706939Z #11 4.157 Collecting pycparser==3.12 (from -r requirements-lock.txt (line 193))
+2026-12-05T16:26:58.7818547Z #11 4.166   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-05T16:26:58.7819470Z #11 4.268 Collecting pydantic==2.14.4 (from -r requirements-lock.txt (line 195))
+2026-12-05T16:26:58.9433957Z #11 4.277   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-05T16:26:58.9434944Z #11 4.280      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 226.1 MB/s eta 0:00:00
+2026-12-05T16:26:59.4799123Z #11 4.967 Collecting pydantic-core==2.50.5 (from -r requirements-lock.txt (line 202))
+2026-12-05T16:26:59.6050252Z #11 4.975   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-12-05T16:26:59.6051090Z #11 4.998 Collecting pydub==0.25.1 (from -r requirements-lock.txt (line 204))
+2026-12-05T16:26:59.6051510Z #11 5.006   Downloading pydub-0.25.1-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-05T16:26:59.6051938Z #11 5.029 Collecting pygments==2.21.0 (from -r requirements-lock.txt (line 206))
+2026-12-05T16:26:59.6052317Z #11 5.037   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-05T16:26:59.6052685Z #11 5.056 Collecting pyjwt==2.15.1 (from -r requirements-lock.txt (line 210))
+2026-12-05T16:26:59.6053047Z #11 5.063   Downloading pyjwt-2.15.1-py3-none-any.whl.metadata (3.5 kB)
+2026-12-05T16:26:59.6053422Z #11 5.092 Collecting pyparsing==3.3.3 (from -r requirements-lock.txt (line 212))
+2026-12-05T16:26:59.7081078Z #11 5.099   Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+2026-12-05T16:26:59.7081733Z #11 5.142 Collecting pytest==9.2.0 (from -r requirements-lock.txt (line 214))
+2026-12-05T16:26:59.7082166Z #11 5.149   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-05T16:26:59.7082705Z #11 5.170 Collecting pytest-cov==7.1.0 (from -r requirements-lock.txt (line 218))
+2026-12-05T16:26:59.7083279Z #11 5.177   Downloading pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+2026-12-05T16:26:59.7083904Z #11 5.195 Collecting python-dateutil==4.0.0 (from -r requirements-lock.txt (line 220))
+2026-12-05T16:26:59.9387301Z #11 5.202   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-05T16:26:59.9387979Z #11 5.221 Collecting python-multipart==0.0.34 (from -r requirements-lock.txt (line 224))
+2026-12-05T16:26:59.9388551Z #11 5.229   Downloading python_multipart-0.0.34-py3-none-any.whl.metadata (6.3 kB)
+2026-12-05T16:26:59.9389467Z #11 5.266 Collecting pytz==2026.6 (from -r requirements-lock.txt (line 228))
+2026-12-05T16:26:59.9389950Z #11 5.275   Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+2026-12-05T16:26:59.9773989Z #11 5.464 Collecting pyyaml==6.0.4 (from -r requirements-lock.txt (line 230))
+2026-12-05T16:27:00.1718494Z #11 5.472   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-12-05T16:27:00.1719583Z #11 5.500 Collecting referencing==0.37.0 (from -r requirements-lock.txt (line 237))
+2026-12-05T16:27:00.1720012Z #11 5.508   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-05T16:27:00.3809411Z #11 5.868 Collecting regex==2026.11.30 (from -r requirements-lock.txt (line 241))
+2026-12-05T16:27:00.5995889Z #11 5.878   Downloading regex-2026.11.30-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-12-05T16:27:00.5996822Z #11 5.879      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 40.6/40.6 kB 327.3 MB/s eta 0:00:00
+2026-12-05T16:27:00.5997243Z #11 5.928 Collecting rich==15.0.0 (from -r requirements-lock.txt (line 243))
+2026-12-05T16:27:00.5997615Z #11 5.936   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-05T16:27:00.6671220Z #11 6.154 Collecting rpds-py==2026.9.1 (from -r requirements-lock.txt (line 245))
+2026-12-05T16:27:00.8251224Z #11 6.161   Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+2026-12-05T16:27:01.1650091Z #11 6.652 Collecting ruff==0.17.6 (from -r requirements-lock.txt (line 249))
+2026-12-05T16:27:01.2973800Z #11 6.660   Downloading ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)
+2026-12-05T16:27:01.2974621Z #11 6.678 Collecting safehttpx==0.1.7 (from -r requirements-lock.txt (line 251))
+2026-12-05T16:27:01.2975254Z #11 6.685   Downloading safehttpx-0.1.7-py3-none-any.whl.metadata (4.2 kB)
+2026-12-05T16:27:01.2975795Z #11 6.784 Collecting safetensors==0.8.0 (from -r requirements-lock.txt (line 253))
+2026-12-05T16:27:01.4953945Z #11 6.792   Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+2026-12-05T16:27:01.4954837Z #11 6.866 Collecting scikit-learn==1.9.1 (from -r requirements-lock.txt (line 255))
+2026-12-05T16:27:01.4955677Z #11 6.875   Downloading scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.3 kB)
+2026-12-05T16:27:01.4956512Z #11 6.982 Collecting scipy==1.17.1 (from -r requirements-lock.txt (line 257))
+2026-12-05T16:27:01.5959673Z #11 6.990   Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+2026-12-05T16:27:01.5961055Z #11 6.991      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.1/62.1 kB 398.6 MB/s eta 0:00:00
+2026-12-05T16:27:01.5961699Z #11 7.017 Collecting semantic-version==2.10.0 (from -r requirements-lock.txt (line 261))
+2026-12-05T16:27:01.5962368Z #11 7.025   Downloading semantic_version-2.10.0-py2.py3-none-any.whl.metadata (9.7 kB)
+2026-12-05T16:27:01.5963397Z #11 7.069 Collecting sentencepiece==0.2.3 (from -r requirements-lock.txt (line 263))
+2026-12-05T16:27:01.5964201Z #11 7.083   Downloading sentencepiece-0.2.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (34 kB)
+2026-12-05T16:27:01.7173265Z #11 7.204 Collecting setuptools==84.2.1 (from -r requirements-lock.txt (line 265))
+2026-12-05T16:27:01.8209609Z #11 7.212   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-05T16:27:01.8211455Z #11 7.231 Collecting shellingham==1.5.4 (from -r requirements-lock.txt (line 267))
+2026-12-05T16:27:01.8212279Z #11 7.239   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-05T16:27:01.8213165Z #11 7.265 Collecting sse-starlette==3.7.1 (from -r requirements-lock.txt (line 269))
+2026-12-05T16:27:01.8213851Z #11 7.272   Downloading sse_starlette-3.7.1-py3-none-any.whl.metadata (15 kB)
+2026-12-05T16:27:01.8214482Z #11 7.308 Collecting starlette==1.10.0 (from -r requirements-lock.txt (line 271))
+2026-12-05T16:27:01.9771443Z #11 7.315   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+2026-12-05T16:27:01.9772410Z #11 7.317 Requirement already satisfied: sympy==1.14.0 in /usr/local/lib/python3.11/site-packages (from -r requirements-lock.txt (line 277)) (1.14.0)
+2026-12-05T16:27:01.9773226Z #11 7.334 Collecting threadpoolctl==3.8.0 (from -r requirements-lock.txt (line 279))
+2026-12-05T16:27:01.9773692Z #11 7.343   Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+2026-12-05T16:27:01.9774108Z #11 7.464 Collecting tokenizers==0.23.3 (from -r requirements-lock.txt (line 281))
+2026-12-05T16:27:02.1241205Z #11 7.472   Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.8 kB)
+2026-12-05T16:27:02.1241802Z #11 7.499 Collecting tomlkit==0.14.0 (from -r requirements-lock.txt (line 283))
+2026-12-05T16:27:02.1242198Z #11 7.506   Downloading tomlkit-0.14.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-05T16:27:02.1243094Z #11 7.509 Requirement already satisfied: torch==2.15.0 in /usr/local/lib/python3.11/site-packages (from -r requirements-lock.txt (line 285)) (2.15.0+cpu)
+2026-12-05T16:27:02.1243837Z #11 7.548 Collecting tqdm==4.70.1 (from -r requirements-lock.txt (line 287))
+2026-12-05T16:27:02.1244381Z #11 7.555   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-05T16:27:02.1245238Z #11 7.557      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.4/57.4 kB 374.1 MB/s eta 0:00:00
+2026-12-05T16:27:02.1245746Z #11 7.611 Collecting transformers==5.24.1 (from -r requirements-lock.txt (line 292))
+2026-12-05T16:27:02.2340289Z #11 7.618   Downloading transformers-5.24.1-py3-none-any.whl.metadata (31 kB)
+2026-12-05T16:27:02.2341330Z #11 7.636 Collecting truststore==0.10.5 (from -r requirements-lock.txt (line 294))
+2026-12-05T16:27:02.2342106Z #11 7.644   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+2026-12-05T16:27:02.2342742Z #11 7.672 Collecting typer==0.29.3 (from -r requirements-lock.txt (line 298))
+2026-12-05T16:27:02.2343212Z #11 7.680   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-05T16:27:02.2343791Z #11 7.682 Requirement already satisfied: typing-extensions==4.16.0 in /usr/local/lib/python3.11/site-packages (from -r requirements-lock.txt (line 303)) (4.16.0)
+2026-12-05T16:27:02.2344400Z #11 7.695 Collecting typing-inspection==0.4.5 (from -r requirements-lock.txt (line 320))
+2026-12-05T16:27:02.2344862Z #11 7.703   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-05T16:27:02.2345277Z #11 7.721 Collecting tzdata==2026.6 (from -r requirements-lock.txt (line 325))
+2026-12-05T16:27:02.4322293Z #11 7.728   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-05T16:27:02.4323845Z #11 7.760 Collecting uvicorn==0.55.0 (from -r requirements-lock.txt (line 327))
+2026-12-05T16:27:02.4325095Z #11 7.768   Downloading uvicorn-0.55.0-py3-none-any.whl.metadata (6.8 kB)
+2026-12-05T16:27:02.7380058Z #11 8.225 Collecting xxhash==4.1.0 (from -r requirements-lock.txt (line 331))
+2026-12-05T16:27:02.8963360Z #11 8.232   Downloading xxhash-4.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (18 kB)
+2026-12-05T16:27:04.2681363Z #11 9.755 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-05T16:27:04.3700206Z #11 9.762 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-05T16:27:04.3701090Z #11 9.769 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-05T16:27:04.3702730Z #11 9.771    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 424.3 MB/s eta 0:00:00
+2026-12-05T16:27:04.3703406Z #11 9.779 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-05T16:27:04.3704153Z #11 9.780    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 67.5/67.5 kB 423.5 MB/s eta 0:00:00
+2026-12-05T16:27:04.3704819Z #11 9.787 Downloading brotli-1.2.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+2026-12-05T16:27:04.3705416Z #11 9.801    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 114.4 MB/s eta 0:00:00
+2026-12-05T16:27:04.3705826Z #11 9.808 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-05T16:27:04.3706224Z #11 9.809    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 kB 431.2 MB/s eta 0:00:00
+2026-12-05T16:27:04.3706638Z #11 9.817 Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-05T16:27:04.3707100Z #11 9.819    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 217.8/217.8 kB 471.6 MB/s eta 0:00:00
+2026-12-05T16:27:04.3707436Z #11 9.827 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-05T16:27:04.3707800Z #11 9.829    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 465.9 MB/s eta 0:00:00
+2026-12-05T16:27:04.3708129Z #11 9.836 Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-05T16:27:04.3708546Z #11 9.845 Downloading contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (355 kB)
+2026-12-05T16:27:04.3709030Z #11 9.849    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 355.2/355.2 kB 117.6 MB/s eta 0:00:00
+2026-12-05T16:27:04.3709623Z #11 9.857 Downloading coverage-7.18.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (265 kB)
+2026-12-05T16:27:04.5008151Z #11 9.859    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 265.3/265.3 kB 422.2 MB/s eta 0:00:00
+2026-12-05T16:27:04.5008909Z #11 9.866 Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-05T16:27:04.5009663Z #11 9.880    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 391.8 MB/s eta 0:00:00
+2026-12-05T16:27:04.5010182Z #11 9.887 Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+2026-12-05T16:27:04.5010859Z #11 9.895 Downloading datasets-5.2.0-py3-none-any.whl (608 kB)
+2026-12-05T16:27:04.5011462Z #11 9.905    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 608.3/608.3 kB 66.6 MB/s eta 0:00:00
+2026-12-05T16:27:04.5011948Z #11 9.913 Downloading dill-0.4.1-py3-none-any.whl (120 kB)
+2026-12-05T16:27:04.5012518Z #11 9.914    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 120.0/120.0 kB 471.2 MB/s eta 0:00:00
+2026-12-05T16:27:04.5013027Z #11 9.922 Downloading fastapi-0.165.0-py3-none-any.whl (159 kB)
+2026-12-05T16:27:04.5013431Z #11 9.923    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 159.5/159.5 kB 471.6 MB/s eta 0:00:00
+2026-12-05T16:27:04.5013747Z #11 9.933 Downloading filelock-4.3.2-py3-none-any.whl (244 kB)
+2026-12-05T16:27:04.5014118Z #11 9.936    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 244.9/244.9 kB 114.5 MB/s eta 0:00:00
+2026-12-05T16:27:04.5014835Z #11 9.944 Downloading fonttools-4.69.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.8 MB)
+2026-12-05T16:27:04.6586418Z #11 9.987    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.8/6.8 MB 159.6 MB/s eta 0:00:00
+2026-12-05T16:27:04.6586853Z #11 9.995 Downloading gradio-6.32.0-py3-none-any.whl (31.4 MB)
+2026-12-05T16:27:04.8307238Z #11 10.21    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 31.4/31.4 MB 157.3 MB/s eta 0:00:00
+2026-12-05T16:27:04.8307920Z #11 10.22 Downloading gradio_client-2.7.2-py3-none-any.whl (64 kB)
+2026-12-05T16:27:04.8308694Z #11 10.22    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 64.5/64.5 kB 429.1 MB/s eta 0:00:00
+2026-12-05T16:27:04.8309032Z #11 10.23 Downloading groovy-0.1.2-py3-none-any.whl (14 kB)
+2026-12-05T16:27:04.8309323Z #11 10.24 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-05T16:27:04.8309612Z #11 10.24 Downloading hf_gradio-0.4.1-py3-none-any.whl (4.5 kB)
+2026-12-05T16:27:04.8310013Z #11 10.25 Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-12-05T16:27:04.8310739Z #11 10.26    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 498.7 MB/s eta 0:00:00
+2026-12-05T16:27:04.8311146Z #11 10.27 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-05T16:27:04.8311525Z #11 10.27    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 397.1 MB/s eta 0:00:00
+2026-12-05T16:27:04.8311843Z #11 10.28 Downloading httpcore2-2.17.0-py3-none-any.whl (86 kB)
+2026-12-05T16:27:04.8312428Z #11 10.28    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 86.1/86.1 kB 465.1 MB/s eta 0:00:00
+2026-12-05T16:27:04.8312855Z #11 10.29 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-05T16:27:04.8313214Z #11 10.29    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 458.0 MB/s eta 0:00:00
+2026-12-05T16:27:04.8313518Z #11 10.30 Downloading httpx2-2.17.0-py3-none-any.whl (100 kB)
+2026-12-05T16:27:04.8313878Z #11 10.30    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.3/100.3 kB 423.6 MB/s eta 0:00:00
+2026-12-05T16:27:04.8314240Z #11 10.30 Downloading huggingface_hub-2.5.0-py3-none-any.whl (863 kB)
+2026-12-05T16:27:04.8314631Z #11 10.31    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 863.6/863.6 kB 229.5 MB/s eta 0:00:00
+2026-12-05T16:27:04.8314937Z #11 10.32 Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-05T16:27:04.9563276Z #11 10.32    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.6/69.6 kB 373.7 MB/s eta 0:00:00
+2026-12-05T16:27:04.9564183Z #11 10.33 Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-05T16:27:04.9564895Z #11 10.33 Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-05T16:27:04.9565443Z #11 10.34    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 306.1/306.1 kB 517.1 MB/s eta 0:00:00
+2026-12-05T16:27:04.9565812Z #11 10.34 Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+2026-12-05T16:27:04.9566214Z #11 10.34    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 90.6/90.6 kB 419.4 MB/s eta 0:00:00
+2026-12-05T16:27:04.9566597Z #11 10.35 Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2026-12-05T16:27:04.9567347Z #11 10.36 Downloading kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+2026-12-05T16:27:04.9567853Z #11 10.37    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 204.0 MB/s eta 0:00:00
+2026-12-05T16:27:04.9568184Z #11 10.38 Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-05T16:27:04.9568569Z #11 10.38    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 97.0/97.0 kB 474.4 MB/s eta 0:00:00
+2026-12-05T16:27:04.9569041Z #11 10.38 Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+2026-12-05T16:27:04.9569757Z #11 10.39 Downloading matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+2026-12-05T16:27:05.0614717Z #11 10.44    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 200.0 MB/s eta 0:00:00
+2026-12-05T16:27:05.0615619Z #11 10.45 Downloading mcp-2.3.0-py3-none-any.whl (368 kB)
+2026-12-05T16:27:05.0616451Z #11 10.45    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 368.7/368.7 kB 503.8 MB/s eta 0:00:00
+2026-12-05T16:27:05.0616867Z #11 10.46 Downloading mcp_types-2.3.0-py3-none-any.whl (69 kB)
+2026-12-05T16:27:05.0617272Z #11 10.46    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.1/69.1 kB 438.9 MB/s eta 0:00:00
+2026-12-05T16:27:05.0617593Z #11 10.47 Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-05T16:27:05.0617917Z #11 10.48 Downloading multiprocess-0.70.19-py311-none-any.whl (144 kB)
+2026-12-05T16:27:05.0618317Z #11 10.48    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.5/144.5 kB 339.1 MB/s eta 0:00:00
+2026-12-05T16:27:05.0618662Z #11 10.49 Downloading narwhals-2.30.0-py3-none-any.whl (510 kB)
+2026-12-05T16:27:05.0619030Z #11 10.49    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 510.2/510.2 kB 512.5 MB/s eta 0:00:00
+2026-12-05T16:27:05.0619551Z #11 10.49 Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+2026-12-05T16:27:05.0620044Z #11 10.53    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 504.0 MB/s eta 0:00:00
+2026-12-05T16:27:05.0620683Z #11 10.54 Downloading opentelemetry_api-1.45.3-py3-none-any.whl (60 kB)
+2026-12-05T16:27:05.0621284Z #11 10.54    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 60.3/60.3 kB 414.1 MB/s eta 0:00:00
+2026-12-05T16:27:05.0621683Z #11 10.55 Downloading orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (130 kB)
+2026-12-05T16:27:05.2956818Z #11 10.55    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 130.5/130.5 kB 445.0 MB/s eta 0:00:00
+2026-12-05T16:27:05.2957695Z #11 10.56 Downloading pandas-3.1.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.4 MB)
+2026-12-05T16:27:05.2958490Z #11 10.58    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.4/12.4 MB 514.3 MB/s eta 0:00:00
+2026-12-05T16:27:05.2959130Z #11 10.59 Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-05T16:27:05.2959901Z #11 10.61    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 391.5 MB/s eta 0:00:00
+2026-12-05T16:27:05.2960378Z #11 10.62 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-05T16:27:05.2961153Z #11 10.63 Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+2026-12-05T16:27:05.2961804Z #11 10.63    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 343.2/343.2 kB 445.8 MB/s eta 0:00:00
+2026-12-05T16:27:05.2962352Z #11 10.64 Downloading pyarrow-26.0.1-cp311-cp311-manylinux_2_28_x86_64.whl (55.0 MB)
+2026-12-05T16:27:05.3958899Z #11 10.78    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 55.0/55.0 MB 459.5 MB/s eta 0:00:00
+2026-12-05T16:27:05.3959887Z #11 10.79 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-05T16:27:05.3960376Z #11 10.79    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.6/62.6 kB 417.2 MB/s eta 0:00:00
+2026-12-05T16:27:05.3960893Z #11 10.80 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-05T16:27:05.3961298Z #11 10.80    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 499.5 MB/s eta 0:00:00
+2026-12-05T16:27:05.3961752Z #11 10.81 Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-12-05T16:27:05.3962430Z #11 10.82    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 510.0 MB/s eta 0:00:00
+2026-12-05T16:27:05.3962766Z #11 10.83 Downloading pydub-0.25.1-py2.py3-none-any.whl (32 kB)
+2026-12-05T16:27:05.3963073Z #11 10.83 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-05T16:27:05.3963441Z #11 10.84    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 471.8 MB/s eta 0:00:00
+2026-12-05T16:27:05.3963767Z #11 10.84 Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+2026-12-05T16:27:05.3964066Z #11 10.85 Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+2026-12-05T16:27:05.3964440Z #11 10.86    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.4/126.4 kB 500.0 MB/s eta 0:00:00
+2026-12-05T16:27:05.3964775Z #11 10.86 Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-05T16:27:05.3965137Z #11 10.87    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 411.8/411.8 kB 486.4 MB/s eta 0:00:00
+2026-12-05T16:27:05.3965466Z #11 10.87 Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+2026-12-05T16:27:05.3965784Z #11 10.88 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-05T16:27:05.5069353Z #11 10.88    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 92.9/92.9 kB 473.5 MB/s eta 0:00:00
+2026-12-05T16:27:05.5070184Z #11 10.89 Downloading python_multipart-0.0.34-py3-none-any.whl (32 kB)
+2026-12-05T16:27:05.5070924Z #11 10.90 Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+2026-12-05T16:27:05.5071656Z #11 10.90    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 506.3/506.3 kB 512.1 MB/s eta 0:00:00
+2026-12-05T16:27:05.5072402Z #11 10.91 Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-12-05T16:27:05.5073284Z #11 10.91    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 443.5 MB/s eta 0:00:00
+2026-12-05T16:27:05.5073795Z #11 10.92 Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+2026-12-05T16:27:05.5074543Z #11 10.93 Downloading regex-2026.11.30-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (813 kB)
+2026-12-05T16:27:05.5075390Z #11 10.94    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 813.5/813.5 kB 281.5 MB/s eta 0:00:00
+2026-12-05T16:27:05.5075830Z #11 10.94 Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-05T16:27:05.5076205Z #11 10.95    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 310.7/310.7 kB 325.0 MB/s eta 0:00:00
+2026-12-05T16:27:05.5076621Z #11 10.95 Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (375 kB)
+2026-12-05T16:27:05.5077424Z #11 10.96    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 375.4/375.4 kB 508.4 MB/s eta 0:00:00
+2026-12-05T16:27:05.5077834Z #11 10.96 Downloading ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (10.6 MB)
+2026-12-05T16:27:05.6643266Z #11 10.99    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.6/10.6 MB 356.3 MB/s eta 0:00:00
+2026-12-05T16:27:05.6643731Z #11 11.00 Downloading safehttpx-0.1.7-py3-none-any.whl (9.0 kB)
+2026-12-05T16:27:05.6644454Z #11 11.01 Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+2026-12-05T16:27:05.6644988Z #11 11.01    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 516.0/516.0 kB 486.8 MB/s eta 0:00:00
+2026-12-05T16:27:05.6645435Z #11 11.02 Downloading scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (9.3 MB)
+2026-12-05T16:27:05.6645925Z #11 11.05    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.3/9.3 MB 374.4 MB/s eta 0:00:00
+2026-12-05T16:27:05.6646370Z #11 11.05 Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+2026-12-05T16:27:05.7646540Z #11 11.15    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 419.1 MB/s eta 0:00:00
+2026-12-05T16:27:05.7647247Z #11 11.16 Downloading semantic_version-2.10.0-py2.py3-none-any.whl (15 kB)
+2026-12-05T16:27:05.7648018Z #11 11.17 Downloading sentencepiece-0.2.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.7 MB)
+2026-12-05T16:27:05.7648938Z #11 11.18    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 354.9 MB/s eta 0:00:00
+2026-12-05T16:27:05.7649479Z #11 11.19 Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-05T16:27:05.7650094Z #11 11.19    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 480.0 MB/s eta 0:00:00
+2026-12-05T16:27:05.7650870Z #11 11.20 Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-05T16:27:05.7651393Z #11 11.21 Downloading sse_starlette-3.7.1-py3-none-any.whl (18 kB)
+2026-12-05T16:27:05.7651910Z #11 11.21 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+2026-12-05T16:27:05.7652552Z #11 11.22    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.6/80.6 kB 451.5 MB/s eta 0:00:00
+2026-12-05T16:27:05.7652896Z #11 11.23 Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+2026-12-05T16:27:05.7653319Z #11 11.23 Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+2026-12-05T16:27:05.7653836Z #11 11.24    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 360.7 MB/s eta 0:00:00
+2026-12-05T16:27:05.7654157Z #11 11.25 Downloading tomlkit-0.14.0-py3-none-any.whl (39 kB)
+2026-12-05T16:27:05.8717627Z #11 11.26 Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-05T16:27:05.8718572Z #11 11.26    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.2/80.2 kB 464.1 MB/s eta 0:00:00
+2026-12-05T16:27:05.8719020Z #11 11.27 Downloading transformers-5.24.1-py3-none-any.whl (13.6 MB)
+2026-12-05T16:27:05.8719632Z #11 11.34    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.6/13.6 MB 186.0 MB/s eta 0:00:00
+2026-12-05T16:27:05.8720640Z #11 11.35 Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+2026-12-05T16:27:05.8721142Z #11 11.36 Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-05T16:27:06.0609383Z #11 11.36    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 121.1/121.1 kB 370.5 MB/s eta 0:00:00
+2026-12-05T16:27:06.0609857Z #11 11.37 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-05T16:27:06.0610808Z #11 11.37 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-05T16:27:06.0611219Z #11 11.38    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 348.2/348.2 kB 520.3 MB/s eta 0:00:00
+2026-12-05T16:27:06.0611547Z #11 11.39 Downloading uvicorn-0.55.0-py3-none-any.whl (87 kB)
+2026-12-05T16:27:06.0611923Z #11 11.39    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 87.5/87.5 kB 452.5 MB/s eta 0:00:00
+2026-12-05T16:27:06.0612418Z #11 11.39 Downloading xxhash-4.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (471 kB)
+2026-12-05T16:27:06.0612970Z #11 11.40    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 471.4/471.4 kB 495.1 MB/s eta 0:00:00
+2026-12-05T16:27:06.8130870Z #11 12.30 Installing collected packages: pytz, pydub, brotli, xxhash, tzdata, typing-inspection, truststore, tqdm, tomlkit, threadpoolctl, shellingham, setuptools, sentencepiece, semantic-version, safetensors, ruff, rpds-py, regex, pyyaml, python-multipart, pyparsing, pyjwt, pygments, pydantic-core, pycparser, pyarrow, protobuf, pluggy, pillow, orjson, opentelemetry-api, numpy, narwhals, mdurl, markupsafe, kiwisolver, iniconfig, idna, hf-xet, h11, groovy, fonttools, filelock, dill, cycler, coverage, cloudpickle, click, certifi, attrs, annotated-types, annotated-doc, uvicorn, scipy, referencing, python-dateutil, pytest, pydantic, multiprocess, markdown-it-py, joblib, httpcore2, httpcore, contourpy, cffi, anyio, starlette, scikit-learn, rich, pytest-cov, pandas, mcp-types, matplotlib, jsonschema-specifications, httpx2, httpx, cryptography, typer, sse-starlette, safehttpx, jsonschema, huggingface-hub, fastapi, tokenizers, mcp, gradio-client, datasets, transformers, hf-gradio, gradio
+2026-12-05T16:27:07.1170596Z #11 12.60   Attempting uninstall: setuptools
+2026-12-05T16:27:07.2936236Z #11 12.61     Found existing installation: setuptools 79.0.1
+2026-12-05T16:27:07.2936713Z #11 12.63     Uninstalling setuptools-79.0.1:
+2026-12-05T16:27:07.2936999Z #11 12.78       Successfully uninstalled setuptools-79.0.1
+2026-12-05T16:27:11.4856275Z #11 16.97   Attempting uninstall: markupsafe
+2026-12-05T16:27:11.6526486Z #11 16.98     Found existing installation: MarkupSafe 3.0.3
+2026-12-05T16:27:11.6526866Z #11 16.99     Uninstalling MarkupSafe-3.0.3:
+2026-12-05T16:27:11.6527144Z #11 16.99       Successfully uninstalled MarkupSafe-3.0.3
+2026-12-05T16:27:12.3228814Z #11 17.81   Attempting uninstall: filelock
+2026-12-05T16:27:12.4965944Z #11 17.82     Found existing installation: filelock 4.2.4
+2026-12-05T16:27:12.4966277Z #11 17.82     Uninstalling filelock-4.2.4:
+2026-12-05T16:27:12.4966806Z #11 17.83       Successfully uninstalled filelock-4.2.4
+2026-12-05T16:27:31.7474076Z #11 37.23 Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 brotli-1.2.1 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 cloudpickle-3.1.3 contourpy-1.3.3 coverage-7.18.0 cryptography-50.0.2 cycler-0.12.1 datasets-5.2.0 dill-0.4.1 fastapi-0.165.0 filelock-4.3.2 fonttools-4.69.1 gradio-6.32.0 gradio-client-2.7.2 groovy-0.1.2 h11-0.16.0 hf-gradio-0.4.1 hf-xet-1.8.0 httpcore-1.0.9 httpcore2-2.17.0 httpx-0.29.0 httpx2-2.17.0 huggingface-hub-2.5.0 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 kiwisolver-1.5.1 markdown-it-py-4.3.0 markupsafe-3.0.4 matplotlib-3.11.2 mcp-2.3.0 mcp-types-2.3.0 mdurl-0.1.2 multiprocess-0.70.19 narwhals-2.30.0 numpy-2.4.6 opentelemetry-api-1.45.3 orjson-3.13.0 pandas-3.1.2 pillow-13.0.0 pluggy-1.7.0 protobuf-7.36.2 pyarrow-26.0.1 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydub-0.25.1 pygments-2.21.0 pyjwt-2.15.1 pyparsing-3.3.3 pytest-9.2.0 pytest-cov-7.1.0 python-dateutil-4.0.0 python-multipart-0.0.34 pytz-2026.6 pyyaml-6.0.4 referencing-0.37.0 regex-2026.11.30 rich-15.0.0 rpds-py-2026.9.1 ruff-0.17.6 safehttpx-0.1.7 safetensors-0.8.0 scikit-learn-1.9.1 scipy-1.17.1 semantic-version-2.10.0 sentencepiece-0.2.3 setuptools-84.2.1 shellingham-1.5.4 sse-starlette-3.7.1 starlette-1.10.0 threadpoolctl-3.8.0 tokenizers-0.23.3 tomlkit-0.14.0 tqdm-4.70.1 transformers-5.24.1 truststore-0.10.5 typer-0.29.3 typing-inspection-0.4.5 tzdata-2026.6 uvicorn-0.55.0 xxhash-4.1.0
+2026-12-05T16:27:31.9786054Z #11 37.23 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+2026-12-05T16:27:31.9787100Z #11 37.31 
+2026-12-05T16:27:31.9787387Z #11 37.31 [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-05T16:27:31.9787798Z #11 37.31 [notice] To update, run: pip install --upgrade pip
+2026-12-05T16:27:38.7743122Z #11 DONE 44.3s
+2026-12-05T16:27:38.9250964Z 
+2026-12-05T16:27:38.9251489Z #12 [ 7/18] COPY pyproject.toml README.md LICENSE ./
+2026-12-05T16:27:38.9908852Z #12 DONE 0.2s
+2026-12-05T16:27:39.1549087Z 
+2026-12-05T16:27:39.1549552Z #13 [ 8/18] COPY src ./src
+2026-12-05T16:27:39.1549817Z #13 DONE 0.0s
+2026-12-05T16:27:39.1549925Z 
+2026-12-05T16:27:39.1550040Z #14 [ 9/18] RUN pip install --no-deps -e .
+2026-12-05T16:27:39.4342363Z #14 0.430 Obtaining file:///app
+2026-12-05T16:27:39.5863810Z #14 0.432   Installing build dependencies: started
+2026-12-05T16:27:40.9911690Z #14 1.987   Installing build dependencies: finished with status 'done'
+2026-12-05T16:27:41.1121662Z #14 1.987   Checking if build backend supports build_editable: started
+2026-12-05T16:27:41.1122156Z #14 2.108   Checking if build backend supports build_editable: finished with status 'done'
+2026-12-05T16:27:41.2577973Z #14 2.108   Getting requirements to build editable: started
+2026-12-05T16:27:41.2578440Z #14 2.253   Getting requirements to build editable: finished with status 'done'
+2026-12-05T16:27:41.3992752Z #14 2.254   Preparing editable metadata (pyproject.toml): started
+2026-12-05T16:27:41.3993370Z #14 2.395   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-05T16:27:41.5818852Z #14 2.426 Building wheels for collected packages: claimguard
+2026-12-05T16:27:41.5819464Z #14 2.427   Building editable for claimguard (pyproject.toml): started
+2026-12-05T16:27:41.5875491Z #14 2.583   Building editable for claimguard (pyproject.toml): finished with status 'done'
+2026-12-05T16:27:41.7563739Z #14 2.584   Created wheel for claimguard: filename=claimguard-0.1.0-0.editable-py3-none-any.whl size=2153 sha256=6ed7f5e80340c43543838deb7948d08fb9141b3f01964d3db33e904e175a6880
+2026-12-05T16:27:41.7564620Z #14 2.584   Stored in directory: /tmp/pip-ephem-wheel-cache-43emafm5/wheels/57/0f/98/bb57b2b57b95807699b822a35c022f139d38a02c27922f27ce
+2026-12-05T16:27:41.7565510Z #14 2.586 Successfully built claimguard
+2026-12-05T16:27:41.7565765Z #14 2.586 Installing collected packages: claimguard
+2026-12-05T16:27:41.7566029Z #14 2.666 Successfully installed claimguard-0.1.0
+2026-12-05T16:27:41.7566736Z #14 2.666 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+2026-12-05T16:27:41.7567924Z #14 2.752 
+2026-12-05T16:27:41.7568217Z #14 2.752 [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-05T16:27:41.7568808Z #14 2.752 [notice] To update, run: pip install --upgrade pip
+2026-12-05T16:27:41.8807034Z #14 DONE 2.8s
+2026-12-05T16:27:41.8810896Z 
+2026-12-05T16:27:41.8811254Z #15 [10/18] COPY configs ./configs
+2026-12-05T16:27:41.8813266Z #15 DONE 0.0s
+2026-12-05T16:27:42.0881764Z 
+2026-12-05T16:27:42.0883290Z #16 [11/18] COPY data/sample ./data/sample
+2026-12-05T16:27:42.0883791Z #16 DONE 0.0s
+2026-12-05T16:27:42.0884135Z 
+2026-12-05T16:27:42.0884396Z #17 [12/18] COPY data/french_bank ./data/french_bank
+2026-12-05T16:27:42.0884841Z #17 DONE 0.0s
+2026-12-05T16:27:42.0885076Z 
+2026-12-05T16:27:42.0885312Z #18 [13/18] COPY data/scripts ./data/scripts
+2026-12-05T16:27:42.0885744Z #18 DONE 0.0s
+2026-12-05T16:27:42.0885982Z 
+2026-12-05T16:27:42.0886196Z #19 [14/18] COPY models ./models
+2026-12-05T16:27:42.0886567Z #19 DONE 0.0s
+2026-12-05T16:27:42.0886809Z 
+2026-12-05T16:27:42.0887044Z #20 [15/18] COPY scripts ./scripts
+2026-12-05T16:27:42.0887419Z #20 DONE 0.0s
+2026-12-05T16:27:42.0887701Z 
+2026-12-05T16:27:42.0887917Z #21 [16/18] COPY app.py ./
+2026-12-05T16:27:42.0888272Z #21 DONE 0.0s
+2026-12-05T16:27:42.0888504Z 
+2026-12-05T16:27:42.0888932Z #22 [17/18] RUN python data/scripts/preprocess.py --raw data/sample --out data/processed/sample
+2026-12-05T16:27:42.3181204Z #22 0.213 train {'n_claims': 13, 'labels': {'SUPPORTED': 6, 'REFUTED': 4, 'NEI': 3}, 'avg_claim_tokens': 9.5, 'avg_evidence_docs': 1.0}
+2026-12-05T16:27:42.3182225Z #22 0.214 dev {'n_claims': 3, 'labels': {'SUPPORTED': 1, 'REFUTED': 1, 'NEI': 1}, 'avg_claim_tokens': 7.3, 'avg_evidence_docs': 1.0}
+2026-12-05T16:27:42.3182880Z #22 0.214 test {'n_claims': 8, 'labels': {'SUPPORTED': 4, 'REFUTED': 2, 'NEI': 2}, 'avg_claim_tokens': 9.9, 'avg_evidence_docs': 1.0}
+2026-12-05T16:27:42.3183356Z #22 0.214 corpus {'n_documents': 12, 'avg_sentences_per_doc': 3.0}
+2026-12-05T16:27:42.3183622Z #22 DONE 0.2s
+2026-12-05T16:27:42.3183738Z 
+2026-12-05T16:27:42.3184948Z #23 [18/18] RUN if [ "1" = "1" ]; then       python data/scripts/download.py &&       python data/scripts/preprocess.py --raw data/raw/scifact --out data/processed/scifact &&       python scripts/download_weights.py &&       python -c "from claimguard.pipeline import build_pipeline; from claimguard.utils import load_config; p = build_pipeline(load_config('configs/config.yaml')); print(p.verify_claim('Statins reduce LDL cholesterol.').decision)" ;     fi &&     mkdir -p logs /app/.cache && chown -R app:app /app
+2026-12-05T16:27:42.3394551Z #23 0.172 downloading https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz
+2026-12-05T16:27:43.2639643Z #23 1.097 SciFact verified: ['claims_dev.jsonl', 'claims_test.jsonl', 'claims_train.jsonl', 'corpus.jsonl']
+2026-12-05T16:27:43.4143811Z #23 1.097 downloading https://raw.githubusercontent.com/tdiggelm/climate-fever-dataset/main/dataset/climate-fever.jsonl
+2026-12-05T16:27:43.5977230Z #23 1.430 train {'n_claims': 687, 'labels': {'SUPPORTED': 282, 'REFUTED': 147, 'NEI': 258}, 'avg_claim_tokens': 12.8, 'avg_evidence_docs': 1.11}
+2026-12-05T16:27:43.5978483Z #23 1.430 dev {'n_claims': 122, 'labels': {'NEI': 46, 'SUPPORTED': 50, 'REFUTED': 26}, 'avg_claim_tokens': 12.9, 'avg_evidence_docs': 1.16}
+2026-12-05T16:27:43.5979544Z #23 1.430 test {'n_claims': 300, 'labels': {'NEI': 112, 'SUPPORTED': 124, 'REFUTED': 64}, 'avg_claim_tokens': 13.0, 'avg_evidence_docs': 1.11}
+2026-12-05T16:27:43.5980070Z #23 1.430 corpus {'n_documents': 5183, 'avg_sentences_per_doc': 8.9}
+2026-12-05T16:27:43.9463259Z #23 1.779 
+2026-12-05T16:27:44.0506098Z Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-05T16:27:44.0507373Z #23 1.883 
+2026-12-05T16:27:44.1904703Z Fetching 6 files:  33%|███▎      | 2/6 [00:00<00:00, 19.21it/s]
+2026-12-05T16:27:50.0308993Z Fetching 6 files:  83%|████████▎ | 5/6 [00:00<00:00, 20.68it/s]
+2026-12-05T16:27:50.0309968Z Fetching 6 files: 100%|██████████| 6/6 [00:06<00:00,  1.01s/it]
+2026-12-05T16:27:50.4749599Z #23 8.308 verifier downloaded to models/verifier (sha256 4a85b1f04d15, checked)
+2026-12-05T16:27:54.5732688Z #23 12.41 
+2026-12-05T16:27:54.7537754Z Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]
+2026-12-05T16:27:54.7538643Z Loading weights: 100%|██████████| 202/202 [00:00<00:00, 6812.49it/s]
+2026-12-05T16:27:55.1932719Z #23 13.03 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-05T16:27:56.6805367Z #23 14.51 
+2026-12-05T16:27:56.8468511Z Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+2026-12-05T16:27:56.8469422Z Loading weights: 100%|██████████| 105/105 [00:00<00:00, 6682.37it/s]
+2026-12-05T16:27:58.9644773Z #23 16.80 
+2026-12-05T16:27:59.1793105Z Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+2026-12-05T16:27:59.1794044Z Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6643.00it/s]
+2026-12-05T16:27:59.1794862Z #23 16.86 Embedding 5183 documents for the dense index (first run only, cached after)...
+2026-12-05T16:43:23.0198308Z #23 940.9 SUPPORTED
+2026-12-05T16:43:24.0908879Z #23 DONE 941.9s
+2026-12-05T16:43:24.2438951Z 
+2026-12-05T16:43:24.2439720Z #24 exporting to image
+2026-12-05T16:43:24.2440282Z #24 exporting layers
+2026-12-05T16:44:00.9381870Z #24 exporting layers 36.8s done
+2026-12-05T16:44:01.1084658Z #24 exporting manifest sha256:409c295298f6759cae1c37b69ac7d397aa24346503e325606c03da548cc68d6f done
+2026-12-05T16:44:01.1085371Z #24 exporting config sha256:f9efacfd7c047e829d86f820373007e95e29364fca96161c1b1e59e01d93fc87 done
+2026-12-05T16:44:01.1086301Z #24 exporting attestation manifest sha256:3707ca7cce17d667da559bab9ddfdf0e702ffcbf4858d92ba1932adbfcfb8c93 done
+2026-12-05T16:44:01.1087071Z #24 exporting manifest list sha256:2cf60c3009a39e3b6ec3e4fa23ce1bee01642e56b97cb52b120b4f208669c641 done
+2026-12-05T16:44:01.1087520Z #24 naming to docker.io/library/claimguard-full:latest done
+2026-12-05T16:44:01.1087855Z #24 unpacking to docker.io/library/claimguard-full:latest
+2026-12-05T16:44:17.9142521Z #24 unpacking to docker.io/library/claimguard-full:latest 17.0s done
+2026-12-05T16:44:18.1043275Z #24 DONE 53.9s

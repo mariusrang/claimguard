@@ -5,7 +5,8 @@ NLP final project, topic 2: *Fact Verification with Evidence Retrieval*.
 
 [![CI](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml/badge.svg)](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-90%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
-Report: [`report.pdf`](report.pdf). Video: sent by email.
+Report: [`report.pdf`](report.pdf): 10 pages of main text, then references and appendix, which the
+guidelines leave out of the 5 to 10 page limit. Video: sent by email.
 
 ## Overview
 
@@ -339,6 +340,8 @@ The same check runs on every push to `main` on a clean GitHub machine (job `dock
 `.github/workflows/ci.yml`): full build with the sha256 check of the weights, container healthy,
 user `app`, and the insomnia claim answered SUPPORTED by the fine-tuned verifier (not the public
 fallback).
+The logs of run #36 (5 Dec 2026), with the lines that prove each point, are in
+[`results/ci/`](results/ci/README.md).
 
 ## Project Structure
 

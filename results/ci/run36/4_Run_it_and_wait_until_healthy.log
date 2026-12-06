@@ -1,0 +1,13 @@
+﻿2026-12-05T16:44:18.6865098Z ##[group]Run docker run -d --name cg -p 7860:7860 claimguard-full
+2026-12-05T16:44:18.6865529Z docker run -d --name cg -p 7860:7860 claimguard-full
+2026-12-05T16:44:18.6865813Z for i in $(seq 1 40); do
+2026-12-05T16:44:18.6866089Z   status=$(docker inspect -f '{{.State.Health.Status}}' cg)
+2026-12-05T16:44:18.6866446Z   echo "health: $status"; [ "$status" = "healthy" ] && break; sleep 10
+2026-12-05T16:44:18.6866750Z done
+2026-12-05T16:44:18.6867012Z [ "$(docker inspect -f '{{.State.Health.Status}}' cg)" = "healthy" ]
+2026-12-05T16:44:18.6898154Z shell: /usr/bin/bash -e {0}
+2026-12-05T16:44:18.6898378Z ##[endgroup]
+2026-12-05T16:44:26.2953125Z a938484a21528d7f78eb36d6d02009730caf99b58292d9181f8acfced5068cc3
+2026-12-05T16:44:26.9206593Z health: starting
+2026-12-05T16:44:36.9387008Z health: starting
+2026-12-05T16:44:46.9610822Z health: healthy

@@ -1,0 +1,631 @@
+﻿2026-12-05T16:25:16.1402635Z Current runner version: '2.338.2'
+2026-12-05T16:25:16.1420392Z ##[group]Runner Image Provisioner
+2026-12-05T16:25:16.1421135Z Hosted Compute Agent
+2026-12-05T16:25:16.1421540Z Version: 20261111.635
+2026-12-05T16:25:16.1421963Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T16:25:16.1422475Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T16:25:16.1422946Z Worker ID: {261c5479-0808-49d8-8e9d-b7aa80ce4cd2}
+2026-12-05T16:25:16.1423411Z Region: centralus
+2026-12-05T16:25:16.1423805Z Cloud: Azure
+2026-12-05T16:25:16.1424459Z ##[endgroup]
+2026-12-05T16:25:16.1425519Z ##[group]Operating System
+2026-12-05T16:25:16.1425992Z Ubuntu
+2026-12-05T16:25:16.1426330Z 26.04.1
+2026-12-05T16:25:16.1426694Z LTS
+2026-12-05T16:25:16.1427042Z ##[endgroup]
+2026-12-05T16:25:16.1427408Z ##[group]Runner Image
+2026-12-05T16:25:16.1427836Z Image: ubuntu-26.04
+2026-12-05T16:25:16.1428215Z Version: 20261129.15.1
+2026-12-05T16:25:16.1429075Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T16:25:16.1430101Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T16:25:16.1430762Z ##[endgroup]
+2026-12-05T16:25:16.1431615Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T16:25:16.1433312Z Contents: read
+2026-12-05T16:25:16.1433697Z Metadata: read
+2026-12-05T16:25:16.1434528Z Packages: read
+2026-12-05T16:25:16.1434907Z ##[endgroup]
+2026-12-05T16:25:16.1436372Z Secret source: Actions
+2026-12-05T16:25:16.1436981Z Cache mode: write
+2026-12-05T16:25:16.1437447Z Prepare workflow directory
+2026-12-05T16:25:16.1673802Z Prepare all required actions
+2026-12-05T16:25:16.1709146Z Getting action download info
+2026-12-05T16:25:16.3857509Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T16:25:16.4401597Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-05T16:25:16.5950107Z Complete job name: test
+2026-12-05T16:25:16.6569495Z ##[group]Run actions/checkout@v4
+2026-12-05T16:25:16.6570069Z with:
+2026-12-05T16:25:16.6570428Z   repository: mariusrang/claimguard
+2026-12-05T16:25:16.6573082Z   token: ***
+2026-12-05T16:25:16.6573430Z   ssh-strict: true
+2026-12-05T16:25:16.6573787Z   ssh-user: git
+2026-12-05T16:25:16.6574485Z   persist-credentials: true
+2026-12-05T16:25:16.6574878Z   clean: true
+2026-12-05T16:25:16.6575260Z   sparse-checkout-cone-mode: true
+2026-12-05T16:25:16.6575688Z   fetch-depth: 1
+2026-12-05T16:25:16.6576026Z   fetch-tags: false
+2026-12-05T16:25:16.6576405Z   show-progress: true
+2026-12-05T16:25:16.6576757Z   lfs: false
+2026-12-05T16:25:16.6577145Z   submodules: false
+2026-12-05T16:25:16.6577505Z   set-safe-directory: true
+2026-12-05T16:25:16.6577885Z   allow-unsafe-pr-checkout: false
+2026-12-05T16:25:16.6578446Z ##[endgroup]
+2026-12-05T16:25:16.8761051Z Syncing repository: mariusrang/claimguard
+2026-12-05T16:25:16.8763577Z ##[group]Getting Git version info
+2026-12-05T16:25:16.8764853Z Working directory is '/home/runner/work/claimguard/claimguard'
+2026-12-05T16:25:16.8766371Z [command]/usr/bin/git version
+2026-12-05T16:25:16.8767016Z git version 2.56.1
+2026-12-05T16:25:16.8769206Z ##[endgroup]
+2026-12-05T16:25:16.8778022Z Temporarily overriding HOME='/home/runner/work/_temp/0416f89d-a74b-4bda-8408-fe0a8cea4154' before making global git config changes
+2026-12-05T16:25:16.8779578Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T16:25:16.8781623Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/claimguard/claimguard
+2026-12-05T16:25:16.8837854Z Deleting the contents of '/home/runner/work/claimguard/claimguard'
+2026-12-05T16:25:16.8839251Z ##[group]Initializing the repository
+2026-12-05T16:25:16.8840181Z [command]/usr/bin/git init /home/runner/work/claimguard/claimguard
+2026-12-05T16:25:16.8915505Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T16:25:16.8916818Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T16:25:16.8918113Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T16:25:16.8919004Z hint: call:
+2026-12-05T16:25:16.8919548Z hint:
+2026-12-05T16:25:16.8920097Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T16:25:16.8920655Z hint:
+2026-12-05T16:25:16.8921160Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T16:25:16.8922136Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T16:25:16.8923102Z hint:
+2026-12-05T16:25:16.8923684Z hint: 	git branch -m <name>
+2026-12-05T16:25:16.8924563Z hint:
+2026-12-05T16:25:16.8925332Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T16:25:16.8926733Z Initialized empty Git repository in /home/runner/work/claimguard/claimguard/.git/
+2026-12-05T16:25:16.8933152Z [command]/usr/bin/git remote add origin https://github.com/mariusrang/claimguard
+2026-12-05T16:25:16.9006245Z ##[endgroup]
+2026-12-05T16:25:16.9007688Z ##[group]Disabling automatic garbage collection
+2026-12-05T16:25:16.9008462Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T16:25:16.9032276Z ##[endgroup]
+2026-12-05T16:25:16.9032947Z ##[group]Setting up auth
+2026-12-05T16:25:16.9038762Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T16:25:16.9067247Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T16:25:16.9403483Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T16:25:16.9436506Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T16:25:16.9601308Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T16:25:16.9622134Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T16:25:16.9779455Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T16:25:16.9806157Z ##[endgroup]
+2026-12-05T16:25:16.9807057Z ##[group]Fetching the repository
+2026-12-05T16:25:16.9812288Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3165b0dc39a2a74e02b3208bfa02b4b80d13c205:refs/remotes/origin/main
+2026-12-05T16:25:17.8849011Z From https://github.com/mariusrang/claimguard
+2026-12-05T16:25:17.8850459Z  * [new ref]         3165b0dc39a2a74e02b3208bfa02b4b80d13c205 -> origin/main
+2026-12-05T16:25:17.8852612Z ##[endgroup]
+2026-12-05T16:25:17.8853243Z ##[group]Determining the checkout info
+2026-12-05T16:25:17.8854261Z ##[endgroup]
+2026-12-05T16:25:17.8859723Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T16:25:17.8902440Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T16:25:17.8925762Z ##[group]Checking out the ref
+2026-12-05T16:25:17.8928149Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-05T16:25:17.9747005Z Switched to a new branch 'main'
+2026-12-05T16:25:17.9750890Z branch 'main' set up to track 'origin/main'.
+2026-12-05T16:25:17.9758357Z ##[endgroup]
+2026-12-05T16:25:17.9788384Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T16:25:17.9804604Z 3165b0dc39a2a74e02b3208bfa02b4b80d13c205
+2026-12-05T16:25:18.0014984Z ##[group]Run actions/setup-python@v5
+2026-12-05T16:25:18.0015364Z with:
+2026-12-05T16:25:18.0015626Z   python-version: 3.11
+2026-12-05T16:25:18.0015905Z   cache: pip
+2026-12-05T16:25:18.0016151Z   check-latest: false
+2026-12-05T16:25:18.0017997Z   token: ***
+2026-12-05T16:25:18.0018269Z   update-environment: true
+2026-12-05T16:25:18.0018556Z   allow-prereleases: false
+2026-12-05T16:25:18.0019039Z   freethreaded: false
+2026-12-05T16:25:18.0019295Z ##[endgroup]
+2026-12-05T16:25:18.0991717Z ##[group]Installed versions
+2026-12-05T16:25:18.1063674Z (node:2186) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T16:25:18.1064488Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T16:25:18.1065091Z Successfully set up CPython (3.11.18)
+2026-12-05T16:25:18.1065702Z ##[endgroup]
+2026-12-05T16:25:18.1586375Z [command]/opt/hostedtoolcache/Python/3.11.18/x64/bin/pip cache dir
+2026-12-05T16:25:18.3440294Z /home/runner/.cache/pip
+2026-12-05T16:25:18.4915627Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.11.18-pip-af23b2856e5908ee9d79f68e33c519c99307da17b14a6102ab7a321dc235f8c1
+2026-12-05T16:25:18.4985955Z (node:2186) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-05T16:25:19.6579657Z Received 100663296 of 537655388 (18.7%), 95.9 MBs/sec
+2026-12-05T16:25:20.6582253Z Received 335544320 of 537655388 (62.4%), 159.8 MBs/sec
+2026-12-05T16:25:21.5297169Z Received 537655388 of 537655388 (100.0%), 178.5 MBs/sec
+2026-12-05T16:25:21.5297764Z Cache Size: ~513 MB (537655388 B)
+2026-12-05T16:25:21.5325515Z [command]/usr/bin/tar -xf /home/runner/work/_temp/7fa76389-21ce-4934-bb70-019e4e8608ec/cache.tzst -P -C /home/runner/work/claimguard/claimguard --use-compress-program unzstd
+2026-12-05T16:25:22.0442794Z Cache restored successfully
+2026-12-05T16:25:22.0627182Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.11.18-pip-af23b2856e5908ee9d79f68e33c519c99307da17b14a6102ab7a321dc235f8c1
+2026-12-05T16:25:22.0867415Z ##[group]Run pip install --index-url https://download.pytorch.org/whl/cpu torch
+2026-12-05T16:25:22.0868129Z pip install --index-url https://download.pytorch.org/whl/cpu torch
+2026-12-05T16:25:22.0868631Z pip install -r requirements-dev.txt
+2026-12-05T16:25:22.0868981Z pip install -e .
+2026-12-05T16:25:22.0895909Z shell: /usr/bin/bash -e {0}
+2026-12-05T16:25:22.0896369Z env:
+2026-12-05T16:25:22.0896688Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:25:22.0897127Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-05T16:25:22.0897556Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:25:22.0897989Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:25:22.0898399Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:25:22.0898789Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-05T16:25:22.0899242Z ##[endgroup]
+2026-12-05T16:25:22.6119541Z Looking in indexes: https://download.pytorch.org/whl/cpu
+2026-12-05T16:25:23.0918486Z Collecting torch
+2026-12-05T16:25:23.0930345Z   Using cached torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (35 kB)
+2026-12-05T16:25:23.1300965Z Collecting filelock (from torch)
+2026-12-05T16:25:23.1314245Z   Using cached filelock-4.2.4-py3-none-any.whl.metadata (2.0 kB)
+2026-12-05T16:25:23.1509148Z Collecting typing-extensions>=4.13.0 (from torch)
+2026-12-05T16:25:23.1520450Z   Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-05T16:25:23.1532382Z Requirement already satisfied: setuptools>=77.0.3 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch) (79.0.1)
+2026-12-05T16:25:23.1710809Z Collecting sympy>=1.13.3 (from torch)
+2026-12-05T16:25:23.1721944Z   Using cached sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+2026-12-05T16:25:23.1948714Z Collecting networkx>=2.5.1 (from torch)
+2026-12-05T16:25:23.1959322Z   Using cached networkx-3.6.1-py3-none-any.whl.metadata (6.8 kB)
+2026-12-05T16:25:23.2124834Z Collecting jinja2 (from torch)
+2026-12-05T16:25:23.2383096Z   Using cached jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+2026-12-05T16:25:23.2600277Z Collecting fsspec>=0.8.5 (from torch)
+2026-12-05T16:25:23.2611527Z   Using cached fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-05T16:25:23.2867472Z Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch)
+2026-12-05T16:25:23.2877874Z   Using cached mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+2026-12-05T16:25:23.3171037Z Collecting MarkupSafe>=2.0 (from jinja2->torch)
+2026-12-05T16:25:23.3302579Z   Using cached markupsafe-3.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+2026-12-05T16:25:23.3322281Z Using cached torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl (209.5 MB)
+2026-12-05T16:25:23.4010486Z Using cached fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-05T16:25:23.4020697Z Using cached networkx-3.6.1-py3-none-any.whl (2.1 MB)
+2026-12-05T16:25:23.4038339Z Using cached sympy-1.14.0-py3-none-any.whl (6.3 MB)
+2026-12-05T16:25:23.4069242Z Using cached mpmath-1.3.0-py3-none-any.whl (536 kB)
+2026-12-05T16:25:23.4081807Z Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-05T16:25:23.4091848Z Using cached filelock-4.2.4-py3-none-any.whl (162 kB)
+2026-12-05T16:25:23.4216374Z Using cached jinja2-3.1.6-py3-none-any.whl (134 kB)
+2026-12-05T16:25:23.4336702Z Using cached markupsafe-3.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+2026-12-05T16:25:23.7856749Z Installing collected packages: mpmath, typing-extensions, sympy, networkx, MarkupSafe, fsspec, filelock, jinja2, torch
+2026-12-05T16:25:35.0536934Z 
+2026-12-05T16:25:35.0544212Z Successfully installed MarkupSafe-3.0.3 filelock-4.2.4 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.6.1 sympy-1.14.0 torch-2.15.0+cpu typing-extensions-4.16.0
+2026-12-05T16:25:35.4630148Z Collecting numpy>=1.26 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 2))
+2026-12-05T16:25:35.4641878Z   Using cached numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+2026-12-05T16:25:35.5447083Z Collecting scipy>=1.11 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 3))
+2026-12-05T16:25:35.5458219Z   Using cached scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+2026-12-05T16:25:35.5816191Z Collecting pyyaml>=6.0 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 4))
+2026-12-05T16:25:35.5825910Z   Using cached pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-12-05T16:25:35.5836154Z Requirement already satisfied: torch>=2.6 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 7)) (2.15.0+cpu)
+2026-12-05T16:25:35.6077488Z Collecting transformers>=4.44 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:35.6087677Z   Using cached transformers-5.26.0-py3-none-any.whl.metadata (27 kB)
+2026-12-05T16:25:35.6547274Z Collecting sentencepiece>=0.2 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 9))
+2026-12-05T16:25:35.6556563Z   Using cached sentencepiece-0.2.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (34 kB)
+2026-12-05T16:25:35.7436330Z Collecting protobuf>=4.25 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 10))
+2026-12-05T16:25:35.7445940Z   Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+2026-12-05T16:25:35.7924141Z Collecting scikit-learn>=1.4 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 13))
+2026-12-05T16:25:35.7933191Z   Using cached scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.3 kB)
+2026-12-05T16:25:35.8118685Z Collecting datasets>=2.20 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 14))
+2026-12-05T16:25:35.8128346Z   Using cached datasets-5.2.0-py3-none-any.whl.metadata (24 kB)
+2026-12-05T16:25:35.8937902Z Collecting matplotlib>=3.8 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 15))
+2026-12-05T16:25:35.8947036Z   Using cached matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+2026-12-05T16:25:35.9434659Z Collecting gradio>=4.44 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:35.9443627Z   Using cached gradio-6.33.0-py3-none-any.whl.metadata (16 kB)
+2026-12-05T16:25:35.9730446Z Collecting mcp>=2.0 (from -r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:35.9741003Z   Using cached mcp-2.3.0-py3-none-any.whl.metadata (6.6 kB)
+2026-12-05T16:25:35.9948507Z Collecting pytest>=8.0 (from -r requirements-dev.txt (line 2))
+2026-12-05T16:25:35.9957459Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-05T16:25:36.0107899Z Collecting pytest-cov>=5.0 (from -r requirements-dev.txt (line 3))
+2026-12-05T16:25:36.0116830Z   Using cached pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+2026-12-05T16:25:36.1856981Z Collecting ruff>=0.6 (from -r requirements-dev.txt (line 4))
+2026-12-05T16:25:36.1866652Z   Using cached ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)
+2026-12-05T16:25:36.1904536Z Requirement already satisfied: filelock in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch>=2.6->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 7)) (4.2.4)
+2026-12-05T16:25:36.1906693Z Requirement already satisfied: typing-extensions>=4.13.0 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch>=2.6->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 7)) (4.16.0)
+2026-12-05T16:25:36.1909207Z Requirement already satisfied: setuptools>=77.0.3 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch>=2.6->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 7)) (79.0.1)
+2026-12-05T16:25:36.1911184Z Requirement already satisfied: sympy>=1.13.3 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch>=2.6->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 7)) (1.14.0)
+2026-12-05T16:25:36.1913390Z Requirement already satisfied: networkx>=2.5.1 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch>=2.6->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 7)) (3.6.1)
+2026-12-05T16:25:36.1915266Z Requirement already satisfied: jinja2 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch>=2.6->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 7)) (3.1.6)
+2026-12-05T16:25:36.1917392Z Requirement already satisfied: fsspec>=0.8.5 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch>=2.6->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 7)) (2026.9.0)
+2026-12-05T16:25:36.2326266Z Collecting huggingface-hub<3.0,>=2.4.0 (from transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.2338163Z   Using cached huggingface_hub-2.6.0-py3-none-any.whl.metadata (16 kB)
+2026-12-05T16:25:36.2544273Z Collecting packaging>=20.0 (from transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.2552511Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-05T16:25:36.4927543Z Collecting regex>=2025.10.22 (from transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.4936245Z   Using cached regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-12-05T16:25:36.5667164Z Collecting tokenizers<0.24.0,>=0.23.1 (from transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.5676129Z   Using cached tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.8 kB)
+2026-12-05T16:25:36.5860780Z Collecting typer (from transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.5869413Z   Using cached typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-05T16:25:36.6508806Z Collecting safetensors>=0.8.0 (from transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.6517917Z   Using cached safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+2026-12-05T16:25:36.6728954Z Collecting tqdm>=4.60 (from transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.6738586Z   Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-05T16:25:36.6976191Z Collecting kernels<0.20,>=0.19.1 (from transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.6984790Z   Using cached kernels-0.19.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.2 kB)
+2026-12-05T16:25:36.7150858Z Collecting click<9.0.0,>=8.4.2 (from huggingface-hub<3.0,>=2.4.0->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.7159469Z   Using cached click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-05T16:25:36.7447052Z Collecting hf-xet<2.0.0,>=1.8.0 (from huggingface-hub<3.0,>=2.4.0->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.7456179Z   Using cached hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-12-05T16:25:36.7602014Z Collecting httpx2<3,>=2.0.0 (from huggingface-hub<3.0,>=2.4.0->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.7613837Z   Using cached httpx2-2.18.0-py3-none-any.whl.metadata (10 kB)
+2026-12-05T16:25:36.7864929Z Collecting anyio>=4.10 (from httpx2<3,>=2.0.0->huggingface-hub<3.0,>=2.4.0->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.7873940Z   Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-05T16:25:36.8014639Z Collecting httpcore2==2.18.0 (from httpx2<3,>=2.0.0->huggingface-hub<3.0,>=2.4.0->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.8023407Z   Using cached httpcore2-2.18.0-py3-none-any.whl.metadata (30 kB)
+2026-12-05T16:25:36.8177721Z Collecting idna>=3.18 (from httpx2<3,>=2.0.0->huggingface-hub<3.0,>=2.4.0->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.8186722Z   Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+2026-12-05T16:25:36.8329560Z Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface-hub<3.0,>=2.4.0->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.8338665Z   Using cached truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+2026-12-05T16:25:36.8471970Z Collecting h11>=0.16 (from httpcore2==2.18.0->httpx2<3,>=2.0.0->huggingface-hub<3.0,>=2.4.0->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.8481990Z   Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-05T16:25:36.8644110Z Collecting tomlkit>=0.13.3 (from kernels<0.20,>=0.19.1->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:36.8652835Z   Using cached tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+2026-12-05T16:25:36.8849149Z Collecting joblib>=1.4.0 (from scikit-learn>=1.4->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 13))
+2026-12-05T16:25:36.8858393Z   Using cached joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-05T16:25:36.9369691Z Collecting narwhals>=2.0.1 (from scikit-learn>=1.4->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 13))
+2026-12-05T16:25:36.9378473Z   Using cached narwhals-2.30.0-py3-none-any.whl.metadata (15 kB)
+2026-12-05T16:25:36.9523697Z Collecting threadpoolctl>=3.5.0 (from scikit-learn>=1.4->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 13))
+2026-12-05T16:25:36.9532335Z   Using cached threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+2026-12-05T16:25:37.0053749Z Collecting pyarrow>=24.0.0 (from datasets>=2.20->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 14))
+2026-12-05T16:25:37.0062403Z   Using cached pyarrow-26.0.1-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (3.0 kB)
+2026-12-05T16:25:37.0212185Z Collecting dill<0.4.2,>=0.3.0 (from datasets>=2.20->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 14))
+2026-12-05T16:25:37.0219543Z   Using cached dill-0.4.1-py3-none-any.whl.metadata (10 kB)
+2026-12-05T16:25:37.0905321Z Collecting pandas (from datasets>=2.20->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 14))
+2026-12-05T16:25:37.0914502Z   Using cached pandas-3.1.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)
+2026-12-05T16:25:37.2248151Z Collecting xxhash (from datasets>=2.20->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 14))
+2026-12-05T16:25:37.2257745Z   Using cached xxhash-4.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (18 kB)
+2026-12-05T16:25:37.2435983Z Collecting multiprocess<0.70.20 (from datasets>=2.20->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 14))
+2026-12-05T16:25:37.2445539Z   Using cached multiprocess-0.70.19-py311-none-any.whl.metadata (7.5 kB)
+2026-12-05T16:25:37.2878739Z Collecting contourpy>=1.0.1 (from matplotlib>=3.8->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 15))
+2026-12-05T16:25:37.2888487Z   Using cached contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (5.5 kB)
+2026-12-05T16:25:37.3025060Z Collecting cycler>=0.10 (from matplotlib>=3.8->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 15))
+2026-12-05T16:25:37.3033713Z   Using cached cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+2026-12-05T16:25:37.3799207Z Collecting fonttools>=4.28.2 (from matplotlib>=3.8->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 15))
+2026-12-05T16:25:37.3810073Z   Using cached fonttools-4.69.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+2026-12-05T16:25:37.4256208Z Collecting kiwisolver>=1.3.1 (from matplotlib>=3.8->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 15))
+2026-12-05T16:25:37.4265662Z   Using cached kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+2026-12-05T16:25:37.5532841Z Collecting pillow>=9 (from matplotlib>=3.8->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 15))
+2026-12-05T16:25:37.5542735Z   Using cached pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-05T16:25:37.5738791Z Collecting pyparsing>=3 (from matplotlib>=3.8->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 15))
+2026-12-05T16:25:37.5748052Z   Using cached pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+2026-12-05T16:25:37.5892084Z Collecting python-dateutil>=2.7 (from matplotlib>=3.8->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 15))
+2026-12-05T16:25:37.5901140Z   Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-05T16:25:37.6168867Z Collecting brotli>=1.2.1 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:37.6178380Z   Using cached brotli-1.2.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.1 kB)
+2026-12-05T16:25:37.6483810Z Collecting fastapi<1.0,>=0.115.2 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:37.6493023Z   Using cached fastapi-0.165.2-py3-none-any.whl.metadata (27 kB)
+2026-12-05T16:25:37.6709376Z Collecting gradio-client==2.7.2 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:37.6718568Z   Using cached gradio_client-2.7.2-py3-none-any.whl.metadata (7.1 kB)
+2026-12-05T16:25:37.6873139Z Collecting groovy~=0.1 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:37.6882216Z   Using cached groovy-0.1.2-py3-none-any.whl.metadata (6.1 kB)
+2026-12-05T16:25:37.7200241Z Collecting hf-gradio<1.0,>=0.4.1 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:37.7209590Z   Using cached hf_gradio-0.4.1-py3-none-any.whl.metadata (428 bytes)
+2026-12-05T16:25:37.7365205Z Collecting httpx<1.0,>=0.24.1 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:37.7375072Z   Using cached httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-05T16:25:37.7399146Z Requirement already satisfied: markupsafe<4.0,>=2.0 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16)) (3.0.3)
+2026-12-05T16:25:37.8711955Z Collecting orjson~=3.0 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:37.8722244Z   Using cached orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (42 kB)
+2026-12-05T16:25:37.9750091Z Collecting pydantic<=3.0,>=2.0 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:37.9761311Z   Using cached pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-05T16:25:37.9958772Z Collecting pydub<1.0 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:37.9968310Z   Using cached pydub-0.25.1-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-05T16:25:38.0110532Z Collecting python-multipart<1.0,>=0.0.18 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.0119844Z   Using cached python_multipart-0.0.34-py3-none-any.whl.metadata (6.3 kB)
+2026-12-05T16:25:38.0373912Z Collecting pytz>=2017.2 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.0382215Z   Using cached pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+2026-12-05T16:25:38.0534472Z Collecting safehttpx<0.2.0,>=0.1.7 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.0543060Z   Using cached safehttpx-0.1.7-py3-none-any.whl.metadata (4.2 kB)
+2026-12-05T16:25:38.0680136Z Collecting semantic-version~=2.0 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.0688862Z   Using cached semantic_version-2.10.0-py2.py3-none-any.whl.metadata (9.7 kB)
+2026-12-05T16:25:38.0883344Z Collecting starlette<2.0,>=1.0.1 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.0892183Z   Using cached starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+2026-12-05T16:25:38.0910382Z Collecting tomlkit>=0.13.3 (from kernels<0.20,>=0.19.1->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:38.0918789Z   Using cached tomlkit-0.14.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-05T16:25:38.1138357Z Collecting uvicorn>=0.14.0 (from gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.1147583Z   Using cached uvicorn-0.55.0-py3-none-any.whl.metadata (6.8 kB)
+2026-12-05T16:25:38.1326377Z Collecting typing-inspection>=0.4.2 (from fastapi<1.0,>=0.115.2->gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.1335282Z   Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-05T16:25:38.1466524Z Collecting annotated-doc>=0.0.2 (from fastapi<1.0,>=0.115.2->gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.1474305Z   Using cached annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-05T16:25:38.1639279Z Collecting opentelemetry-api>=1.44.0 (from fastapi<1.0,>=0.115.2->gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.1648790Z   Using cached opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+2026-12-05T16:25:38.1838698Z Collecting certifi (from httpx<1.0,>=0.24.1->gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.1847969Z   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-05T16:25:38.2010397Z Collecting httpcore==1.* (from httpx<1.0,>=0.24.1->gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.2019775Z   Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-05T16:25:38.2212979Z Collecting annotated-types>=0.6.0 (from pydantic<=3.0,>=2.0->gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.2222252Z   Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-05T16:25:38.6291748Z Collecting pydantic-core==2.50.5 (from pydantic<=3.0,>=2.0->gradio>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 16))
+2026-12-05T16:25:38.6302720Z   Using cached pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-12-05T16:25:38.6555090Z Collecting shellingham>=1.3.0 (from typer->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:38.6564361Z   Using cached shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-05T16:25:38.6775571Z Collecting rich>=13.8.0 (from typer->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:38.6784274Z   Using cached rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-05T16:25:38.6987007Z Collecting jsonschema>=4.20.0 (from mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:38.6996039Z   Using cached jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+2026-12-05T16:25:38.7135042Z Collecting mcp-types==2.3.0 (from mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:38.7143895Z   Using cached mcp_types-2.3.0-py3-none-any.whl.metadata (1.9 kB)
+2026-12-05T16:25:38.7312676Z Collecting pyjwt>=2.10.1 (from pyjwt[crypto]>=2.10.1->mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:38.7321903Z   Using cached pyjwt-2.15.1-py3-none-any.whl.metadata (3.5 kB)
+2026-12-05T16:25:38.7492037Z Collecting sse-starlette>=3.0.0 (from mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:38.7506282Z   Using cached sse_starlette-3.7.1-py3-none-any.whl.metadata (15 kB)
+2026-12-05T16:25:38.7679651Z Collecting iniconfig>=2 (from pytest>=8.0->-r requirements-dev.txt (line 2))
+2026-12-05T16:25:38.7688812Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-05T16:25:38.7830393Z Collecting pluggy<2,>=1.6 (from pytest>=8.0->-r requirements-dev.txt (line 2))
+2026-12-05T16:25:38.7840026Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-05T16:25:38.8000877Z Collecting pygments>=2.15 (from pytest>=8.0->-r requirements-dev.txt (line 2))
+2026-12-05T16:25:38.8010317Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-05T16:25:39.0776421Z Collecting coverage>=7.10.6 (from coverage[toml]>=7.10.6->pytest-cov>=5.0->-r requirements-dev.txt (line 3))
+2026-12-05T16:25:39.0787991Z   Using cached coverage-7.18.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.3 kB)
+2026-12-05T16:25:39.1023502Z Collecting cloudpickle>=3.0 (from joblib>=1.4.0->scikit-learn>=1.4->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 13))
+2026-12-05T16:25:39.1032640Z   Using cached cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-05T16:25:39.1193773Z Collecting attrs>=22.2.0 (from jsonschema>=4.20.0->mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:39.1203414Z   Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+2026-12-05T16:25:39.1344383Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=4.20.0->mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:39.1353388Z   Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2026-12-05T16:25:39.1544889Z Collecting referencing>=0.28.4 (from jsonschema>=4.20.0->mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:39.1554206Z   Using cached referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-05T16:25:39.3424226Z Collecting rpds-py>=0.25.0 (from jsonschema>=4.20.0->mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:39.3435037Z   Using cached rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+2026-12-05T16:25:39.4502590Z Collecting cryptography>=3.4.0 (from pyjwt[crypto]>=2.10.1->mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:39.4511891Z   Using cached cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)
+2026-12-05T16:25:39.5091167Z Collecting cffi>=2.0.0 (from cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:39.5100435Z   Using cached cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-05T16:25:39.5240940Z Collecting pycparser (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp>=2.0->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 17))
+2026-12-05T16:25:39.5249518Z   Using cached pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-05T16:25:39.5410955Z Collecting tzdata (from python-dateutil>=2.7->matplotlib>=3.8->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 15))
+2026-12-05T16:25:39.5419811Z   Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-05T16:25:39.5593191Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:39.5602119Z   Using cached markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-05T16:25:39.5752563Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer->transformers>=4.44->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 8))
+2026-12-05T16:25:39.5761214Z   Using cached mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-05T16:25:39.5835960Z Requirement already satisfied: mpmath<1.4,>=1.1.0 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from sympy>=1.13.3->torch>=2.6->-r /home/runner/work/claimguard/claimguard/requirements.txt (line 7)) (1.3.0)
+2026-12-05T16:25:39.5918306Z Using cached numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+2026-12-05T16:25:39.5981031Z Using cached scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+2026-12-05T16:25:39.6098758Z Using cached pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-12-05T16:25:39.6110435Z Using cached transformers-5.26.0-py3-none-any.whl (14.0 MB)
+2026-12-05T16:25:39.6163060Z Using cached huggingface_hub-2.6.0-py3-none-any.whl (867 kB)
+2026-12-05T16:25:39.6175352Z Using cached click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-05T16:25:39.6184326Z Using cached hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-12-05T16:25:39.6207348Z Using cached httpx2-2.18.0-py3-none-any.whl (99 kB)
+2026-12-05T16:25:39.6217334Z Using cached httpcore2-2.18.0-py3-none-any.whl (87 kB)
+2026-12-05T16:25:39.6226445Z Using cached kernels-0.19.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.7 MB)
+2026-12-05T16:25:39.6244376Z Using cached tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+2026-12-05T16:25:39.6264601Z Using cached sentencepiece-0.2.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.7 MB)
+2026-12-05T16:25:39.6279235Z Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+2026-12-05T16:25:39.6289413Z Using cached scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (9.3 MB)
+2026-12-05T16:25:39.6327793Z Using cached datasets-5.2.0-py3-none-any.whl (608 kB)
+2026-12-05T16:25:39.6338711Z Using cached dill-0.4.1-py3-none-any.whl (120 kB)
+2026-12-05T16:25:39.6347784Z Using cached multiprocess-0.70.19-py311-none-any.whl (144 kB)
+2026-12-05T16:25:39.6356911Z Using cached matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+2026-12-05T16:25:39.6396745Z Using cached gradio-6.33.0-py3-none-any.whl (31.4 MB)
+2026-12-05T16:25:39.6503536Z Using cached gradio_client-2.7.2-py3-none-any.whl (64 kB)
+2026-12-05T16:25:39.6512444Z Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-05T16:25:39.6521640Z Using cached fastapi-0.165.2-py3-none-any.whl (160 kB)
+2026-12-05T16:25:39.6530814Z Using cached groovy-0.1.2-py3-none-any.whl (14 kB)
+2026-12-05T16:25:39.6539150Z Using cached hf_gradio-0.4.1-py3-none-any.whl (4.5 kB)
+2026-12-05T16:25:39.6547530Z Using cached httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-05T16:25:39.6556249Z Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-05T16:25:39.6565361Z Using cached orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (130 kB)
+2026-12-05T16:25:39.6574119Z Using cached pandas-3.1.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.4 MB)
+2026-12-05T16:25:39.6621097Z Using cached pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-05T16:25:39.6652440Z Using cached pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-05T16:25:39.6663035Z Using cached pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-12-05T16:25:39.6679948Z Using cached pydub-0.25.1-py2.py3-none-any.whl (32 kB)
+2026-12-05T16:25:39.6688548Z Using cached python_multipart-0.0.34-py3-none-any.whl (32 kB)
+2026-12-05T16:25:39.6697099Z Using cached safehttpx-0.1.7-py3-none-any.whl (9.0 kB)
+2026-12-05T16:25:39.6705569Z Using cached semantic_version-2.10.0-py2.py3-none-any.whl (15 kB)
+2026-12-05T16:25:39.6713620Z Using cached starlette-1.10.0-py3-none-any.whl (80 kB)
+2026-12-05T16:25:39.6722540Z Using cached tomlkit-0.14.0-py3-none-any.whl (39 kB)
+2026-12-05T16:25:39.6731123Z Using cached typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-05T16:25:39.6740140Z Using cached mcp-2.3.0-py3-none-any.whl (368 kB)
+2026-12-05T16:25:39.6750348Z Using cached mcp_types-2.3.0-py3-none-any.whl (69 kB)
+2026-12-05T16:25:39.6759002Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-12-05T16:25:39.6769501Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-05T16:25:39.6778060Z Using cached pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+2026-12-05T16:25:39.6786797Z Using cached ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (10.6 MB)
+2026-12-05T16:25:39.6829277Z Using cached annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-05T16:25:39.6837475Z Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-05T16:25:39.6846060Z Using cached brotli-1.2.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+2026-12-05T16:25:39.6859962Z Using cached contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (355 kB)
+2026-12-05T16:25:39.6870054Z Using cached coverage-7.18.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (265 kB)
+2026-12-05T16:25:39.6879641Z Using cached cycler-0.12.1-py3-none-any.whl (8.3 kB)
+2026-12-05T16:25:39.6888336Z Using cached fonttools-4.69.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.8 MB)
+2026-12-05T16:25:39.6918782Z Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-05T16:25:39.6927118Z Using cached idna-3.21-py3-none-any.whl (69 kB)
+2026-12-05T16:25:39.6936162Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-05T16:25:39.6944523Z Using cached joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-05T16:25:39.6954152Z Using cached cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-05T16:25:39.6962355Z Using cached jsonschema-4.26.0-py3-none-any.whl (90 kB)
+2026-12-05T16:25:39.6971284Z Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-05T16:25:39.6979928Z Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2026-12-05T16:25:39.6988444Z Using cached kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+2026-12-05T16:25:39.7002159Z Using cached narwhals-2.30.0-py3-none-any.whl (510 kB)
+2026-12-05T16:25:39.7012834Z Using cached opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+2026-12-05T16:25:39.7021390Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-05T16:25:39.7030435Z Using cached pyarrow-26.0.1-cp311-cp311-manylinux_2_28_x86_64.whl (55.0 MB)
+2026-12-05T16:25:39.7204677Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-05T16:25:39.7218173Z Using cached pyjwt-2.15.1-py3-none-any.whl (33 kB)
+2026-12-05T16:25:39.7226826Z Using cached cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+2026-12-05T16:25:39.7251530Z Using cached cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-05T16:25:39.7261009Z Using cached pyparsing-3.3.3-py3-none-any.whl (126 kB)
+2026-12-05T16:25:39.7270187Z Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-05T16:25:39.7278961Z Using cached pytz-2026.6-py2.py3-none-any.whl (506 kB)
+2026-12-05T16:25:39.7289763Z Using cached referencing-0.37.0-py3-none-any.whl (26 kB)
+2026-12-05T16:25:39.7298681Z Using cached regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (814 kB)
+2026-12-05T16:25:39.7310612Z Using cached rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-05T16:25:39.7320946Z Using cached markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-05T16:25:39.7329956Z Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-05T16:25:39.7338587Z Using cached rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (375 kB)
+2026-12-05T16:25:39.7349128Z Using cached safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+2026-12-05T16:25:39.7359793Z Using cached shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-05T16:25:39.7368284Z Using cached sse_starlette-3.7.1-py3-none-any.whl (18 kB)
+2026-12-05T16:25:39.7376764Z Using cached threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+2026-12-05T16:25:39.7385209Z Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-05T16:25:39.7393780Z Using cached truststore-0.10.5-py3-none-any.whl (19 kB)
+2026-12-05T16:25:39.7402355Z Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-05T16:25:39.7410755Z Using cached uvicorn-0.55.0-py3-none-any.whl (87 kB)
+2026-12-05T16:25:39.7419651Z Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-05T16:25:39.7428644Z Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-05T16:25:39.7437126Z Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-05T16:25:39.7447488Z Using cached xxhash-4.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (471 kB)
+2026-12-05T16:25:40.2171199Z Installing collected packages: pytz, pydub, brotli, xxhash, tzdata, typing-inspection, truststore, tqdm, tomlkit, threadpoolctl, shellingham, sentencepiece, semantic-version, safetensors, ruff, rpds-py, regex, pyyaml, python-multipart, pyparsing, pyjwt, pygments, pydantic-core, pycparser, pyarrow, protobuf, pluggy, pillow, packaging, orjson, opentelemetry-api, numpy, narwhals, mdurl, kiwisolver, iniconfig, idna, hf-xet, h11, groovy, fonttools, dill, cycler, coverage, cloudpickle, click, certifi, attrs, annotated-types, annotated-doc, uvicorn, scipy, referencing, python-dateutil, pytest, pydantic, multiprocess, markdown-it-py, joblib, httpcore2, httpcore, contourpy, cffi, anyio, starlette, scikit-learn, rich, pytest-cov, pandas, mcp-types, matplotlib, jsonschema-specifications, httpx2, httpx, cryptography, typer, sse-starlette, safehttpx, jsonschema, huggingface-hub, fastapi, tokenizers, mcp, kernels, gradio-client, datasets, transformers, hf-gradio, gradio
+2026-12-05T16:26:00.5967745Z 
+2026-12-05T16:26:00.5992735Z Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 brotli-1.2.1 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 cloudpickle-3.1.3 contourpy-1.3.3 coverage-7.18.0 cryptography-51.0.1 cycler-0.12.1 datasets-5.2.0 dill-0.4.1 fastapi-0.165.2 fonttools-4.69.1 gradio-6.33.0 gradio-client-2.7.2 groovy-0.1.2 h11-0.16.0 hf-gradio-0.4.1 hf-xet-1.8.0 httpcore-1.0.9 httpcore2-2.18.0 httpx-0.29.0 httpx2-2.18.0 huggingface-hub-2.6.0 idna-3.21 iniconfig-2.3.1 joblib-1.6.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 kernels-0.19.1 kiwisolver-1.5.1 markdown-it-py-4.3.0 matplotlib-3.11.2 mcp-2.3.0 mcp-types-2.3.0 mdurl-0.1.2 multiprocess-0.70.19 narwhals-2.30.0 numpy-2.4.6 opentelemetry-api-1.46.1 orjson-3.13.0 packaging-26.4 pandas-3.1.2 pillow-13.0.0 pluggy-1.7.0 protobuf-7.36.2 pyarrow-26.0.1 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydub-0.25.1 pygments-2.21.0 pyjwt-2.15.1 pyparsing-3.3.3 pytest-9.2.0 pytest-cov-7.1.0 python-dateutil-4.0.0 python-multipart-0.0.34 pytz-2026.6 pyyaml-6.0.4 referencing-0.37.0 regex-2026.12.2 rich-15.0.0 rpds-py-2026.9.1 ruff-0.17.6 safehttpx-0.1.7 safetensors-0.8.0 scikit-learn-1.9.1 scipy-1.17.1 semantic-version-2.10.0 sentencepiece-0.2.3 shellingham-1.5.4 sse-starlette-3.7.1 starlette-1.10.0 threadpoolctl-3.8.0 tokenizers-0.23.3 tomlkit-0.14.0 tqdm-4.70.1 transformers-5.26.0 truststore-0.10.5 typer-0.29.3 typing-inspection-0.4.5 tzdata-2026.6 uvicorn-0.55.0 xxhash-4.1.0
+2026-12-05T16:26:01.0772162Z Obtaining file:///home/runner/work/claimguard/claimguard
+2026-12-05T16:26:01.0782139Z   Installing build dependencies: started
+2026-12-05T16:26:01.5190781Z   Installing build dependencies: finished with status 'done'
+2026-12-05T16:26:01.5196540Z   Checking if build backend supports build_editable: started
+2026-12-05T16:26:01.7403520Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-12-05T16:26:01.7409547Z   Getting requirements to build editable: started
+2026-12-05T16:26:01.9314524Z   Getting requirements to build editable: finished with status 'done'
+2026-12-05T16:26:01.9319776Z   /tmp/pip-build-env-gx9q19a1/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+2026-12-05T16:26:01.9320584Z   !!
+2026-12-05T16:26:01.9320912Z   
+2026-12-05T16:26:01.9321285Z           ********************************************************************************
+2026-12-05T16:26:01.9322097Z           Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+2026-12-05T16:26:01.9322627Z   
+2026-12-05T16:26:01.9322962Z           By 2027-Feb-18, you need to update your project and remove deprecated calls
+2026-12-05T16:26:01.9323334Z           or your builds will no longer be supported.
+2026-12-05T16:26:01.9323616Z   
+2026-12-05T16:26:01.9324601Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+2026-12-05T16:26:01.9325032Z           ********************************************************************************
+2026-12-05T16:26:01.9325331Z   
+2026-12-05T16:26:01.9325535Z   !!
+2026-12-05T16:26:01.9325816Z     corresp(dist, value, root_dir)
+2026-12-05T16:26:01.9326246Z   Preparing editable metadata (pyproject.toml): started
+2026-12-05T16:26:02.0511715Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-12-05T16:26:02.0514760Z   /tmp/pip-build-env-gx9q19a1/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+2026-12-05T16:26:02.0515715Z   !!
+2026-12-05T16:26:02.0516012Z   
+2026-12-05T16:26:02.0516518Z           ********************************************************************************
+2026-12-05T16:26:02.0517348Z           Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+2026-12-05T16:26:02.0518053Z   
+2026-12-05T16:26:02.0518420Z           By 2027-Feb-18, you need to update your project and remove deprecated calls
+2026-12-05T16:26:02.0518883Z           or your builds will no longer be supported.
+2026-12-05T16:26:02.0519212Z   
+2026-12-05T16:26:02.0519591Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+2026-12-05T16:26:02.0520057Z           ********************************************************************************
+2026-12-05T16:26:02.0520350Z   
+2026-12-05T16:26:02.0520551Z   !!
+2026-12-05T16:26:02.0520759Z     corresp(dist, value, root_dir)
+2026-12-05T16:26:02.0538304Z Requirement already satisfied: numpy in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from claimguard==0.1.0) (2.4.6)
+2026-12-05T16:26:02.0540346Z Requirement already satisfied: scipy in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from claimguard==0.1.0) (1.17.1)
+2026-12-05T16:26:02.0542483Z Requirement already satisfied: pyyaml in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from claimguard==0.1.0) (6.0.4)
+2026-12-05T16:26:02.0580728Z Building wheels for collected packages: claimguard
+2026-12-05T16:26:02.0586616Z   Building editable for claimguard (pyproject.toml): started
+2026-12-05T16:26:02.1875067Z   Building editable for claimguard (pyproject.toml): finished with status 'done'
+2026-12-05T16:26:02.1878396Z   /tmp/pip-build-env-gx9q19a1/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+2026-12-05T16:26:02.1879343Z   !!
+2026-12-05T16:26:02.1879638Z   
+2026-12-05T16:26:02.1880027Z           ********************************************************************************
+2026-12-05T16:26:02.1880887Z           Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+2026-12-05T16:26:02.1881723Z   
+2026-12-05T16:26:02.1882192Z           By 2027-Feb-18, you need to update your project and remove deprecated calls
+2026-12-05T16:26:02.1882677Z           or your builds will no longer be supported.
+2026-12-05T16:26:02.1883064Z   
+2026-12-05T16:26:02.1883537Z           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+2026-12-05T16:26:02.1884422Z           ********************************************************************************
+2026-12-05T16:26:02.1884798Z   
+2026-12-05T16:26:02.1885031Z   !!
+2026-12-05T16:26:02.1885384Z     corresp(dist, value, root_dir)
+2026-12-05T16:26:02.1886225Z   Created wheel for claimguard: filename=claimguard-0.1.0-0.editable-py3-none-any.whl size=2179 sha256=d57636d5f605810a8af5534f37b636780f0796dab84929b4addbfa6a6aae5fce
+2026-12-05T16:26:02.1887351Z   Stored in directory: /tmp/pip-ephem-wheel-cache-fngewdhw/wheels/45/2d/b6/67401810f38ebe82c5a44f83b73ce01552f3ce9acb72946ad6
+2026-12-05T16:26:02.1897024Z Successfully built claimguard
+2026-12-05T16:26:02.2664573Z Installing collected packages: claimguard
+2026-12-05T16:26:02.2714339Z Successfully installed claimguard-0.1.0
+2026-12-05T16:26:02.3278833Z ##[group]Run ruff check .
+2026-12-05T16:26:02.3279140Z ruff check .
+2026-12-05T16:26:02.3298845Z shell: /usr/bin/bash -e {0}
+2026-12-05T16:26:02.3299128Z env:
+2026-12-05T16:26:02.3299398Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:02.3299800Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-05T16:26:02.3300184Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:02.3300533Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:02.3300853Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:02.3301178Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-05T16:26:02.3301491Z ##[endgroup]
+2026-12-05T16:26:02.3441693Z All checks passed!
+2026-12-05T16:26:02.3471990Z ##[group]Run make test
+2026-12-05T16:26:02.3472231Z make test
+2026-12-05T16:26:02.3487117Z shell: /usr/bin/bash -e {0}
+2026-12-05T16:26:02.3487396Z env:
+2026-12-05T16:26:02.3487711Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:02.3488077Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-05T16:26:02.3488456Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:02.3488785Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:02.3489144Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:02.3489489Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-05T16:26:02.3489775Z ##[endgroup]
+2026-12-05T16:26:02.3539816Z python data/scripts/preprocess.py --raw data/sample --out data/processed/sample
+2026-12-05T16:26:02.4334515Z train {'n_claims': 13, 'labels': {'SUPPORTED': 6, 'REFUTED': 4, 'NEI': 3}, 'avg_claim_tokens': 9.5, 'avg_evidence_docs': 1.0}
+2026-12-05T16:26:02.4335204Z dev {'n_claims': 3, 'labels': {'SUPPORTED': 1, 'REFUTED': 1, 'NEI': 1}, 'avg_claim_tokens': 7.3, 'avg_evidence_docs': 1.0}
+2026-12-05T16:26:02.4394413Z test {'n_claims': 8, 'labels': {'SUPPORTED': 4, 'REFUTED': 2, 'NEI': 2}, 'avg_claim_tokens': 9.9, 'avg_evidence_docs': 1.0}
+2026-12-05T16:26:02.4395011Z corpus {'n_documents': 12, 'avg_sentences_per_doc': 3.0}
+2026-12-05T16:26:02.4438787Z python data/scripts/build_contrast_set.py --data data/processed/sample
+2026-12-05T16:26:02.5204900Z 4 supported pairs -> 6 contrast examples
+2026-12-05T16:26:02.5205373Z {'number': 2, 'antonym': 3, 'negation': 1}
+2026-12-05T16:26:02.5304532Z python -m pytest --cov=claimguard --cov-report=term-missing
+2026-12-05T16:26:16.9450809Z ........................................................................ [ 80%]
+2026-12-05T16:26:17.6228508Z ..................                                                       [100%]
+2026-12-05T16:26:17.6229238Z ================================ tests coverage ================================
+2026-12-05T16:26:17.6229682Z _______________ coverage: platform linux, python 3.11.18-final-0 _______________
+2026-12-05T16:26:17.6229919Z 
+2026-12-05T16:26:17.6230107Z Name                                   Stmts   Miss  Cover   Missing
+2026-12-05T16:26:17.6230475Z --------------------------------------------------------------------
+2026-12-05T16:26:17.6230847Z src/claimguard/__init__.py                 3      0   100%
+2026-12-05T16:26:17.6231220Z src/claimguard/aggrefact.py               40      3    92%   38-40, 66
+2026-12-05T16:26:17.6231600Z src/claimguard/aggregate.py               22      0   100%
+2026-12-05T16:26:17.6231948Z src/claimguard/audit.py                   22      1    95%   59
+2026-12-05T16:26:17.6232312Z src/claimguard/calibrate.py               56      2    96%   67, 82
+2026-12-05T16:26:17.6232756Z src/claimguard/contrast.py               130     75    42%   75, 84, 108, 150-154, 160-194, 200-233, 240-270
+2026-12-05T16:26:17.6233172Z src/claimguard/data.py                    81      7    91%   110-113, 128, 169-173
+2026-12-05T16:26:17.6233545Z src/claimguard/decompose.py               55      4    93%   86-87, 93, 104
+2026-12-05T16:26:17.6233913Z src/claimguard/efficiency.py              36      1    97%   58
+2026-12-05T16:26:17.6234530Z src/claimguard/guards.py                 108     13    88%   193, 196, 234-245, 271
+2026-12-05T16:26:17.6235288Z src/claimguard/mcp_server.py              56     13    77%   29-30, 40-43, 101-102, 128-129, 138, 144, 148
+2026-12-05T16:26:17.6235701Z src/claimguard/metrics.py                 59      2    97%   20, 112
+2026-12-05T16:26:17.6236228Z src/claimguard/multihop.py               145      5    97%   114-115, 142, 194, 216
+2026-12-05T16:26:17.6236767Z src/claimguard/pipeline.py               285     44    85%   148, 174, 221-222, 288, 335, 341, 377-378, 400, 406-416, 423, 426-430, 435-442, 469-479, 493
+2026-12-05T16:26:17.6237222Z src/claimguard/retrieval/__init__.py       5      0   100%
+2026-12-05T16:26:17.6237759Z src/claimguard/retrieval/bm25.py          52      1    98%   75
+2026-12-05T16:26:17.6238151Z src/claimguard/retrieval/dense.py         70      2    97%   41, 117
+2026-12-05T16:26:17.6238481Z src/claimguard/retrieval/hybrid.py        22      0   100%
+2026-12-05T16:26:17.6238852Z src/claimguard/retrieval/rerank.py        39      1    97%   28
+2026-12-05T16:26:17.6239248Z src/claimguard/stats.py                   34      1    97%   28
+2026-12-05T16:26:17.6239606Z src/claimguard/text.py                    42      2    95%   87-88
+2026-12-05T16:26:17.6239959Z src/claimguard/utils.py                   78     12    85%   28-29, 53, 77-83, 93-94
+2026-12-05T16:26:17.6240298Z src/claimguard/verify/__init__.py          3      0   100%
+2026-12-05T16:26:17.6240707Z src/claimguard/verify/lexical.py          24      1    96%   50
+2026-12-05T16:26:17.6241060Z src/claimguard/verify/llm_judge.py        41     13    68%   47-59, 73-74
+2026-12-05T16:26:17.6241424Z src/claimguard/verify/nli.py              41      0   100%
+2026-12-05T16:26:17.6241764Z src/claimguard/verify/train.py           124      4    97%   62, 99-102
+2026-12-05T16:26:17.6242160Z --------------------------------------------------------------------
+2026-12-05T16:26:17.6242475Z TOTAL                                   1673    207    88%
+2026-12-05T16:26:17.6242744Z 90 passed in 14.15s
+2026-12-05T16:26:18.3605015Z ##[group]Run python scripts/evaluate.py pipeline --config configs/offline.yaml --out /tmp/results
+2026-12-05T16:26:18.3605631Z python scripts/evaluate.py pipeline --config configs/offline.yaml --out /tmp/results
+2026-12-05T16:26:18.3606199Z python scripts/evaluate.py given --dataset french --config configs/offline.yaml --out /tmp/results
+2026-12-05T16:26:18.3625463Z shell: /usr/bin/bash -e {0}
+2026-12-05T16:26:18.3625756Z env:
+2026-12-05T16:26:18.3626089Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:18.3626451Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-05T16:26:18.3626888Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:18.3627255Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:18.3627601Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-05T16:26:18.3628057Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-05T16:26:18.3628376Z ##[endgroup]
+2026-12-05T16:26:19.8936205Z choosing k and aggregation on dev...
+2026-12-05T16:26:19.8936953Z setting chosen on dev: k=1, aggregation=majority
+2026-12-05T16:26:19.8937312Z full pipeline...
+2026-12-05T16:26:19.8937555Z oracle evidence...
+2026-12-05T16:26:19.8937806Z no reranker...
+2026-12-05T16:26:19.8938036Z main: acc=0.875 macroF1=0.886 fever=0.875
+2026-12-05T16:26:19.8938319Z oracle: macroF1=1.000
+2026-12-05T16:26:20.6868350Z french: acc=0.767 macroF1=0.765 (n=60)
+2026-12-05T16:26:20.7576692Z Post job cleanup.
+2026-12-05T16:26:20.8499578Z Cache hit occurred on the primary key setup-python-Linux-x64-26.04-Ubuntu-python-3.11.18-pip-af23b2856e5908ee9d79f68e33c519c99307da17b14a6102ab7a321dc235f8c1, not saving cache.
+2026-12-05T16:26:20.8501041Z (node:2424) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T16:26:20.8501863Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T16:26:20.8615103Z Post job cleanup.
+2026-12-05T16:26:20.9375958Z [command]/usr/bin/git version
+2026-12-05T16:26:20.9410740Z git version 2.56.1
+2026-12-05T16:26:20.9442910Z Temporarily overriding HOME='/home/runner/work/_temp/ff225a0c-238c-467a-be45-c5249e7f13fe' before making global git config changes
+2026-12-05T16:26:20.9444681Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T16:26:20.9446770Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/claimguard/claimguard
+2026-12-05T16:26:20.9478360Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T16:26:20.9505615Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T16:26:20.9745986Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T16:26:20.9760249Z http.https://github.com/.extraheader
+2026-12-05T16:26:20.9776415Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T16:26:20.9801328Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T16:26:21.0006708Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T16:26:21.0031840Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T16:26:21.0341523Z Cleaning up orphan processes
+2026-12-05T16:26:21.0629101Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,35 @@
+{
+  "protocol": "Dev claims split by whether a cited abstract is also cited by a training claim. The pipeline settings (k, aggregation, T, threshold) are chosen on all dev and on the unseen part only; both settings are then scored on the same test predictions. The verifier's epoch was chosen on the full dev.",
+  "dev_macro_f1_with_report_setting": {
+    "seen_abstracts": {
+      "n": 70,
+      "macro_f1": 0.828
+    },
+    "unseen_abstracts": {
+      "n": 52,
+      "macro_f1": 0.822
+    }
+  },
+  "tuned_on_all_dev": {
+    "n_dev": 122,
+    "top_k": 3,
+    "aggregation": "noisy_or",
+    "temperature": 2.419,
+    "threshold": 0.5,
+    "dev_macro_f1": 0.825,
+    "test_macro_f1": 0.676,
+    "test_coverage": 0.98,
+    "test_alert_precision": 0.85
+  },
+  "tuned_on_unseen_dev_only": {
+    "n_dev": 52,
+    "top_k": 5,
+    "aggregation": "max_conf",
+    "temperature": 3.011,
+    "threshold": 0.7,
+    "dev_macro_f1": 0.844,
+    "test_macro_f1": 0.676,
+    "test_coverage": 0.827,
+    "test_alert_precision": 0.871
+  }
+}
