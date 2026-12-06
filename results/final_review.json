@@ -1,0 +1,200 @@
+{
+  "unseen_abstracts": {
+    "ClaimGuard (main, calibrated)": {
+      "n_unseen": 123,
+      "macro_f1_unseen": 0.607,
+      "ci_unseen": [
+        0.511,
+        0.69
+      ],
+      "macro_f1_seen": 0.723
+    },
+    "ClaimGuard seed 13": {
+      "n_unseen": 123,
+      "macro_f1_unseen": 0.616,
+      "ci_unseen": [
+        0.526,
+        0.7
+      ],
+      "macro_f1_seen": 0.736
+    },
+    "ClaimGuard seed 42": {
+      "n_unseen": 123,
+      "macro_f1_unseen": 0.705,
+      "ci_unseen": [
+        0.617,
+        0.781
+      ],
+      "macro_f1_seen": 0.712
+    },
+    "ClaimGuard seed 2026": {
+      "n_unseen": 123,
+      "macro_f1_unseen": 0.64,
+      "ci_unseen": [
+        0.545,
+        0.721
+      ],
+      "macro_f1_seen": 0.719
+    },
+    "Zero-shot NLI, full retrieval": {
+      "n_unseen": 123,
+      "macro_f1_unseen": 0.595,
+      "ci_unseen": [
+        0.494,
+        0.684
+      ],
+      "macro_f1_seen": 0.618
+    },
+    "Zero-shot NLI, BM25 only": {
+      "n_unseen": 123,
+      "macro_f1_unseen": 0.529,
+      "ci_unseen": [
+        0.435,
+        0.616
+      ],
+      "macro_f1_seen": 0.594
+    },
+    "LLM judge (Qwen 7B)": {
+      "n_unseen": 123,
+      "macro_f1_unseen": 0.573,
+      "ci_unseen": [
+        0.475,
+        0.664
+      ],
+      "macro_f1_seen": 0.737
+    },
+    "Plain DeBERTa (A5)": {
+      "n_unseen": 123,
+      "macro_f1_unseen": 0.512,
+      "ci_unseen": [
+        0.418,
+        0.611
+      ],
+      "macro_f1_seen": 0.511
+    },
+    "Rules": {
+      "n_unseen": 123,
+      "macro_f1_unseen": 0.419,
+      "ci_unseen": [
+        0.335,
+        0.5
+      ],
+      "macro_f1_seen": 0.508
+    },
+    "main_minus_zero_shot_on_unseen": {
+      "delta_macro_f1": 0.012,
+      "paired_bootstrap_95ci": [
+        -0.091,
+        0.112
+      ]
+    }
+  },
+  "confusion_main": {
+    "labels": [
+      "SUPPORTED",
+      "REFUTED",
+      "NEI"
+    ],
+    "rows_gold_columns_pred": [
+      [
+        99,
+        7,
+        18
+      ],
+      [
+        9,
+        42,
+        13
+      ],
+      [
+        35,
+        13,
+        64
+      ]
+    ],
+    "per_class": {
+      "SUPPORTED": {
+        "precision": 0.692,
+        "recall": 0.798,
+        "f1": 0.742
+      },
+      "REFUTED": {
+        "precision": 0.677,
+        "recall": 0.656,
+        "f1": 0.667
+      },
+      "NEI": {
+        "precision": 0.674,
+        "recall": 0.571,
+        "f1": 0.618
+      }
+    }
+  },
+  "fever_style_variants": {
+    "label_correct": 0.683,
+    "label_and_gold_abstract_read (reported FEVER-style score)": 0.663,
+    "label_and_one_gold_sentence_read": 0.63,
+    "label_and_every_gold_sentence_read": 0.457
+  },
+  "deployed_system": {
+    "decisions": {
+      "SUPPORTED": 133,
+      "REFUTED": 59,
+      "NEI": 94,
+      "UNCERTAIN_threshold": 6,
+      "UNCERTAIN_quantity": 1,
+      "CONFLICT": 7
+    },
+    "coverage": 0.953,
+    "selective_accuracy": 0.706,
+    "errors_withheld": 11,
+    "right_answers_withheld": 3,
+    "accuracy_without_checks": 0.683
+  },
+  "supported_at_confidence_0.8": {
+    "n": 104,
+    "precision": 0.808
+  },
+  "temperature_effect": {
+    "accuracy_T1": 0.69,
+    "accuracy_T": 0.683
+  },
+  "holm_mcnemar_main_run": {
+    "ablation_noisy_or_vs_majority": {
+      "p": 6.635322356886864e-09,
+      "holm": 0.0
+    },
+    "main_vs_rules": {
+      "p": 8.274158969176748e-06,
+      "holm": 0.0001
+    },
+    "ablation_oracle_vs_retrieved": {
+      "p": 0.0005461126565933228,
+      "holm": 0.0038
+    },
+    "main_vs_bm25_zero_shot": {
+      "p": 0.0011686374974383248,
+      "holm": 0.007
+    },
+    "main_vs_zero_shot_nli": {
+      "p": 0.03985362856053515,
+      "holm": 0.1993
+    },
+    "main_vs_plain_encoder": {
+      "p": 0.06615259746138927,
+      "holm": 0.2646
+    },
+    "main_vs_llm_judge": {
+      "p": 1.0,
+      "holm": 1.0
+    },
+    "ablation_noisy_or_vs_max_conf": {
+      "p": 1.0,
+      "holm": 1.0
+    },
+    "ablation_rerank_vs_no_rerank": {
+      "p": 1.0,
+      "holm": 1.0
+    }
+  }
+}

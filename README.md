@@ -3,7 +3,7 @@
 Evidence-based claim verification with abstention.
 NLP final project, topic 2: *Fact Verification with Evidence Retrieval*.
 
-[![CI](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml/badge.svg)](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-90%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+[![CI](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml/badge.svg)](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-91%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 Report: [`report.pdf`](report.pdf): 10 pages of main text, then references and appendix, which the
 guidelines leave out of the 5 to 10 page limit. Video: sent by email.
@@ -49,7 +49,7 @@ Everything else runs on CPU.
 git clone https://github.com/mariusrang/claimguard.git && cd claimguard
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 make install          # pip install -r requirements-dev.txt && pip install -e .
-make test             # 90 tests, no download needed
+make test             # 91 tests, no download needed
 ```
 
 Exact versions on which the tests pass (Python 3.11, the version of the Docker image):
@@ -158,6 +158,22 @@ make tables          # results/tables.md + results/figures/
 
 The per-claim predictions of every system are versioned (`results/predictions*.jsonl`). Every
 table can therefore be recomputed on CPU without the weights.
+
+**Where each result of the report comes from**
+
+| Report | File | Command (CPU unless stated) |
+| --- | --- | --- |
+| Table 1, retrieval | `results/retrieval.json` | `python src/evaluation.py retrieval` (GPU) |
+| Table 2, main results; Table 3, ablations | `results/pipeline*.json`, `results/paired_tests.json` | `python src/evaluation.py pipeline` (GPU), then `make reanalysis` |
+| Table 4, what the verifier read; overlap | `results/reanalysis.json`, `results/session6.json` | `make reanalysis` |
+| Table 5, calibration and abstention | `results/calibration.json`, `results/abstention_transfer.json`, `results/dev_unseen.json` | `make reanalysis`; `python scripts/dev_unseen.py analyse` |
+| Table 6, quantities; negations | `results/quantity_check.json`, `results/negation_review.json` | `python scripts/quantity_check_eval.py`; `python scripts/negation_review.py score` |
+| Table 7, HoVer | `results/multihop.json` | `python scripts/run_multihop.py` (GPU) |
+| Table 8, error analysis; κ | `results/errors_two_axis.json`, `results/kappa.json` | `python scripts/annotation_kit.py tables` / `kappa` |
+| Tables A2 to A5 (confusion, FEVER-style variants, deployed system, unseen abstracts, Holm) | `results/final_review.json` | `python scripts/final_review.py` |
+| A7 / Table A6, sentences per passage | `results/sentences_ablation.json`, `results/predictions_sentences*.jsonl` | `python scripts/sentences_ablation.py collect` (full system), then `analyse` |
+| Demo cases of the video | `results/demo_check_<date>.json` | `python scripts/demo_check.py` |
+| Docker and weights on a clean machine | `results/ci/` | GitHub Actions, job `docker-full` |
 
 | Part | Metrics | Why |
 | --- | --- | --- |
@@ -274,6 +290,10 @@ The demo has three tabs:
 
 Every result shows the inference time and the model size. Invalid inputs give a clear message.
 The page loads no external fonts and listens on 127.0.0.1 unless `SERVER_NAME` is set.
+**Shared instance.** The audit log stores the claims and passages people type. On an instance used
+by several people, set `CLAIMGUARD_AUDIT_TEXT=0` to keep only a SHA-256 fingerprint of each text and
+`CLAIMGUARD_AUDIT_TAB=0` to hide the audit tab (for Docker: `docker run -e CLAIMGUARD_AUDIT_TEXT=0 -e
+CLAIMGUARD_AUDIT_TAB=0 ...`), and set a retention period for `logs/audit.jsonl`.
 
 **Command line:**
 
@@ -365,7 +385,7 @@ claimguard/
 │                             # annotation_kit.py, contrast_v2_review.py, download/upload_weights.py, ...
 ├── notebooks/                # exploration.ipynb, analysis.ipynb, 01 + 03-09 (Kaggle / Colab runs)
 ├── configs/                  # config.yaml (= default.yaml), offline.yaml, train_verifier.yaml, ...
-├── tests/                    # 90 tests: test_model.py, test_preprocessing.py, test_metrics.py, ...
+├── tests/                    # 91 tests: test_model.py, test_preprocessing.py, test_metrics.py, ...
 ├── results/                  # every JSON result, per-claim predictions, figures, annotation/
 ├── report/                   # report_draft.md, figures_src/ -> report.pdf
 ├── app.py  Dockerfile  Makefile  requirements.txt  requirements-lock.txt  pyproject.toml

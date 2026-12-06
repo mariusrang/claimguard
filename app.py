@@ -100,7 +100,9 @@ def load_pipeline() -> tuple[ClaimGuard, str]:
         # missing weights or data, no internet... the page still starts, and says why
         print(f"[claimguard] full system not loaded: {type(err).__name__}: {err}", file=sys.stderr)
         pipeline = build_pipeline(load_config("configs/offline.yaml"))
-        note = f"The full system could not be loaded: {str(err).rstrip('.')}. " + OFFLINE_NOTE.format(n=len(pipeline.corpus))
+        note = f"The full system could not be loaded: {str(err).rstrip('.')}. " + OFFLINE_NOTE.format(
+            n=len(pipeline.corpus)
+        )
         return pipeline, note
 
 
@@ -679,7 +681,7 @@ with gr.Blocks(title="ClaimGuard", **_BLOCKS_STYLE) as demo:
             ex2.click(lambda: (ANSWER_EXAMPLE, SOURCE_EXAMPLE), None, [answer_in, src2_in])
             btn2.click(check_answer_ui, [answer_in, src2_in, src2_file, thr2], [summary, page, table])
 
-        with gr.Tab("Audit log", id="audit"):
+        with gr.Tab("Audit log", id="audit", visible=os.environ.get("CLAIMGUARD_AUDIT_TAB", "1") != "0"):
             gr.HTML(
                 "<p class='cg-foot' style='font-size:14px'>Every verdict is written to <code>logs/audit.jsonl</code> "
                 "with the claim, the evidence, the score, the decision, the date and the model version, "

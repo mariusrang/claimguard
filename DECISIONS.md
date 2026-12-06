@@ -343,3 +343,29 @@ to be able to explain without notes.
   The report's sentence "dev is easier because of the overlap" was wrong and is corrected.
 - **Report length.** README says that the 10 pages are the main text and that the guidelines leave
   references and appendices out of the 5 to 10 page limit.
+
+## 6 Dec 2026 – after an outside review (ChatGPT, 17.3/20)
+
+- **Fine-tuning and new documents.** On the 123 test claims whose abstracts were never cited in
+  training, the main run (0.607) is close to zero-shot NLI (0.595; +0.012, paired bootstrap
+  [−0.091, +0.112]). The gain over zero-shot is mostly on seen abstracts. Said in the abstract,
+  Section 4.2, the discussion, Table A5 and the video.
+- **Statistics.** Holm correction over the 9 McNemar tests of the main run: main vs zero-shot
+  (p = 0.04) is no longer significant (0.20); vs BM25 zero-shot, rules, the oracle and noisy-OR vs
+  majority remain. McNemar is said to compare right/wrong answers, not macro-F1; "no evidence of a
+  difference" with the LLM judge is said not to be equivalence.
+- **Deployed system.** With threshold, conflict and quantity checks: coverage 0.953, accuracy 0.706
+  on decided claims, 11 errors and 3 right answers withheld (Table A4).
+- **Other fixes.** Abstract cut to 193 words; FEVER-style score named and its variants given
+  (Table A3); confusion matrix (Table A2); the S2 label is now said to count only missed evidence,
+  not added distractors; oracle conclusion limited to "no further average gain"; the HoVer reader's
+  budget is 330 words (to fit 512 tokens); the audit log can store fingerprints only
+  (CLAIMGUARD_AUDIT_TEXT=0) and hide its tab (CLAIMGUARD_AUDIT_TAB=0), with a test.
+- **Video script.** 687 claims ("about seven hundred"), calibration before aggregation, "on SciFact"
+  for retrieval, quantity check described with bounds and rounding, the unseen-abstract caveat, and
+  the conclusion proposed by the reviewer.
+- **A7, sentences per passage (6 Dec, run on my PC with the full system).** 1 / 2 / 3 / 5 sentences
+  give macro-F1 0.514 / 0.639 / 0.676 / 0.709. One sentence helps on claims with evidence (0.787)
+  but breaks NEI (0.196): the extra sentences both distract and give the context needed to say
+  "not enough info". n = 5 is better on test but not significantly (p = 0.08) and was not chosen
+  on dev, so the default stays 3; choosing n on dev is left as future work.

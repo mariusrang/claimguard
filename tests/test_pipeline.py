@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import random
 
 import numpy as np
@@ -292,3 +293,18 @@ def test_empty_evidence_is_invalid_not_a_confident_nei(offline_pipeline):
     )
     assert [r.decision for r in batch[:3]] == ["INVALID"] * 3
     assert batch[3].label == "SUPPORTED"
+
+
+def test_audit_can_keep_only_fingerprints(tmp_path):
+    from claimguard.audit import AuditLogger
+
+    result = {
+        "claim": "The rate is 4.35%.",
+        "label": "REFUTED",
+        "confidence": 0.9,
+        "decision": "REFUTED",
+        "evidence": [{"source": "sheet", "text": "The rate is 3.45%.", "probs": [0.1, 0.8, 0.1]}],
+    }
+    private = AuditLogger(tmp_path / "a.jsonl", store_text=False).log(result)
+    assert private["claim"].startswith("sha256:") and "4.35" not in json.dumps(private)
+    assert AuditLogger(tmp_path / "b.jsonl", store_text=True).log(result)["claim"] == "The rate is 4.35%."
