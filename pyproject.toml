@@ -31,3 +31,12 @@ extend-exclude = ["notebooks"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["E501", "B905", "UP037"]
+
+[tool.mypy]
+ignore_missing_imports = true
+files = ["src/claimguard"]
+
+[tool.interrogate]
+fail-under = 95
+exclude = ["tests", "notebooks", "scripts"]
+verbose = 1

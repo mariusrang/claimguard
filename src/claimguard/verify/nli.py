@@ -53,9 +53,13 @@ class NLIVerifier:
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
         self.torch = torch
+        self.fallback_from: str = ""  # set by build_verifier when the public checkpoint replaced mine
+        self.weights_sha: str = ""  # fingerprint of the weights, written to the audit log
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         if model is None:
             # normal case: load from the hub or from a local folder
+            if model_name is None:
+                raise ValueError("NLIVerifier needs a model name or a loaded model")
             tokenizer = AutoTokenizer.from_pretrained(model_name)
             model = AutoModelForSequenceClassification.from_pretrained(model_name)
         from claimguard.utils import ensure_float32

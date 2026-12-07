@@ -369,3 +369,19 @@ to be able to explain without notes.
   but breaks NEI (0.196): the extra sentences both distract and give the context needed to say
   "not enough info". n = 5 is better on test but not significantly (p = 0.08) and was not chosen
   on dev, so the default stays 3; choosing n on dev is left as future work.
+
+## 7 Dec 2026 – documentation and demo, no new experiment
+
+- **Appendix numbering.** Tables A2 and A3 were each used twice. The CPU table and the
+  learning-rate grid are now A7 and A8, at the end; A1 to A6 keep their numbers, so the text and
+  the video still point to the right tables.
+- **README.** Key numbers at the top, with the 0.607 on unseen abstracts next to the main score;
+  a numbered table of the ablations A1 to A7; Table 8 and the κ values. The README said the second
+  annotation pass was "a week later": it was three days later (4 December), as in the report.
+- **Types and docstrings.** mypy now passes on `src/claimguard` (4 small fixes: the two
+  attributes the pipeline sets on the verifier are declared, one list is annotated, a missing model
+  name raises a clear error, and the mcp 1.x import fallback is marked for mypy). interrogate gives
+  100% docstring coverage. Both are configured in `pyproject.toml` and listed in
+  `requirements-dev.txt`.
+- **Demo.** Six hard cases in the example menu. They are not filmed; their answers are recorded by
+  `scripts/demo_check.py`, not written by hand.

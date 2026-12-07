@@ -152,7 +152,7 @@ There is no fine-tuning on this domain.
 
 ### 3.5 Evaluation protocol and tuning
 
-**Tuning.** Only dev is used to choose the learning rate and epochs (6 settings), k ∈ {1, 3, 5, 10},
+**Tuning.** Only dev is used to choose the learning rate and epochs (6 settings, Table A8), k ∈ {1, 3, 5, 10},
 the aggregation, T (fitted for each k and aggregation on claim-level probabilities) and τ (the
 smallest value reaching 0.9 alert precision on dev); see `results/calibration.json`. One choice was
 revised after seeing test numbers: T was first fitted on passage pairs, which made the test ECE
@@ -225,7 +225,7 @@ abstracts were never cited in training the gap is +0.012 [−0.091, +0.112] (0.6
 3 seeds give 0.62, 0.71, 0.64). Fine-tuning mostly helps on abstracts seen in training. Against the
 7B judge I see no evidence of a difference (+0.005 [−0.055, +0.064]); this is not a proof of
 equivalence. The judge is 4 times slower end to end. On CPU the main
-system takes 5.9 s per claim, 5.1 s of which is reranking.
+system takes 5.9 s per claim, 5.1 s of which is reranking (Table A7).
 
 ### 4.3 Ablations
 
@@ -567,24 +567,6 @@ Table A1 – LLM-AggreFact, balanced accuracy, 100 claims per sub-dataset.
 | Reveal | **0.850** | 0.812 | 0.664 |
 | **Mean** | 0.709 | **0.721** | 0.634 |
 
-Table A2 – Verifier on CPU (5 passages per claim, 30 runs); accuracy on 209 gold-evidence pairs.
-INT8 broke the accuracy for 11% of speed, so I kept FP32.
-
-| Version | Size | p50 | Accuracy |
-| --- | --- | --- | --- |
-| FP32 (184M parameters) | 738 MB | 1,037 ms | **0.856** |
-| INT8 dynamic, all linear layers | 481 MB | 918 ms | 0.407 |
-| INT8 dynamic, feed-forward only | 568 MB | 949 ms | 0.455 |
-
-Table A3 – Dev macro-F1 of the verifier (gold evidence), batch size 16, one seed. The best setting
-beats the default (2e-5, 5 epochs) by 0.003, less than the seed noise, so I kept the default.
-
-| Learning rate | 3 epochs | 5 epochs |
-| --- | --- | --- |
-| 1e-5 | 0.824 | 0.842 |
-| 2e-5 | 0.829 | 0.855 |
-| 5e-5 | **0.858** | 0.855 |
-
 ![Figure A1 – Reliability diagram before and after temperature scaling (left), risk-coverage curve (right).](../results/figures/calibration.png){width=90%}
 
 ![Figure A2 – Errors by stage and phenomenon (110 errors).](../results/figures/errors.png){width=85%}
@@ -642,3 +624,21 @@ noisy-OR, T = 2.42), SciFact test (`results/sentences_ablation.json`). McNemar a
 | 2 | 0.639 | 0.650 | 0.745 | 0.491 | 9 / 19 | 0.09 |
 | **3 (main)** | **0.676** | 0.683 | 0.750 | 0.571 | – | – |
 | 5 | 0.709 | 0.720 | 0.729 | 0.705 | 22 / 11 | 0.08 |
+
+Table A7 – Verifier on CPU (5 passages per claim, 30 runs); accuracy on 209 gold-evidence pairs.
+INT8 broke the accuracy for 11% of speed, so I kept FP32.
+
+| Version | Size | p50 | Accuracy |
+| --- | --- | --- | --- |
+| FP32 (184M parameters) | 738 MB | 1,037 ms | **0.856** |
+| INT8 dynamic, all linear layers | 481 MB | 918 ms | 0.407 |
+| INT8 dynamic, feed-forward only | 568 MB | 949 ms | 0.455 |
+
+Table A8 – Dev macro-F1 of the verifier (gold evidence), batch size 16, one seed. The best setting
+beats the default (2e-5, 5 epochs) by 0.003, less than the seed noise, so I kept the default.
+
+| Learning rate | 3 epochs | 5 epochs |
+| --- | --- | --- |
+| 1e-5 | 0.824 | 0.842 |
+| 2e-5 | 0.829 | 0.855 |
+| 5e-5 | **0.858** | 0.855 |

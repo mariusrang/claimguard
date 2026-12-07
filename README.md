@@ -3,10 +3,19 @@
 Evidence-based claim verification with abstention.
 NLP final project, topic 2: *Fact Verification with Evidence Retrieval*.
 
-[![CI](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml/badge.svg)](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-91%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+[![CI](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml/badge.svg)](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-91%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![docstrings](https://img.shields.io/badge/docstrings-100%25-green) ![mypy](https://img.shields.io/badge/mypy-clean-blue) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 Report: [`report.pdf`](report.pdf): 10 pages of main text, then references and appendix, which the
 guidelines leave out of the 5 to 10 page limit. Video: sent by email.
+
+**At a glance** (SciFact test, 300 claims):
+
+| Macro-F1, 3 seeds | Macro-F1 on abstracts never seen in training (123 claims) | Time per claim |
+| --- | --- | --- |
+| **0.693 ± 0.012** | **0.607** [0.511, 0.690], zero-shot NLI 0.595 | 0.42 s on a T4 GPU, 5.9 s on a laptop CPU |
+
+The second number is the honest estimate for new documents: 59% of the test claims cite an
+abstract that a training claim also cites, and most of the fine-tuning gain is on those claims.
 
 ## Overview
 
@@ -221,11 +230,24 @@ The main system (seed 13, T = 2.42), used for every analysis below, gets 0.676 [
    sentences read next to the right one, not by the other passages. A gold abstract is missing for
    only 9 errors. Removing the document reranker gives 0.697 against 0.676 (p = 0.34).
 4. **Calibration lowers the ECE but abstention barely acts.** Temperature scaling takes the ECE
-   from 0.260 to 0.141, while the AURC moves from 0.142 to 0.153. At the threshold chosen on dev,
+   from 0.260 to 0.141, while the AURC moves from 0.142 to 0.153
+   ([risk-coverage curve](results/figures/risk_coverage.png)). At the threshold chosen on dev,
    the system abstains on 2% of the test claims, and 43 of the 95 errors have a confidence of 0.8
    or more.
 5. **Train/test overlap.** 59% of the test claims cite an abstract that a training claim also
    cites. These claims get 0.72 macro-F1, the others 0.61.
+
+**Ablations** (A1 is Table 1 of the report, A2 to A6 Table 3, A7 Table A6; macro-F1 on test unless stated; each line is one change to the main system):
+
+| # | What changes | Result | What it shows |
+| --- | --- | --- | --- |
+| A1 | Retriever: BM25 / dense / hybrid, with or without reranking | R@5 0.859 to 0.935 (Table 1) | dense + rerank finds more gold abstracts (p = 0.0007) |
+| A2 | Reranker × sentence picker (2 × 2) | 0.676 / 0.680 / 0.697 / 0.676 | the reranker's retrieval gain does not reach the verdicts (p ≥ 0.34) |
+| A3 | Passages read, k = 1 / 3 / 5 / 10 | 0.678 / 0.676 / 0.675 / 0.667 | k barely matters |
+| A4 | Aggregation, each tuned on dev | 0.678 / 0.681 / 0.676 | combining passages gives no measurable gain |
+| A5 | Starting checkpoint: plain DeBERTa / NLI | 0.509 / 0.693 | NLI pretraining is worth about 0.18 with 687 training claims |
+| A6 | Evidence given (accuracy, 188 claims) | 0.750 / 0.851 / 0.851 | the extra sentences next to the gold ones mislead the verifier |
+| A7 | Sentences per passage, 1 / 2 / 3 / 5 | 0.514 / 0.639 / 0.676 / 0.709 | fewer sentences break NEI; 5 is not chosen on dev (p = 0.08) |
 
 **Stress tests** (verifier given the evidence):
 
@@ -261,9 +283,28 @@ The 95 SciFact test errors and 15 Climate-FEVER errors are annotated by hand on 
 - the **phenomenon** that made the claim hard.
 
 The annotation sheet shows the three passages the verifier read and the gold sentences
-(`results/annotation/`). A second pass on 30 errors, done a week later, gives Cohen's κ
-(`results/kappa.json`). `make annotation` rebuilds the tables. My first, single-axis annotation was
-withdrawn; `results/annotation/README.md` explains why.
+(`results/annotation/`). `make annotation` rebuilds the tables. My first, single-axis annotation
+was withdrawn; `results/annotation/README.md` explains why.
+
+| Stage \ phenomenon | Quantity | Negation / direction | Specificity | Vocabulary | Several sentences | Causal / hedge | Total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Not retrieved | 0 | 2 | 3 | 0 | 1 | 0 | 6 |
+| Sentences missed | 3 | 1 | 1 | 0 | 0 | 0 | 5 |
+| Verifier, gold sentences read | 2 | 13 | 3 | 3 | 1 | 0 | 22 |
+| No-evidence distractor | 4 | 0 | 41 | 0 | 0 | 6 | 51 |
+| Questionable gold label | 3 | 7 | 10 | 0 | 3 | 3 | 26 |
+| **Total** | 12 | 23 | 58 | 3 | 5 | 9 | 110 |
+
+- Almost half of the errors (51) are claims with no evidence where a passage on the right topic is
+  taken as proof, mostly about a different population or outcome (41).
+- When the verifier fails with the gold sentences in front of it, it is mostly negation or the
+  direction of an effect (13 of 22).
+- I find 26 gold labels debatable; as the only annotator, I do not correct the scores with them.
+- Stability: a second pass on 30 errors, first labels hidden, three days later (4 December), gives
+  Cohen's κ = 0.86 for the stage (27 of 30 identical) and 0.58 for the phenomenon (22 of 30), in
+  `results/kappa.json`. One annotator and a short gap: memory may inflate the agreement.
+- 95 of the 110 errors are SciFact test errors, which is all of them; the 15 Climate-FEVER errors
+  bring the total over 100.
 
 ## Demo
 
@@ -277,7 +318,11 @@ make demo-offline    # no download: rule-based verifier on a 12-document sample
 The demo has three tabs:
 
 - **Check one claim** (the core task) checks one sentence against the 5,183 SciFact abstracts or
-  your own documents. It shows the three probabilities, the passages read and the decision.
+  your own documents. It shows the three probabilities, the passages read and the decision. The
+  example menu also has six hard cases against the mortgage sheet: a changed number, a rounded
+  bound, a negation, a claim not in the sources, two sources that disagree, and a French claim.
+  Their names say what makes them hard, not what the system answers; `python scripts/demo_check.py`
+  records the answers of the full system in `results/demo_check_<date>.json`.
 - **Check an AI answer** (extension) splits an answer into sentences, with one claim per bullet
   of a list, and underlines each one. The line style depends on the decision, so colour is not
   needed to read it. A note in the margin shows the passage read; for a contradicted claim it also

@@ -463,6 +463,25 @@ ANSWER_EXAMPLE = (
 
 EXAMPLE_CLAIM = "The Horizon Home loan has a fixed rate of 4.35% over 20 years."
 
+# Hard cases for the "Check one claim" tab, against the product sheet above. The names say what
+# makes each case hard, not what the system answers: scripts/demo_check.py records the answers.
+CONFLICT_SOURCE = (
+    "Product sheet, March: application fees for the Horizon Home loan are 900 euros.\n\n"
+    "Price list, June: application fees for the Horizon Home loan are 1,500 euros."
+)
+FRENCH_SOURCE = (
+    "Le taux fixe du prêt Horizon Home est de 3,45 % sur 20 ans. L'apport personnel minimum est de "
+    "10 % du montant du projet. Les frais de dossier sont de 900 euros."
+)
+HARD_CASES = [
+    ("Hard case: a number changed", "Application fees for the Horizon Home loan are 1,200 euros.", SOURCE_EXAMPLE),
+    ("Hard case: a rounded bound", "Application fees for the Horizon Home loan are less than 1,000 euros.", SOURCE_EXAMPLE),
+    ("Hard case: negation", "Early repayment of the Horizon Home loan is free of charge.", SOURCE_EXAMPLE),
+    ("Hard case: not in the sources", "The Horizon Home loan can be signed online in ten minutes.", SOURCE_EXAMPLE),
+    ("Hard case: two sources disagree", "Application fees for the Horizon Home loan are 900 euros.", CONFLICT_SOURCE),
+    ("Hard case: French", "Les frais de dossier du prêt Horizon Home sont de 900 euros.", FRENCH_SOURCE),
+]
+
 # ---------------------------------------------------------------- look and feel
 
 INK, PAPER, RULE = "#1B2333", "#F3F5F8", "#D8DEE7"
@@ -631,6 +650,7 @@ with gr.Blocks(title="ClaimGuard", **_BLOCKS_STYLE) as demo:
                 text[:90] + ("..." if len(text) > 90 else ""): (text, src)
                 for text, src in corpus_examples() + [[EXAMPLE_CLAIM, SOURCE_EXAMPLE]]
             }
+            examples.update({name: (text, src) for name, text, src in HARD_CASES})
             with gr.Row(equal_height=False):
                 with gr.Column(scale=4, min_width=300, elem_classes="cg-inputs"):
                     claim_in = gr.Textbox(label="Claim", lines=2, placeholder="One factual sentence")

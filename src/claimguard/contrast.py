@@ -243,7 +243,7 @@ def vitaminc_numeric_pairs(rows: list[dict], n_pairs: int = 150, seed: int = 13)
     for r in rows:
         if r.get("label") in ("SUPPORTS", "REFUTES"):
             by_evidence.setdefault(r["evidence"], []).append(r)
-    pairs = []
+    pairs: list[dict] = []
     for evidence, group in by_evidence.items():
         sup = [r for r in group if r["label"] == "SUPPORTS"]
         ref = [r for r in group if r["label"] == "REFUTES"]

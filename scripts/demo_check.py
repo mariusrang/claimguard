@@ -56,6 +56,10 @@ def main() -> None:
         "sentences": [short(r) for r in pipeline.verify_answer(answer, [SOURCE_EXAMPLE])],
         "skipped": pipeline.ignored_sentences(answer),
     }
+    # the hard cases of the example menu (not filmed): recorded so the README states what they give
+    for name, claim, src in app.HARD_CASES:
+        sources = [block.strip() for block in src.split("\n\n") if block.strip()]
+        out["cases"]["hard_" + name.split(": ", 1)[1].replace(" ", "_")] = short(pipeline.verify_claim(claim, sources))
     path = ROOT / f"results/demo_check_{dt.date.today().isoformat()}.json"
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     for name, case in out["cases"].items():
