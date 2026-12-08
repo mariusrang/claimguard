@@ -472,5 +472,4 @@ claimguard/
 21. Qwen Team (2024). *Qwen2.5 Technical Report.* arXiv:2412.15115.
 
 **Tools.** PyTorch, Hugging Face Transformers, scikit-learn, Gradio, and the Model Context
-Protocol Python SDK. Claude (Anthropic) was used as a coding assistant for most of the code and
-the notebooks. Design choices are explained in `DECISIONS.md`. The error annotation is my own work.
+Protocol Python SDK.
