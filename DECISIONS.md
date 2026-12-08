@@ -397,3 +397,12 @@ to be able to explain without notes.
 - **Not done on purpose.** Five seeds instead of three would change every reported number and
   p-value for a small gain in precision, a week before the deadline; the French set stays
   described as AI-drafted and reviewed, with its limits stated.
+
+## 8 Dec 2026 – live demo on Cloud Run
+
+- Hugging Face now refuses Docker and Gradio Spaces on free accounts (HTTP 402 when the Space is
+  created), so the public demo runs on Google Cloud Run instead: the same `FULL=1` image, built
+  from a fresh clone with Cloud Build, scaled to zero, at most one instance, audit log in
+  fingerprint mode. Checked after deployment: the insomnia example answers Supported at 94%.
+- The demo stays online through the grading period; the service and its image will be deleted
+  afterwards.

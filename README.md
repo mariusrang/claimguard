@@ -8,6 +8,10 @@ NLP final project, topic 2: *Fact Verification with Evidence Retrieval*.
 Report: [`report.pdf`](report.pdf): 10 pages of main text, then references and appendix, which the
 guidelines leave out of the 5 to 10 page limit. Video: sent by email.
 
+**Live demo:** https://claimguard-330747217556.europe-west1.run.app (the full system of the
+report on Google Cloud Run, CPU only: the first visit after a pause takes up to a minute while
+the models load, then a few seconds per claim).
+
 **At a glance** (SciFact test, 300 claims):
 
 | Macro-F1, 3 seeds | Macro-F1 on abstracts never seen in training (123 claims) | Time per claim |
@@ -414,20 +418,30 @@ fallback).
 The logs of run #36 (5 Dec 2026), with the lines that prove each point, are in
 [`results/ci/`](results/ci/README.md).
 
-### Hugging Face Space
+### Live demo on Google Cloud Run
 
-The same full image runs as a Docker Space on the free CPU hardware (about 6 s per claim; the
-Space sleeps after two days without visits, and the first request then wakes it up).
+The live demo is the full image above (`FULL=1`), built with Cloud Build and served by Cloud Run
+(europe-west1, 2 vCPU, 4 GiB, scaled to zero when nobody uses it, at most one instance). The
+audit log of this public instance stores fingerprints, not what visitors type
+(`CLAIMGUARD_AUDIT_TEXT=0`). Deployed on 8 Dec 2026 from a fresh clone of this repository:
 
 ```bash
-pip install huggingface_hub
-huggingface-cli login                 # a token with write access, kept in your HF cache only
-python scripts/make_space.py --push   # copies the git-tracked files to build/hf_space and uploads them
+git clone https://github.com/mariusrang/claimguard.git && cd claimguard
+sed -i 's/^ARG FULL=0/ARG FULL=1/' Dockerfile
+IMG=europe-west1-docker.pkg.dev/<project>/cloud-run-source-deploy/claimguard:v1
+gcloud builds submit --region=europe-west1 --tag "$IMG" --timeout=3600s --machine-type=e2-highcpu-8 .
+gcloud run deploy claimguard --image "$IMG" --region europe-west1 --port 7860 --memory 4Gi --cpu 2 \
+  --cpu-boost --min-instances 0 --max-instances 1 --concurrency 4 --timeout 300 \
+  --set-env-vars CLAIMGUARD_AUDIT_TEXT=0 --allow-unauthenticated
 ```
 
-`scripts/make_space.py` copies only files tracked by git, sets `FULL=1` so the dense index of the
-5,183 abstracts is computed at build time, and sets `CLAIMGUARD_AUDIT_TEXT=0` so the public
-instance logs fingerprints, not what visitors type.
+The build took 14 minutes; during it the verifier was downloaded with its SHA-256 check and
+answered the build-time test claim. The deployed page answers the insomnia example *Supported* at
+94%, as in the report.
+
+`scripts/make_space.py` builds the same image as a Hugging Face Docker Space. Since mid-2026,
+Hugging Face only hosts Docker and Gradio Spaces for paid accounts, which is why the live demo runs
+on Cloud Run instead.
 
 ## Project Structure
 

@@ -1,6 +1,6 @@
 """Build (and optionally push) the Hugging Face Space of the demo.
 
-    python scripts/make_space.py                         # -> build/hf_space, nothing sent
+    python scripts/make_space.py                         # -> <temp>/claimguard_hf_space, nothing sent
     python scripts/make_space.py --push                  # same, then upload to mariusrang/claimguard
     python scripts/make_space.py --push --space <user>/<name>
 
@@ -20,10 +20,12 @@ from __future__ import annotations
 import argparse
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "build" / "hf_space"
+# outside the project (and outside OneDrive, which locks folders while it syncs them)
+OUT = Path(tempfile.gettempdir()) / "claimguard_hf_space"
 SPACE = "mariusrang/claimguard"
 
 HEADER = """---
@@ -63,7 +65,9 @@ def tracked_files() -> list[str]:
 
 def build() -> Path:
     if OUT.exists():
-        shutil.rmtree(OUT)
+        shutil.rmtree(OUT, ignore_errors=True)
+    if OUT.exists() and any(OUT.iterdir()):
+        raise SystemExit(f"Could not empty {OUT}: delete it by hand and run again")
     keep = ("src/", "configs/", "data/sample/", "data/french_bank/", "data/scripts/", "models/", "scripts/")
     files = [f for f in tracked_files() if f.startswith(keep) or f in (
         "app.py", "pyproject.toml", "requirements-lock.txt", "LICENSE", "Dockerfile")]
