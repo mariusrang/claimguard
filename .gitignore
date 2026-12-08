@@ -21,3 +21,6 @@ models/*
 logs/
 # Windows / OneDrive
 desktop.ini
+
+# Hugging Face Space build (scripts/make_space.py)
+build/

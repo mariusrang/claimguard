@@ -385,3 +385,15 @@ to be able to explain without notes.
   `requirements-dev.txt`.
 - **Demo.** Six hard cases in the example menu. They are not filmed; their answers are recorded by
   `scripts/demo_check.py`, not written by hand.
+
+## 8 Dec 2026 – Space and the "written by me" column
+
+- **Hugging Face Space.** `scripts/make_space.py` builds a Docker Space from the git-tracked files
+  with `FULL=1` (dense index computed at build time) and the audit log in fingerprint mode, and
+  pushes it with the user's own Hugging Face login. No token is stored in the repository.
+- **Architecture table.** It now says, step by step, what I wrote and what comes from a library
+  (pre-trained weights through transformers, scipy for two numerical routines, Gradio and the MCP
+  SDK for delivery).
+- **Not done on purpose.** Five seeds instead of three would change every reported number and
+  p-value for a small gain in precision, a week before the deadline; the French set stays
+  described as AI-drafted and reviewed, with its limits stated.

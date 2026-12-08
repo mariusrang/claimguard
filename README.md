@@ -110,15 +110,21 @@ pipeline runs on French text.
 
 ![ClaimGuard pipeline](results/figures/architecture.png)
 
-| Step | Model / method | File |
-| --- | --- | --- |
-| Lexical retrieval | BM25 Okapi, inverted index written from scratch | `src/claimguard/retrieval/bm25.py` |
-| Dense retrieval | `BAAI/bge-small-en-v1.5`, exact cosine search | `retrieval/dense.py` |
-| Hybrid | Reciprocal Rank Fusion (k = 60) | `retrieval/hybrid.py` |
-| Reranking + sentence selection | `cross-encoder/ms-marco-MiniLM-L-6-v2` | `retrieval/rerank.py` |
-| Verifier | DeBERTa-v3-base (184M), from `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`, fine-tuned on SciFact | `verify/nli.py`, `verify/train.py` |
-| Decision | aggregation (mean / most decisive / noisy-OR), temperature, threshold | `aggregate.py`, `calibrate.py` |
-| Checks | quantity check, conflict check | `guards.py` |
+What I wrote and what comes from a library. No copied implementation and no hosted API: the
+libraries give pre-trained weights and basic tensor operations; the methods around them are in
+this repository.
+
+| Step | Written by me | From a library | File |
+| --- | --- | --- | --- |
+| Lexical retrieval | BM25 Okapi: tokenizer, inverted index, scoring | numpy only | `src/claimguard/retrieval/bm25.py`, `text.py` |
+| Dense retrieval | pooling, normalisation, exact cosine search, cached index | `BAAI/bge-small-en-v1.5` weights (transformers) | `retrieval/dense.py` |
+| Hybrid | Reciprocal Rank Fusion (k = 60) | none | `retrieval/hybrid.py` |
+| Reranking + sentence selection | scoring loop, choice of the 3 sentences per passage | `cross-encoder/ms-marco-MiniLM-L-6-v2` weights (transformers) | `retrieval/rerank.py` |
+| Verifier (184M) | training loop (AdamW, warmup, mixed precision, dev selection), training pairs | DeBERTa-v3-base weights from `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` (transformers) | `verify/nli.py`, `verify/train.py` |
+| Decision | aggregation (mean / most decisive / noisy-OR), temperature fitting, threshold | scipy `minimize_scalar` for the temperature | `aggregate.py`, `calibrate.py` |
+| Checks | quantity check (bounds, rounding), conflict check | none | `guards.py` |
+| Statistics | McNemar, paired bootstrap, permutation test, Holm | scipy `binomtest` | `stats.py`, `metrics.py`, `scripts/final_review.py` (Holm) |
+| Delivery | Gradio app, MCP tools, audit log, Docker image | Gradio, MCP SDK | `app.py`, `mcp_server.py`, `audit.py`, `Dockerfile` |
 
 **Tuning.** Everything is chosen on dev only:
 
@@ -407,6 +413,21 @@ user `app`, and the insomnia claim answered SUPPORTED by the fine-tuned verifier
 fallback).
 The logs of run #36 (5 Dec 2026), with the lines that prove each point, are in
 [`results/ci/`](results/ci/README.md).
+
+### Hugging Face Space
+
+The same full image runs as a Docker Space on the free CPU hardware (about 6 s per claim; the
+Space sleeps after two days without visits, and the first request then wakes it up).
+
+```bash
+pip install huggingface_hub
+huggingface-cli login                 # a token with write access, kept in your HF cache only
+python scripts/make_space.py --push   # copies the git-tracked files to build/hf_space and uploads them
+```
+
+`scripts/make_space.py` copies only files tracked by git, sets `FULL=1` so the dense index of the
+5,183 abstracts is computed at build time, and sets `CLAIMGUARD_AUDIT_TEXT=0` so the public
+instance logs fingerprints, not what visitors type.
 
 ## Project Structure
 
