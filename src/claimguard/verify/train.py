@@ -38,6 +38,7 @@ def build_training_pairs(
     augment_with_selected: bool = True,
     seed: int = 13,
     selector=None,
+    gold_abstract_negatives: int = 0,
 ) -> list[Pair]:
     """Turn SciFact claims into (claim, evidence, label) training pairs.
 
@@ -50,6 +51,12 @@ def build_training_pairs(
     trained with the lexical picker (default) while the pipeline picks sentences with the
     cross-encoder at test time; passing the cross-encoder here removes that mismatch
     (session 6 measures the difference, see results/session6.json).
+
+    `gold_abstract_negatives` (session 7): for a SUPPORTED / REFUTED claim, also add
+    up to that many pairs made of NON-rationale sentences of the gold abstract, with the
+    label NEI. These are the hardest negatives there are: same abstract, same topic, same
+    words, but they do not decide the claim. The error analysis showed that this is
+    exactly where the verifier goes wrong.
     """
     rng = random.Random(seed)
     selector = selector or LexicalReranker()
@@ -70,6 +77,19 @@ def build_training_pairs(
                 picked = select_sentences(selector, claim.text, doc, n_sentences)
                 if set(picked) & set(sent_ids) and picked != sent_ids:
                     pairs.append((claim.text, " ".join(doc.sentences[i] for i in picked), y))
+
+            if gold_abstract_negatives > 0:
+                # sentences of the right abstract that are NOT rationales: same topic, no verdict.
+                # I take the ones the picker likes best, because those are the ones it will
+                # show the verifier at test time when it misses the rationale.
+                others = [i for i in range(len(doc.sentences)) if i not in set(sent_ids)]
+                if len(others) >= n_sentences:
+                    ranked = rerank(selector, claim.text, [doc.sentences[i] for i in others], len(others))
+                    order = [others[j] for j, _ in ranked]
+                    for g in range(gold_abstract_negatives):
+                        chosen = sorted(order[g * n_sentences : (g + 1) * n_sentences])
+                        if len(chosen) == n_sentences:
+                            pairs.append((claim.text, " ".join(doc.sentences[i] for i in chosen), NEI))
         if claim.label == "NEI":
             for doc_id in claim.cited_doc_ids:
                 if doc_id in corpus:

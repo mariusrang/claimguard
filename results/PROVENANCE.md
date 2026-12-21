@@ -48,3 +48,10 @@ Two Kaggle runs (GPU T4), 23-24 Nov 2026.
 - Annotation: `annotation/pass1.xlsx` and `pass2.xlsx`, annotated by hand by me
   **[dates]**. `kappa.json`, `errors_two_axis.json` and `errors_table.md` come from
   `scripts/annotation_kit.py`. The first annotation is in `annotation/withdrawn/` (see its README).
+- Session 7 (21 Dec 2026, after the hand-in, CPU only, no GPU), `scripts/session7.py`:
+  `session7.json` (parts `selector`, `retrieval`, `selector_on_retrieved_top5`, `evaluate`),
+  `session7_retrieved.json` (top 10 documents of every dev and test claim, identical to the
+  main run of the report for all 300 test claims) and `session7_logits_v1.jsonl` (the report
+  verifier, unchanged, for each picker x number of sentences x document). The fine-tuned picker
+  itself is in `models/selector/` (not committed, 90 MB). The GPU part (new verifiers, 5 seeds)
+  is `notebooks/10_kaggle_session7.ipynb`, not run yet.

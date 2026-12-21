@@ -539,6 +539,7 @@ calibration per claim type, multi-hop dense retrieval (Xiong et al., 2021).
 24. Xiao, S., Liu, Z., Zhang, P., Muennighoff, N. (2023). C-Pack: Packaged Resources To Advance General Chinese Embedding. arXiv:2309.07597.
 25. Xiong, W., et al. (2021). Answering Complex Open-Domain Questions with Multi-Hop Dense Retrieval. ICLR.
 26. Yang, Z., et al. (2018). HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering. EMNLP.
+27. Li, X., Burns, G., Peng, N. (2021). A Paragraph-level Multi-task Learning Model for Scientific Fact-Verification. SDU workshop at AAAI.
 
 ## AI use statement
 
@@ -547,6 +548,8 @@ I wrote the project code with help from Claude (Anthropic), which assisted with 
 I wrote the report draft. For this revision, I gave ChatGPT my interpretation of Table 8, my annotations and the points I wanted to make. It checked the selected examples against my spreadsheet, drafted the prose for Sections 5.2 and 5.3 and the supporting sentence in Section 5.5, and edited the protocol, French-set description, ethics discussion and this statement. I used an AI assistant to draft the French banking documents and claims and reviewed the set with it, correcting one label.
 
 I withdrew the earlier error sheet because I could not establish its provenance. I annotated all 110 errors in the replacement first pass myself, without AI, and carried out the second pass on 4 December under the same conditions. I checked the Climate-FEVER numeric contrast set by hand. I also requested a separate AI review of the contrast-set spreadsheet. I recorded the video narration and screen captures myself. The only language models appearing in the reported results are the systems I evaluated.
+
+The session-7 work of 21 December (Table A9: the fine-tuned picker, the official SciFact metrics and their code, and the comparison with published systems) was written and run by Claude at my request, after the hand-in; I checked the numbers against `results/session7.json`.
 
 ## Appendix (outside the 10-page limit)
 
@@ -642,3 +645,29 @@ beats the default (2e-5, 5 epochs) by 0.003, less than the seed noise, so I kept
 | 1e-5 | 0.824 | 0.842 |
 | 2e-5 | 0.829 | 0.855 |
 | 5e-5 | **0.858** | 0.855 |
+
+Table A9 – After the hand-in (session 7, 21 December; `scripts/session7.py`, `results/session7.json`).
+Nothing above uses these runs. Same 300 test claims, open setting. The first three columns are the
+official SciFact metrics (Wadden et al., 2020): abstract level, label only (Abs.) and label plus a
+complete gold rationale set (Abs.+R), and sentence level, selection plus label (Sent.). The papers
+report the official dev set, which is my test set, so these rows can be compared; they are not
+leaderboard numbers.
+
+| System | Abs. | Abs.+R | Sent. | Macro-F1 | Unseen abstracts |
+| --- | --- | --- | --- | --- | --- |
+| VeriSci (reported by Li et al., 2021) | 0.521 | 0.500 | 0.431 | – | – |
+| ParagraphJoint, SciFact only (Li et al., 2021) | 0.597 | 0.553 | 0.502 | – | – |
+| ParagraphJoint, full model (Li et al., 2021) | 0.651 | 0.599 | 0.552 | – | – |
+| ClaimGuard, main run of the report | 0.545 | 0.478 | 0.252 | 0.676 | 0.607 |
+| Same verifier, sentences per passage chosen on dev (5) | 0.612 | 0.537 | 0.303 | 0.697 | 0.679 |
+| Same verifier, picker fine-tuned on SciFact, report setting | – | – | – | 0.671 | – |
+
+I fine-tuned the sentence picker (the MiniLM cross-encoder) on the rationales of my train split
+for 3 epochs, the best epoch chosen on dev. On the gold abstracts of the test claims, its F1 for
+3 sentences rises from 0.487 to 0.588, and at least one rationale is among the 3 picked sentences
+for 97% of the claims instead of 89%. With my verifier, it does not help: that verifier was
+trained on sentences chosen by a lexical rule. Choosing the number of sentences on dev (2, 3 or 5,
+with k and the aggregation) gives 0.697 macro-F1 instead of 0.676 (McNemar p = 0.32), and 0.679
+instead of 0.607 on unseen abstracts. ClaimGuard labels the right abstract about as often as
+these systems but is weak at the sentence level, because it always passes 3 or 5 sentences on.
+Retraining the verifier with the new picker (5 seeds) needs a GPU and was not run yet.

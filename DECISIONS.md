@@ -406,3 +406,41 @@ to be able to explain without notes.
   fingerprint mode. Checked after deployment: the insomnia example answers Supported at 94%.
 - The demo stays online through the grading period; the service and its image will be deleted
   afterwards.
+
+## 21 Dec 2026 – session 7, after the hand-in
+
+After the hand-in I compared ClaimGuard with what the SciFact papers report and tried the
+changes my own error analysis pointed to. Everything is in `scripts/session7.py` and
+`results/session7.json`; the report numbers of 15 December are not changed, the new ones are in
+a separate appendix table (A9) and a separate README section.
+
+- **Sentence picker fine-tuned on SciFact** (`src/claimguard/selector.py`). Same MiniLM
+  cross-encoder, trained 3 epochs on 13,204 (claim, sentence) pairs of the train split (876
+  rationale sentences), best epoch on dev. On the gold abstracts of the test claims, F1@3 goes
+  from 0.487 to 0.588 and the share of claims with at least one rationale among the 3 picked
+  sentences from 0.888 to 0.973. Trained on CPU, without a GPU (50 min).
+- **The report verifier with the new picker does not get better.** At the report setting
+  (k = 3, noisy-OR, T = 2.42) it gives 0.671 against 0.676 with the old picker. The verifier
+  was trained on sentences chosen by the lexical picker, so a better picker alone is not enough:
+  the verifier has to be trained with it. That is the Kaggle part below.
+- **The number of sentences, chosen on dev this time.** On 7 December I left "choose n on dev"
+  as future work. With n in {2, 3, 5}, k in {1, 3, 5} and the three aggregations, dev picks
+  n = 5, k = 1, mean (old picker): test macro-F1 0.697 [0.639, 0.748] against 0.676, McNemar
+  p = 0.32 (not significant), and **0.679 on the 123 unseen-abstract claims against 0.607**.
+- **Official SciFact metrics.** `claimguard.metrics.scifact_metrics` computes the abstract-level
+  (label only, label + rationale) and sentence-level (selection + label) F1 of Wadden et al.
+  (2020), with the rule that a rationale counts only if a whole gold rationale set is predicted.
+  Main run of the report: 0.545 / 0.478 / 0.252. This lets me put ClaimGuard next to the
+  papers that report the official dev set in the open setting (VeriSci 0.521 / 0.500 / 0.431,
+  ParagraphJoint trained on SciFact only 0.597 / 0.553 / 0.502, Li et al. 2021). These are not
+  leaderboard numbers: the official test labels are hidden.
+- **Kaggle part, not run yet** (`notebooks/10_kaggle_session7.ipynb`): bge-base vs bge-small,
+  the verifier retrained with the new picker and hard negatives from the gold abstract (its
+  non-rationale sentences that the picker likes best, labelled NEI), 5 seeds, their ensemble.
+  It needs a T4 (training the verifier ran out of memory in the 7 GB of the CPU machine).
+- **Also:** the demo can show the whole abstract with the sentences the verifier read
+  highlighted; a model card for the Hugging Face page (`docs/model_card_verifier.md`); the Colab
+  notebook clones the repository by default (one click from the README badge); a blind review
+  kit for the French set (`scripts/french_review.py`), which I still have to fill in myself.
+- **Already there, not redone:** the reliability diagram (Figure `reliability.png`) and the
+  ablation of the quantity and conflict checks (Table A4, `reanalysis.json`).

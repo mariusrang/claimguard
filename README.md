@@ -3,7 +3,7 @@
 Evidence-based claim verification with abstention.
 NLP final project, topic 2: *Fact Verification with Evidence Retrieval*.
 
-[![CI](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml/badge.svg)](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-91%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-88%25-green) ![docstrings](https://img.shields.io/badge/docstrings-100%25-green) ![mypy](https://img.shields.io/badge/mypy-clean-blue) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+[![CI](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml/badge.svg)](https://github.com/mariusrang/claimguard/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-97%20passing-brightgreen) ![coverage](https://img.shields.io/badge/coverage-85%25-green) ![docstrings](https://img.shields.io/badge/docstrings-100%25-green) ![mypy](https://img.shields.io/badge/mypy-clean-blue) ![python](https://img.shields.io/badge/python-3.10%2B%20(lock%3A%203.11)-blue) ![license](https://img.shields.io/badge/license-MIT-lightgrey) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mariusrang/claimguard/blob/main/notebooks/01_colab_run_all.ipynb)
 
 Report: [`report.pdf`](report.pdf): 10 pages of main text, then references and appendix, which the
 guidelines leave out of the 5 to 10 page limit. Video: sent by email.
@@ -62,7 +62,7 @@ Everything else runs on CPU.
 git clone https://github.com/mariusrang/claimguard.git && cd claimguard
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 make install          # pip install -r requirements-dev.txt && pip install -e .
-make test             # 91 tests, no download needed
+make test             # 97 tests, no download needed
 ```
 
 Exact versions on which the tests pass (Python 3.11, the version of the Docker image):
@@ -258,6 +258,45 @@ The main system (seed 13, T = 2.42), used for every analysis below, gets 0.676 [
 | A5 | Starting checkpoint: plain DeBERTa / NLI | 0.509 / 0.693 | NLI pretraining is worth about 0.18 with 687 training claims |
 | A6 | Evidence given (accuracy, 188 claims) | 0.750 / 0.851 / 0.851 | the extra sentences next to the gold ones mislead the verifier |
 | A7 | Sentences per passage, 1 / 2 / 3 / 5 | 0.514 / 0.639 / 0.676 / 0.709 | fewer sentences break NEI; 5 is not chosen on dev (p = 0.08) |
+
+### After the hand-in: session 7 (21 December)
+
+Everything above is the project as handed in on 15 December. Afterwards I compared ClaimGuard
+with the SciFact papers and tried the changes my error analysis pointed to
+(`scripts/session7.py`, `results/session7.json`, details in `DECISIONS.md`).
+
+**Official SciFact metrics.** The papers report abstract-level and sentence-level F1, not
+macro-F1, so I added them (`claimguard.metrics.scifact_metrics`). Same 300 claims as my test set
+(the official dev set), open setting (the system retrieves the abstracts itself):
+
+| System | Abstract, label only | Abstract, label + rationale | Sentence, selection + label |
+| --- | --- | --- | --- |
+| VeriSci (Wadden et al., 2020), as reported by Li et al. (2021) | 0.521 | 0.500 | 0.431 |
+| ParagraphJoint trained on SciFact only (Li et al., 2021) | 0.597 | 0.553 | 0.502 |
+| ParagraphJoint, full model (Li et al., 2021) | 0.651 | 0.599 | 0.552 |
+| ClaimGuard, main run of the report | 0.545 | 0.478 | 0.252 |
+| ClaimGuard, number of sentences chosen on dev (below) | 0.612 | 0.537 | 0.303 |
+
+ClaimGuard finds the right abstract with the right label as often as these systems, but it is
+weaker on the rationale: it always gives 3 sentences (5 in the last line) where they give the
+exact ones, and the sentence-level metric punishes every extra sentence.
+
+**What changed, one thing at a time:**
+
+| Change | Result on test | Paired test vs report |
+| --- | --- | --- |
+| Sentence picker fine-tuned on SciFact rationales | rationale F1@3 on gold abstracts 0.487 → **0.588**, hit@3 0.888 → **0.973** | – |
+| Same verifier, new picker, report setting (k = 3, noisy-OR) | macro-F1 0.676 → 0.671 | p = 1.0 |
+| Number of sentences chosen on dev (n = 5, k = 1, mean) | macro-F1 0.676 → **0.697** [0.639, 0.748] | p = 0.32 |
+| … on the 123 claims about unseen abstracts | 0.607 → **0.679** | – |
+
+The new picker finds the rationales much more often, but my verifier was trained on sentences
+picked by a lexical rule, so it does not use them better: the picker and the verifier have to
+be trained together. That part needs a GPU (the verifier does not fit in memory on CPU) and is
+ready in `notebooks/10_kaggle_session7.ipynb`: the verifier retrained with the new picker and
+with hard negatives from the gold abstract, 5 seeds, their ensemble, and bge-base vs bge-small.
+Choosing the number of sentences on dev is the only change that helps here; it is not
+significant on 300 claims, but it is the largest gain on unseen abstracts I measured.
 
 **Stress tests** (verifier given the evidence):
 
@@ -459,15 +498,16 @@ claimguard/
 │       ├── retrieval/        # bm25.py, dense.py, hybrid.py, rerank.py
 │       ├── verify/           # nli.py, train.py, lexical.py, llm_judge.py
 │       ├── pipeline.py  decompose.py  guards.py  aggregate.py  calibrate.py
-│       ├── metrics.py  stats.py  contrast.py  multihop.py  aggrefact.py
+│       ├── metrics.py  stats.py  contrast.py  multihop.py  aggrefact.py  selector.py
 │       └── mcp_server.py  audit.py  data.py  text.py  efficiency.py  utils.py
-├── scripts/                  # evaluate.py, train_verifier.py, reanalysis.py, session5/6.py,
-│                             # annotation_kit.py, contrast_v2_review.py, download/upload_weights.py, ...
-├── notebooks/                # exploration.ipynb, analysis.ipynb, 01 + 03-09 (Kaggle / Colab runs)
+├── scripts/                  # evaluate.py, train_verifier.py, reanalysis.py, session5/6/7.py,
+│                             # annotation_kit.py, french_review.py, download/upload_weights.py, ...
+├── notebooks/                # exploration.ipynb, analysis.ipynb, 01 + 03-10 (Kaggle / Colab runs)
 ├── configs/                  # config.yaml (= default.yaml), offline.yaml, train_verifier.yaml, ...
-├── tests/                    # 91 tests: test_model.py, test_preprocessing.py, test_metrics.py, ...
+├── tests/                    # 97 tests: test_model.py, test_preprocessing.py, test_metrics.py, ...
 ├── results/                  # every JSON result, per-claim predictions, figures, annotation/
 ├── report/                   # report_draft.md, figures_src/ -> report.pdf
+├── docs/                     # model card of the verifier (Hugging Face page)
 ├── app.py  Dockerfile  Makefile  requirements.txt  requirements-lock.txt  pyproject.toml
 └── README.md  PLAN.md  DECISIONS.md  LICENSE
 ```
@@ -475,7 +515,7 @@ claimguard/
 ## Future Work
 
 - Hard negatives drawn from the gold abstract itself, so that the verifier learns that the right
-  topic is not enough (the main error source).
+  topic is not enough (the main error source). Ready to run in session 7 (Kaggle notebook 10).
 - Calibration per claim type: a confidence on an amount does not mean the same as on a description.
 - A small LLM to split answers into claims and resolve pronouns.
 - Multi-hop dense retrieval: my iterative search finds all the articles of a 4-hop HoVer claim
@@ -505,6 +545,7 @@ claimguard/
 19. Laurer et al. (2024). *Less Annotating, More Classifying.* Political Analysis.
 20. Jiang et al. (2020). *HoVer.* Findings of EMNLP.
 21. Qwen Team (2024). *Qwen2.5 Technical Report.* arXiv:2412.15115.
+22. Li, Burns & Peng (2021). *A Paragraph-level Multi-task Learning Model for Scientific Fact-Verification.* SDU workshop, AAAI.
 
 **Tools.** PyTorch, Hugging Face Transformers, scikit-learn, Gradio, and the Model Context
 Protocol Python SDK.

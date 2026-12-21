@@ -353,6 +353,31 @@ def probability_bars(result: ClaimResult) -> str:
     return f"<div class='cg-probs'>{''.join(rows)}</div>"
 
 
+def abstract_view(evidence, claim: str) -> str:
+    """The whole abstract, with the sentences the picker gave the verifier in full ink.
+
+    Only in corpus mode (SciFact), where the passage is a set of sentences of one abstract.
+    It lets the user see what the verifier did NOT read, which is often where an error comes
+    from (the picker skipped the sentence that decides the claim)."""
+    doc = PIPELINE.corpus.get(evidence.source) if PIPELINE.corpus else None
+    if doc is None or not evidence.sentence_ids or len(set(evidence.sentence_ids)) >= len(doc.sentences):
+        return ""  # sources mode, or the verifier already read the whole abstract
+
+    picked = set(evidence.sentence_ids)
+    parts = []
+    for i, sentence in enumerate(doc.sentences):
+        if i in picked:
+            parts.append(f"<span class='picked'>{mark_shared_words(sentence, claim)}</span>")
+        else:
+            parts.append(f"<span class='dim'>{html.escape(sentence)}</span>")
+
+    n = len(doc.sentences)
+    return (
+        f"<details class='cg-abstract'><summary>Show the full abstract "
+        f"({len(picked)} of {n} sentences were read)</summary><p>{' '.join(parts)}</p></details>"
+    )
+
+
 def claim_card(result: ClaimResult) -> str:
     """Verdict card of the claim tab: claim, verdict, probabilities, passages read."""
     cls = CSS_CLASS[result.decision]
@@ -365,7 +390,8 @@ def claim_card(result: ClaimResult) -> str:
         passages.append(
             f"<li class='{'best ' + cls if is_best else ''}'>"
             f"<div class='src'>{html.escape(e.source)}{title}{tag}</div>"
-            f"<p>{mark_shared_words(e.text, result.claim)}</p></li>"
+            f"<p>{mark_shared_words(e.text, result.claim)}</p>"
+            f"{abstract_view(e, result.claim)}</li>"
         )
     if result.decision == "UNCERTAIN" and result.note:
         abstain = (
@@ -566,6 +592,10 @@ mark { background: #E6EBF2; color: inherit; padding: 0 1px; border-radius: 2px; 
 .cg-passages li.best.na { border-color: var(--na); } .cg-passages li.best.un { border-color: var(--un); }
 .cg-passages .src { font-size: 12px; color: var(--soft); }
 .cg-passages .tag { margin-left: 8px; color: var(--ink); font-weight: 600; }
+.cg-abstract { margin-top: 4px; font-size: 13.5px; }
+.cg-abstract summary { cursor: pointer; color: var(--soft); font-size: 12px; }
+.cg-abstract p { font-family: 'Source Serif 4', Georgia, serif; line-height: 1.55; }
+.cg-abstract .picked { color: var(--ink); background: rgba(255, 214, 102, 0.25); }
 .cg-foot { font-size: 12.5px; color: var(--soft); margin: 14px 2px 0; line-height: 1.5; }
 .cg-msg { padding: 14px 16px; background: #fff; border-left: 3px solid var(--no); color: var(--ink); }
 .cg-empty { color: var(--soft); font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; padding: 40px 8px; line-height: 1.6; }

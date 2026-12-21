@@ -92,6 +92,55 @@ def evidence_prf(predicted: list[set[tuple[str, int]]], gold: list[set[tuple[str
     return {"precision": p, "recall": r, "f1": f1}
 
 
+# ---------- official SciFact metrics ----------
+
+
+def _prf(tp: int, n_pred: int, n_gold: int) -> dict:
+    """Precision / recall / F1 from counts."""
+    p = tp / n_pred if n_pred else 0.0
+    r = tp / n_gold if n_gold else 0.0
+    return {"precision": p, "recall": r, "f1": 2 * p * r / (p + r) if p + r else 0.0}
+
+
+def scifact_metrics(predictions: list[dict], gold: list[dict]) -> dict:
+    """Abstract-level and sentence-level metrics of SciFact (Wadden et al., 2020).
+
+    predictions[i] = {doc_id: (label, [sentence ids])} for claim i: the abstracts the system
+                     says something about (SUPPORTED / REFUTED only, at most 3 sentences each)
+    gold[i]        = {doc_id: (label, [[rationale set], [rationale set], ...])}
+
+    - abstract, label only       : the abstract is evidence and the label is right
+    - abstract, label + rationale: also, the predicted sentences contain a whole gold rationale set
+    - sentence, selection + label: a predicted sentence counts if the label is right and the
+                                   whole rationale set it belongs to was predicted
+    Micro precision over the predictions, micro recall over the gold.
+    """
+    ab_pred = ab_gold = ab_label = ab_rat = 0
+    s_pred = s_gold = s_ok = 0
+
+    for pred, gold_docs in zip(predictions, gold):
+        ab_gold += len(gold_docs)
+        s_gold += sum(len(set().union(*map(set, sets))) for _, sets in gold_docs.values() if sets)
+
+        for doc_id, (label, sentences) in pred.items():
+            sentences = set(sentences[:3])  # the official rules keep at most 3 sentences
+            ab_pred += 1
+            s_pred += len(sentences)
+            if doc_id not in gold_docs or gold_docs[doc_id][0] != label:
+                continue
+            sets = [set(s) for s in gold_docs[doc_id][1]]
+            ab_label += 1
+            covered = [s for s in sets if s <= sentences]
+            ab_rat += bool(covered)
+            s_ok += len(set().union(*covered)) if covered else 0
+
+    return {
+        "abstract_label_only": _prf(ab_label, ab_pred, ab_gold),
+        "abstract_label_rationale": _prf(ab_rat, ab_pred, ab_gold),
+        "sentence_selection_label": _prf(s_ok, s_pred, s_gold),
+    }
+
+
 # ---------- annotation agreement ----------
 
 
