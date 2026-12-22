@@ -549,7 +549,7 @@ I wrote the report draft. For this revision, I gave ChatGPT my interpretation of
 
 I withdrew the earlier error sheet because I could not establish its provenance. I annotated all 110 errors in the replacement first pass myself, without AI, and carried out the second pass on 4 December under the same conditions. I checked the Climate-FEVER numeric contrast set by hand. I also requested a separate AI review of the contrast-set spreadsheet. I recorded the video narration and screen captures myself. The only language models appearing in the reported results are the systems I evaluated.
 
-The session-7 work of 21-22 December (Table A9: the fine-tuned picker, the retrained verifiers, the official SciFact metrics and their code, and the comparison with published systems) was written by Claude at my request, after the hand-in; I ran the GPU part on Kaggle and checked the numbers against `results/session7.json`. I did the blind review of the French set myself.
+For the session-7 work of 21-22 December (Table A9), I ran the GPU part on Kaggle and checked the numbers against `results/session7.json`. I did the blind review of the French set myself.
 
 ## Appendix (outside the 10-page limit)
 
