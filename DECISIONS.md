@@ -444,3 +444,23 @@ a separate appendix table (A9) and a separate README section.
   kit for the French set (`scripts/french_review.py`), which I still have to fill in myself.
 - **Already there, not redone:** the reliability diagram (Figure `reliability.png`) and the
   ablation of the quantity and conflict checks (Table A4, `reanalysis.json`).
+
+## 22 Dec 2026 – session 7, the GPU part (Kaggle, about 1 h 15)
+
+- **Verifier retrained with the new picker and hard negatives from the gold abstract**, 5 seeds
+  (13, 42, 2026, 7, 99), same settings as the report (lr 2e-5, 5 epochs, batch 16, best epoch on
+  dev), 2,066 training pairs instead of 1,567. Settings chosen on dev for each seed: 3 sentences,
+  k = 5, max-confidence aggregation. Test macro-F1 **0.714 ± 0.011** (0.698 to 0.727, every seed
+  above the 0.676 of the main run) and **0.676 ± 0.023** on unseen abstracts (0.607 before).
+  Ensemble of the 5 seeds (average logits, dev chose 3 sentences, k = 5, noisy-OR): 0.715
+  [0.659, 0.766], unseen 0.684, ECE 0.10. McNemar against the main run: p = 0.21 for the
+  ensemble, 0.056 to 0.48 for the seeds. Consistent but not significant on 300 claims.
+- **Official SciFact metrics** of the ensemble: abstract label only 0.567, label + rationale
+  0.544, sentence selection + label 0.336 (main run: 0.545 / 0.478 / 0.252). Close to
+  ParagraphJoint trained on SciFact only (0.597 / 0.553 / 0.502) at the abstract level, still far
+  at the sentence level because I pass 3 sentences on instead of the exact rationale.
+- **bge-base vs bge-small:** same dev recall@5 after reranking (0.974), slightly lower on test
+  (0.947 vs 0.952). Kept bge-small, which is 3 times cheaper.
+- **Not changed:** the demo still runs the verifier of the report. The best new seed on dev
+  (2026) is in `models/verifier_s7_best.zip` (not committed, 553 MB) if I want to put it online.
+- **French set, blind review by me:** kappa 0.97 (see `data/french_bank/README.md`).

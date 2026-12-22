@@ -21,6 +21,10 @@ the models load, then a few seconds per claim).
 The second number is the honest estimate for new documents: 59% of the test claims cite an
 abstract that a training claim also cites, and most of the fine-tuning gain is on those claims.
 
+After the hand-in, a sentence picker fine-tuned on SciFact and a verifier retrained with it give
+**0.714 ± 0.011** (5 seeds) and **0.676 ± 0.023** on unseen abstracts: see
+[session 7](#after-the-hand-in-session-7-21-22-december).
+
 ## Overview
 
 Language models write fluent text that is sometimes wrong, and a reader cannot tell which
@@ -259,15 +263,40 @@ The main system (seed 13, T = 2.42), used for every analysis below, gets 0.676 [
 | A6 | Evidence given (accuracy, 188 claims) | 0.750 / 0.851 / 0.851 | the extra sentences next to the gold ones mislead the verifier |
 | A7 | Sentences per passage, 1 / 2 / 3 / 5 | 0.514 / 0.639 / 0.676 / 0.709 | fewer sentences break NEI; 5 is not chosen on dev (p = 0.08) |
 
-### After the hand-in: session 7 (21 December)
+### After the hand-in: session 7 (21-22 December)
 
 Everything above is the project as handed in on 15 December. Afterwards I compared ClaimGuard
 with the SciFact papers and tried the changes my error analysis pointed to
-(`scripts/session7.py`, `results/session7.json`, details in `DECISIONS.md`).
+(`scripts/session7.py`, `notebooks/10_kaggle_session7.ipynb`, `results/session7.json`, details in
+`DECISIONS.md`). Every setting is chosen on dev, the test set is read once at the end.
+
+**The new recipe.** (1) The sentence picker, a MiniLM cross-encoder trained on web search, is
+fine-tuned on the SciFact rationales of my train split. (2) The verifier is retrained with it, and
+with hard negatives taken from the gold abstract itself: its non-rationale sentences that the
+picker likes best, labelled NEI (2,066 training pairs instead of 1,567). (3) Five seeds, and the
+average of their logits. (4) The number of sentences per abstract (2, 3 or 5) is chosen on dev
+with k and the aggregation.
+
+| System (same 300 test claims) | Macro-F1 | Unseen abstracts (123) |
+| --- | --- | --- |
+| Report, main run (seed 13) | 0.676 [0.620, 0.726] | 0.607 |
+| Report, 3 seeds | 0.693 ± 0.012 | – |
+| Report verifier, number of sentences chosen on dev | 0.697 [0.639, 0.748] | 0.679 |
+| **New recipe, 5 seeds** | **0.714 ± 0.011** | **0.676 ± 0.023** |
+| **New recipe, ensemble of the 5 seeds** | **0.715 [0.659, 0.766]** | **0.684** |
+
+Every seed of the new recipe beats the main run of the report (0.698 to 0.727), and the gain is
+largest on abstracts never seen in training (+0.07). None of the single comparisons is
+significant on 300 claims (McNemar p = 0.21 for the ensemble, 0.056 for the best seed), so I
+read it as a consistent but modest gain, not a proven one. On its own, the picker finds the
+rationales much better (F1@3 on the gold abstracts 0.487 → 0.588, at least one rationale in the
+3 picked sentences for 97 % of the claims instead of 89 %), but the old verifier does not use it
+better (0.671): the picker and the verifier had to be trained together. bge-base instead of
+bge-small does not help after reranking (dev recall@5 0.974 for both), so I kept bge-small.
 
 **Official SciFact metrics.** The papers report abstract-level and sentence-level F1, not
-macro-F1, so I added them (`claimguard.metrics.scifact_metrics`). Same 300 claims as my test set
-(the official dev set), open setting (the system retrieves the abstracts itself):
+macro-F1, so I added them (`claimguard.metrics.scifact_metrics`). Same 300 claims (the official
+dev set), open setting (the system retrieves the abstracts itself); not leaderboard numbers:
 
 | System | Abstract, label only | Abstract, label + rationale | Sentence, selection + label |
 | --- | --- | --- | --- |
@@ -275,28 +304,17 @@ macro-F1, so I added them (`claimguard.metrics.scifact_metrics`). Same 300 claim
 | ParagraphJoint trained on SciFact only (Li et al., 2021) | 0.597 | 0.553 | 0.502 |
 | ParagraphJoint, full model (Li et al., 2021) | 0.651 | 0.599 | 0.552 |
 | ClaimGuard, main run of the report | 0.545 | 0.478 | 0.252 |
-| ClaimGuard, number of sentences chosen on dev (below) | 0.612 | 0.537 | 0.303 |
+| ClaimGuard, new recipe (ensemble) | 0.567 | 0.544 | 0.336 |
 
-ClaimGuard finds the right abstract with the right label as often as these systems, but it is
-weaker on the rationale: it always gives 3 sentences (5 in the last line) where they give the
-exact ones, and the sentence-level metric punishes every extra sentence.
+ClaimGuard is now close to these systems at the abstract level, but still clearly weaker at the
+sentence level: it passes 3 sentences per abstract to the verifier where they predict the exact
+rationale, and this metric punishes every extra sentence.
 
-**What changed, one thing at a time:**
-
-| Change | Result on test | Paired test vs report |
-| --- | --- | --- |
-| Sentence picker fine-tuned on SciFact rationales | rationale F1@3 on gold abstracts 0.487 → **0.588**, hit@3 0.888 → **0.973** | – |
-| Same verifier, new picker, report setting (k = 3, noisy-OR) | macro-F1 0.676 → 0.671 | p = 1.0 |
-| Number of sentences chosen on dev (n = 5, k = 1, mean) | macro-F1 0.676 → **0.697** [0.639, 0.748] | p = 0.32 |
-| … on the 123 claims about unseen abstracts | 0.607 → **0.679** | – |
-
-The new picker finds the rationales much more often, but my verifier was trained on sentences
-picked by a lexical rule, so it does not use them better: the picker and the verifier have to
-be trained together. That part needs a GPU (the verifier does not fit in memory on CPU) and is
-ready in `notebooks/10_kaggle_session7.ipynb`: the verifier retrained with the new picker and
-with hard negatives from the gold abstract, 5 seeds, their ensemble, and bge-base vs bge-small.
-Choosing the number of sentences on dev is the only change that helps here; it is not
-significant on 300 claims, but it is the largest gain on unseen abstracts I measured.
+**French set, blind human review (22 December).** I labelled the 60 claims again without seeing
+the stored labels (`scripts/french_review.py`): agreement 0.98, Cohen's kappa 0.97. The one
+disagreement (`fr-16-r`) is a real ambiguity: "strong authentication is required above 300 euros"
+is marked REFUTED because the document says 30 euros, but read literally it is also true. I kept
+the label and noted it in the data card.
 
 **Stress tests** (verifier given the evidence):
 
@@ -514,8 +532,9 @@ claimguard/
 
 ## Future Work
 
-- Hard negatives drawn from the gold abstract itself, so that the verifier learns that the right
-  topic is not enough (the main error source). Ready to run in session 7 (Kaggle notebook 10).
+- ~~Hard negatives drawn from the gold abstract itself~~: done after the hand-in (session 7), together
+  with a picker fine-tuned on SciFact: 0.714 ± 0.011 macro-F1 over 5 seeds. Next: predict the exact
+  rationale instead of 3 sentences, which is where ClaimGuard is still weak (sentence-level F1 0.34).
 - Calibration per claim type: a confidence on an amount does not mean the same as on a description.
 - A small LLM to split answers into claims and resolve pronouns.
 - Multi-hop dense retrieval: my iterative search finds all the articles of a 4-hop HoVer claim

@@ -549,7 +549,7 @@ I wrote the report draft. For this revision, I gave ChatGPT my interpretation of
 
 I withdrew the earlier error sheet because I could not establish its provenance. I annotated all 110 errors in the replacement first pass myself, without AI, and carried out the second pass on 4 December under the same conditions. I checked the Climate-FEVER numeric contrast set by hand. I also requested a separate AI review of the contrast-set spreadsheet. I recorded the video narration and screen captures myself. The only language models appearing in the reported results are the systems I evaluated.
 
-The session-7 work of 21 December (Table A9: the fine-tuned picker, the official SciFact metrics and their code, and the comparison with published systems) was written and run by Claude at my request, after the hand-in; I checked the numbers against `results/session7.json`.
+The session-7 work of 21-22 December (Table A9: the fine-tuned picker, the retrained verifiers, the official SciFact metrics and their code, and the comparison with published systems) was written by Claude at my request, after the hand-in; I ran the GPU part on Kaggle and checked the numbers against `results/session7.json`. I did the blind review of the French set myself.
 
 ## Appendix (outside the 10-page limit)
 
@@ -646,10 +646,10 @@ beats the default (2e-5, 5 epochs) by 0.003, less than the seed noise, so I kept
 | 2e-5 | 0.829 | 0.855 |
 | 5e-5 | **0.858** | 0.855 |
 
-Table A9 – After the hand-in (session 7, 21 December; `scripts/session7.py`, `results/session7.json`).
-Nothing above uses these runs. Same 300 test claims, open setting. The first three columns are the
-official SciFact metrics (Wadden et al., 2020): abstract level, label only (Abs.) and label plus a
-complete gold rationale set (Abs.+R), and sentence level, selection plus label (Sent.). The papers
+Table A9 – After the hand-in (session 7, 21-22 December; `scripts/session7.py`, `results/session7.json`).
+Nothing above uses these runs. Same 300 test claims, open setting, every setting chosen on dev. Abs.,
+Abs.+R and Sent. are the official SciFact metrics (Wadden et al., 2020): abstract level with the right
+label, the same with a complete gold rationale set, and sentence level with the right label. The papers
 report the official dev set, which is my test set, so these rows can be compared; they are not
 leaderboard numbers.
 
@@ -659,15 +659,18 @@ leaderboard numbers.
 | ParagraphJoint, SciFact only (Li et al., 2021) | 0.597 | 0.553 | 0.502 | – | – |
 | ParagraphJoint, full model (Li et al., 2021) | 0.651 | 0.599 | 0.552 | – | – |
 | ClaimGuard, main run of the report | 0.545 | 0.478 | 0.252 | 0.676 | 0.607 |
-| Same verifier, sentences per passage chosen on dev (5) | 0.612 | 0.537 | 0.303 | 0.697 | 0.679 |
-| Same verifier, picker fine-tuned on SciFact, report setting | – | – | – | 0.671 | – |
+| Report verifier, sentences per abstract chosen on dev | 0.612 | 0.537 | 0.303 | 0.697 | 0.679 |
+| New recipe, 5 seeds (mean) | 0.561 | 0.540 | 0.335 | 0.714 ± 0.011 | 0.676 ± 0.023 |
+| New recipe, ensemble of the 5 seeds | 0.567 | 0.544 | 0.336 | 0.715 | 0.684 |
 
-I fine-tuned the sentence picker (the MiniLM cross-encoder) on the rationales of my train split
-for 3 epochs, the best epoch chosen on dev. On the gold abstracts of the test claims, its F1 for
-3 sentences rises from 0.487 to 0.588, and at least one rationale is among the 3 picked sentences
-for 97% of the claims instead of 89%. With my verifier, it does not help: that verifier was
-trained on sentences chosen by a lexical rule. Choosing the number of sentences on dev (2, 3 or 5,
-with k and the aggregation) gives 0.697 macro-F1 instead of 0.676 (McNemar p = 0.32), and 0.679
-instead of 0.607 on unseen abstracts. ClaimGuard labels the right abstract about as often as
-these systems but is weak at the sentence level, because it always passes 3 or 5 sentences on.
-Retraining the verifier with the new picker (5 seeds) needs a GPU and was not run yet.
+The new recipe follows my error analysis. I fine-tuned the sentence picker (the MiniLM cross-encoder)
+on the rationales of my train split: on the gold abstracts of the test claims, its F1 for 3 sentences
+rises from 0.487 to 0.588. With the old verifier this does not help (0.671), because that verifier was
+trained on sentences chosen by a lexical rule. So I retrained the verifier with the new picker and with
+hard negatives from the gold abstract (its non-rationale sentences the picker ranks highest, labelled
+NEI), with five seeds on a Kaggle T4. Every seed beats the main run (0.698 to 0.727), most on unseen
+abstracts, but no single comparison is significant (McNemar p = 0.21 for the ensemble). bge-base did
+not beat bge-small after reranking on dev. ClaimGuard is now close to these systems at the abstract
+level but weaker at the sentence level, because it passes three sentences on instead of the exact
+rationale. On 22 December I also labelled the French set again without seeing its labels: agreement
+0.98, Cohen's kappa 0.97; the one disagreement (`fr-16-r`, a threshold claim) is ambiguous, not wrong.

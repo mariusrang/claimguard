@@ -27,7 +27,12 @@ assistant; every item then has to be checked by hand (label and category).
   first year; `fr-18-n` is marked as a world-knowledge trap (true NEI for the document,
   "false" in real life). Threshold claims (`fr-09-r`, `fr-16-r`, `fr-17-r`) read the
   document's threshold as a definition, which is how a bank would read it.
-- [ ] second review by me, item by item (to tick before the final run)
+- [x] 22 Dec 2026, second review by me, blind (`scripts/french_review.py`: the 60 claims in a
+  random order, labels hidden): agreement 0.98, Cohen's kappa 0.97 with the stored labels
+  (`results/french_review.json`). The only disagreement is `fr-16-r` ("required above 300
+  euros" against a document that says 30 euros): read literally, the claim is also true, so it
+  is ambiguous. I kept REFUTED (the threshold read as a definition, as noted above). This came
+  after the hand-in: the French results of the report use the set as it is, unchanged.
 
 **Fields.** `id`, `topic`, `document`, `claim`, `label` (SUPPORTED / REFUTED / NEI),
 `category` (paraphrase, amount, rate, duration, threshold, date, direction, negation,

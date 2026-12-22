@@ -53,5 +53,10 @@ Two Kaggle runs (GPU T4), 23-24 Nov 2026.
   `session7_retrieved.json` (top 10 documents of every dev and test claim, identical to the
   main run of the report for all 300 test claims) and `session7_logits_v1.jsonl` (the report
   verifier, unchanged, for each picker x number of sentences x document). The fine-tuned picker
-  itself is in `models/selector/` (not committed, 90 MB). The GPU part (new verifiers, 5 seeds)
-  is `notebooks/10_kaggle_session7.ipynb`, not run yet.
+  itself is in `models/selector/` (not committed, 90 MB).
+- Session 7, GPU part (22 Dec 2026, Kaggle T4, `notebooks/10_kaggle_session7.ipynb`, about 1 h 15, every
+  step OK in `run_status_session7.json`): parts `retrieval_compare`, `train_s7` and `evaluate` of
+  `session7.json`, `session7_logits_s7seed{13,42,2026,7,99}.jsonl` (the 5 new verifiers) and
+  `predictions_session7_ensemble.jsonl` (the ensemble on the test claims).
+- `french_review.json` (22 Dec 2026): my blind review of the French set, from
+  `annotation/french_review.xlsx` filled by hand, `scripts/french_review.py score`.

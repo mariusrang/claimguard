@@ -1,0 +1,80 @@
+[
+  {
+    "step": "data",
+    "ok": true,
+    "minutes": 0.0,
+    "error": null
+  },
+  {
+    "step": "retrieval_compare",
+    "ok": true,
+    "minutes": 8.5,
+    "error": null
+  },
+  {
+    "step": "train_13",
+    "ok": true,
+    "minutes": 10.9,
+    "error": null
+  },
+  {
+    "step": "collect_13",
+    "ok": true,
+    "minutes": 2.3,
+    "error": null
+  },
+  {
+    "step": "train_42",
+    "ok": true,
+    "minutes": 10.5,
+    "error": null
+  },
+  {
+    "step": "collect_42",
+    "ok": true,
+    "minutes": 2.3,
+    "error": null
+  },
+  {
+    "step": "train_2026",
+    "ok": true,
+    "minutes": 10.5,
+    "error": null
+  },
+  {
+    "step": "collect_2026",
+    "ok": true,
+    "minutes": 2.3,
+    "error": null
+  },
+  {
+    "step": "train_7",
+    "ok": true,
+    "minutes": 10.5,
+    "error": null
+  },
+  {
+    "step": "collect_7",
+    "ok": true,
+    "minutes": 2.3,
+    "error": null
+  },
+  {
+    "step": "train_99",
+    "ok": true,
+    "minutes": 10.5,
+    "error": null
+  },
+  {
+    "step": "collect_99",
+    "ok": true,
+    "minutes": 2.3,
+    "error": null
+  },
+  {
+    "step": "evaluate",
+    "ok": true,
+    "minutes": 0.2,
+    "error": null
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "n_reviewed": 60,
+  "n_total": 60,
+  "agreement": 0.9833333333333333,
+  "cohen_kappa": 0.9749999999999998,
+  "disagreements": [
+    {
+      "id": "fr-16-r",
+      "stored": "REFUTED",
+      "mine": "SUPPORTED",
+      "comment": "La claim est vraie au sens strict : au-dessus de 300 euros, on est aussi au-dessus de 30 euros. Elle ne dit pas que 300 euros est le seuil minimal.",
+      "claim": "L'authentification forte est obligatoire pour les paiements en ligne supérieurs à 300 euros."
+    }
+  ],
+  "comments": {
+    "fr-03-s": "Le document précise que cette obligation concerne l'entrée en relation avec une personne morale.",
+    "fr-04-n": "Le plafond général est indiqué, mais pas de plafond propre au Royaume-Uni.",
+    "fr-08-s": "« Dans les 13 mois suivant le débit » serait plus naturel.",
+    "fr-16-r": "La claim est vraie au sens strict : au-dessus de 300 euros, on est aussi au-dessus de 30 euros. Elle ne dit pas que 300 euros est le seuil minimal.",
+    "fr-16-s": "Il serait plus clair d'écrire « bloqué pendant 24 heures après trois saisies erronées ».",
+    "fr-18-r": "Le document fixe le délai à cinq ans, même si les gains restent exonérés après huit ans."
+  }
+}
