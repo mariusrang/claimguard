@@ -8,6 +8,7 @@ Creates (when the needed file exists) in results/figures/:
 - ablation_k.png     macro-F1 against the number of evidence passages
 - confusion.png      confusion matrix of the main system
 - errors.png         error categories (from the annotated CSV)
+- session7.png       after the hand-in: official SciFact metrics next to the papers, and the seeds
 """
 
 from __future__ import annotations
@@ -117,6 +118,61 @@ def fig_errors(two_axis: dict, out: Path) -> None:
     save(fig, out / "errors.png")
 
 
+# official SciFact dev set, open setting, as reported by Li, Burns & Peng (2021), Table 4
+PUBLISHED = {
+    "VeriSci": (0.521, 0.500, 0.431),
+    "ParagraphJoint\n(SciFact only)": (0.597, 0.553, 0.502),
+    "ParagraphJoint\n(full model)": (0.651, 0.599, 0.552),
+}
+
+
+def fig_session7(s7: dict, out: Path) -> None:
+    """Left: official SciFact metrics of ClaimGuard next to published systems.
+    Right: macro-F1 of each seed, verifier of the report vs the session-7 recipe."""
+    ev = s7["evaluate"]
+    names = ["abstract_label_only", "abstract_label_rationale", "sentence_selection_label"]
+
+    def three(m: dict) -> tuple:
+        return tuple(m[n]["f1"] for n in names)
+
+    rows = dict(PUBLISHED)
+    rows["ClaimGuard\n(report)"] = three(ev["report_main_system"]["official_scifact"])
+    rows["ClaimGuard\n(session 7)"] = three(s7["rationale"]["test_after"])
+
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(10, 3.9), gridspec_kw={"width_ratios": [2.3, 1]})
+    x = np.arange(len(rows))
+    width = 0.26
+    labels = ["abstract, label", "abstract, label + rationale", "sentence, selection + label"]
+    for j, (label, color) in enumerate(zip(labels, (BLUE, "#7fa7d6", ORANGE))):
+        vals = [v[j] for v in rows.values()]
+        bars = ax.bar(x + (j - 1) * width, vals, width, color=color, label=label)
+        for b_, v in zip(bars, vals):
+            ax.text(b_.get_x() + b_.get_width() / 2, v + 0.01, f"{v:.2f}", ha="center", fontsize=6.5)
+    ax.set_xticks(x)
+    ax.set_xticklabels(rows.keys(), fontsize=8)
+    ax.set_ylim(0, 0.8)
+    ax.set_ylabel("F1 (official SciFact metrics)")
+    ax.set_title("Same 300 claims (official dev set), open setting", fontsize=10)
+    ax.legend(frameon=False, fontsize=7.5, ncol=3, loc="upper left")
+    ax.spines[["top", "right"]].set_visible(False)
+
+    seed_files = sorted(out.parent.glob("pipeline_seed*.json"))   # the 3 seeds of the report (0.693 +- 0.012)
+    old = [load_json(f)["main"]["macro_f1"]["value"] for f in seed_files]
+    new = [v["test_macro_f1"]["value"] for v in ev["new_verifier_per_seed"].values()]
+    for i, (vals, color) in enumerate(((old, GREY), (new, BLUE))):
+        ax2.scatter([i] * len(vals), vals, color=color, s=28, zorder=3)
+        ax2.hlines(np.mean(vals), i - 0.2, i + 0.2, color=color, linewidth=2)
+        ax2.text(i + 0.24, np.mean(vals), f"{np.mean(vals):.3f}", va="center", fontsize=8)
+    ax2.set_xticks([0, 1])
+    ax2.set_xticklabels(["report\n(3 seeds)", "session 7\n(5 seeds)"], fontsize=8)
+    ax2.set_xlim(-0.5, 1.7)
+    ax2.set_ylim(0.66, 0.74)
+    ax2.set_ylabel("test macro-F1")
+    ax2.set_title("One dot per seed", fontsize=10)
+    ax2.spines[["top", "right"]].set_visible(False)
+    save(fig, out / "session7.png")
+
+
 def main() -> None:
     """Draw every figure of the report."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -127,6 +183,9 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     if (res / "calibration.json").exists():
         fig_calibration(load_json(res / "calibration.json"), out)
+    s7 = res / "session7.json"
+    if s7.exists() and "rationale" in load_json(s7) and "evaluate" in load_json(s7):
+        fig_session7(load_json(s7), out)
     if (res / "pipeline.json").exists():
         fig_pipeline(load_json(res / "pipeline.json"), out)
     if (res / "errors_two_axis.json").exists():  # written by scripts/annotation_kit.py tables

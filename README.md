@@ -22,8 +22,16 @@ The second number is the honest estimate for new documents: 59% of the test clai
 abstract that a training claim also cites, and most of the fine-tuning gain is on those claims.
 
 After the hand-in, a sentence picker fine-tuned on SciFact and a verifier retrained with it give
-**0.714 ± 0.011** (5 seeds) and **0.676 ± 0.023** on unseen abstracts: see
+**0.714 ± 0.011** (5 seeds) and **0.676 ± 0.023** on unseen abstracts, and an official SciFact
+abstract-level F1 of **0.611**, next to 0.597 for ParagraphJoint trained on SciFact only: see
 [session 7](#after-the-hand-in-session-7-21-22-december).
+
+**Contents:** [Overview](#overview) · [Installation](#installation) · [Dataset](#dataset) ·
+[Model Architecture](#model-architecture) · [Training](#training) · [Evaluation](#evaluation)
+([main results](#main-results-scifact-test-300-claims), [session 7](#after-the-hand-in-session-7-21-22-december),
+[error analysis](#error-analysis)) · [Demo](#demo) ([MCP](#mcp-server-use-claimguard-inside-claude)) ·
+[Docker](#docker) ([live demo](#live-demo-on-google-cloud-run)) · [Project Structure](#project-structure) ·
+[Future Work](#future-work) · [References](#references)
 
 ## Overview
 
@@ -304,11 +312,20 @@ dev set), open setting (the system retrieves the abstracts itself); not leaderbo
 | ParagraphJoint trained on SciFact only (Li et al., 2021) | 0.597 | 0.553 | 0.502 |
 | ParagraphJoint, full model (Li et al., 2021) | 0.651 | 0.599 | 0.552 |
 | ClaimGuard, main run of the report | 0.545 | 0.478 | 0.252 |
-| ClaimGuard, new recipe (ensemble) | 0.567 | 0.544 | 0.336 |
+| ClaimGuard, new recipe (ensemble), up to 3 abstracts as evidence | 0.567 | 0.544 | 0.336 |
+| **ClaimGuard, new recipe (ensemble), 1 abstract as evidence** | **0.611** | **0.584** | **0.375** |
 
-ClaimGuard is now close to these systems at the abstract level, but still clearly weaker at the
-sentence level: it passes 3 sentences per abstract to the verifier where they predict the exact
-rationale, and this metric punishes every extra sentence.
+![session 7](results/figures/session7.png)
+
+The last line does not change any verdict: it only changes what is given as evidence. Each
+extra abstract that the verifier does not call NEI counts as a prediction, and a wrong one costs
+precision, so I chose on dev how many to give (1, 2 or 3) and whether to cut the sentences with a
+threshold on the picker probability (`python scripts/session7.py rationale`, chosen on the average
+of the three metrics so that none is bought with another). Dev picked one abstract and the 3
+picked sentences. With it, ClaimGuard is above ParagraphJoint trained on SciFact only at the
+abstract level (0.611 / 0.584 vs 0.597 / 0.553), but still behind at the sentence level (0.375 vs
+0.502): it gives 3 sentences where the rationale often has 1 or 2, and cutting them with a
+threshold raised the sentence F1 but lost more at the abstract level.
 
 **French set, blind human review (22 December).** I labelled the 60 claims again without seeing
 the stored labels (`scripts/french_review.py`): agreement 0.98, Cohen's kappa 0.97. The one
@@ -534,7 +551,9 @@ claimguard/
 
 - ~~Hard negatives drawn from the gold abstract itself~~: done after the hand-in (session 7), together
   with a picker fine-tuned on SciFact: 0.714 ± 0.011 macro-F1 over 5 seeds. Next: predict the exact
-  rationale instead of 3 sentences, which is where ClaimGuard is still weak (sentence-level F1 0.34).
+  rationale instead of 3 sentences, which is where ClaimGuard is still weak (sentence-level F1
+  0.375); a threshold on the picker was not enough, a model that labels each sentence (like
+  ParagraphJoint or MultiVerS) would be the next step.
 - Calibration per claim type: a confidence on an amount does not mean the same as on a description.
 - A small LLM to split answers into claims and resolve pronouns.
 - Multi-hop dense retrieval: my iterative search finds all the articles of a 4-hop HoVer claim

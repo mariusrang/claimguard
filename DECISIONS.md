@@ -464,3 +464,21 @@ a separate appendix table (A9) and a separate README section.
 - **Not changed:** the demo still runs the verifier of the report. The best new seed on dev
   (2026) is in `models/verifier_s7_best.zip` (not committed, 553 MB) if I want to put it online.
 - **French set, blind review by me:** kappa 0.97 (see `data/french_bank/README.md`).
+
+## 22 Dec 2026 – session 7, sharper evidence (CPU, 5 min)
+
+- The official SciFact metrics count every abstract I give as evidence. My system gave up to 3
+  (every one of the k read that the verifier did not call NEI), with 3 sentences each, so wrong
+  extra abstracts and extra sentences cost precision. `session7.py rationale` chooses on dev, on
+  the average of the three official F1, (a) how many abstracts to give (1, 2 or 3, in reranking
+  order) and (b) whether to keep only the sentences above a threshold on the picker probability.
+  No verdict changes, so macro-F1 stays 0.715.
+- Dev chose 1 abstract and the 3 picked sentences. Test: 0.611 / 0.584 / 0.375 (ensemble with up
+  to 3 abstracts: 0.567 / 0.544 / 0.336). Above ParagraphJoint trained on SciFact only at the
+  abstract level (0.597 / 0.553), still behind at the sentence level (0.502).
+- A threshold on the picker raised the sentence F1 on dev (0.439 → 0.465 at best) but lowered
+  label + rationale more (0.675 → 0.626), because the gold rationale set is then often cut. So the
+  sentence level needs a model that labels each sentence, which I leave as future work.
+- New figure `results/figures/session7.png` (`scripts/make_figures.py`), in the README and in the
+  appendix (Figure A3). The Related Work sentence that said my scores are not comparable with the
+  papers now points to Table A9.

@@ -7,6 +7,7 @@
     python scripts/session7.py train --seeds 13 42 2026 7 99
                                           # retrain the verifier with the new recipe (GPU better)
     python scripts/session7.py evaluate   # every choice on dev, then test: tables of the report
+    python scripts/session7.py rationale  # the exact rationale instead of 3 sentences (CPU, 5 min)
 
 Everything goes into results/session7.json (one part per command, saved as soon as it is done).
 
@@ -255,6 +256,88 @@ def cmd_add_ranks(args, cfg) -> None:
     print(f"ranks added to {path}")
 
 
+def cmd_rationale(args, cfg) -> None:
+    """Give a sharper evidence: fewer abstracts and fewer sentences (sentence-level weakness).
+
+    The verifier and its labels do not change, only what is given as evidence:
+    - how many abstracts: at most 1, 2 or 3 of those the verifier did not call NEI, in
+      reranking order (the official rules allow 3, but each wrong one costs precision);
+    - which sentences: the 3 picked ones as before (tau = None), or only those whose picker
+      probability is at least tau (at least 1, at most 3, best first).
+    Both are chosen on DEV, on the average of the three official F1, so that no metric is
+    bought with another, then applied once to test.
+    """
+    import math
+
+    corpus, _, dev, test = load_all(cfg)
+    text = {c.claim_id: c.text for c in dev + test}
+    seeds = sorted(OUT.glob("session7_logits_s7seed*.jsonl"))
+    dev_rows, test_rows = ensemble_rows(seeds)
+    choice = tune(dev_rows, ["new"])
+    key, k = (choice["picker"], choice["n_sentences"]), choice["k"]
+
+    # picker probability of every sentence of every abstract read (cached once)
+    picker = CrossEncoderReranker(NEW_PICKER)
+    probs: dict[tuple[str, str], list[float]] = {}
+    for rows in (dev_rows[key], test_rows[key]):
+        for r in rows:
+            for e in r["evidence"][:k]:
+                pair = (r["claim_id"], e["source"])
+                if pair not in probs:
+                    scores = picker.score(text[r["claim_id"]], corpus[e["source"]].sentences)
+                    probs[pair] = [1 / (1 + math.exp(-float(x))) for x in scores]
+
+    def with_rationale(rows: list[dict], tau: float | None) -> list[dict]:
+        """Copy of the rows where each abstract keeps only its sentences above tau."""
+        out = []
+        for r in rows:
+            ev = []
+            for e in r["evidence"]:
+                p = probs.get((r["claim_id"], e["source"]))
+                if tau is None or p is None:
+                    ev.append(e)
+                    continue
+                order = sorted(range(len(p)), key=lambda i: -p[i])
+                kept = [i for i in order if p[i] >= tau][:3] or order[:1]
+                ev.append({**e, "ranked_ids": kept})
+            out.append({**r, "evidence": ev})
+        return out
+
+    gold = {"dev": load_rationale_sets(cfg, "dev"), "test": load_rationale_sets(cfg, "test")}
+
+    def mean_f1(m: dict) -> float:
+        """Average of the three official F1: no metric is improved at the cost of another."""
+        return float(np.mean([v["f1"] for v in m.values()]))
+
+    # grid on dev: tau (None = the 3 picked sentences, as before) x how many abstracts to predict
+    grid = []
+    pred_dev, _, _ = predict(dev_rows[key], k, choice["aggregation"], choice["temperature"])
+    for n_abs in (1, 2, 3):
+        for tau in [None] + [round(x, 2) for x in np.arange(0.05, 0.96, 0.05)]:
+            m = official_scifact(with_rationale(dev_rows[key], tau), pred_dev, k, gold["dev"], n_abs)
+            grid.append({"max_abstracts": n_abs, "tau": tau, "dev": m, "dev_mean_f1": mean_f1(m)})
+    best = max(grid, key=lambda g: round(g["dev_mean_f1"], 6))
+
+    pred_test, _, _ = predict(test_rows[key], k, choice["aggregation"], choice["temperature"])
+    before = official_scifact(test_rows[key], pred_test, k, gold["test"])
+    after = official_scifact(with_rationale(test_rows[key], best["tau"]), pred_test, k, gold["test"], best["max_abstracts"])
+    tau_best = best["tau"]
+    n_kept = [len(e["ranked_ids"]) if tau_best is not None else 3
+              for r, p in zip(with_rationale(test_rows[key], tau_best), pred_test)
+              if p != NEI for e in r["evidence"][:k] if int(np.argmax(e["logits"])) != NEI]
+    save_part("rationale", {
+        "system": "ensemble of the 5 new seeds, settings chosen on dev; labels unchanged",
+        "chosen_on_dev": {"tau": best["tau"], "max_abstracts": best["max_abstracts"], "dev_mean_f1": best["dev_mean_f1"]},
+        "dev_grid": grid,
+        "test_before": before,
+        "test_after": after,
+        "mean_sentences_per_predicted_abstract": float(np.mean(n_kept)) if n_kept else 0.0,
+    })
+    print(f"chosen on dev: tau = {best['tau']}, at most {best['max_abstracts']} abstract(s)")
+    for name, m in (("before", before), ("after", after)):
+        print(f"{name}: " + " | ".join(f"{a} {v['f1']:.3f}" for a, v in m.items()))
+
+
 # --------------------------------------------------------------------------- 4. new verifiers
 
 
@@ -418,7 +501,7 @@ def ensemble_rows(paths: list[Path]) -> tuple[dict, dict]:
     return out[0], out[1]
 
 
-def official_scifact(rows: list[dict], pred: np.ndarray, k: int, gold: dict) -> dict:
+def official_scifact(rows: list[dict], pred: np.ndarray, k: int, gold: dict, max_abstracts: int = 3) -> dict:
     """Official SciFact metrics (claimguard.metrics.scifact_metrics) for my pipeline.
 
     For each claim my system gives one label. The abstracts it "predicts" are the ones among
@@ -432,7 +515,7 @@ def official_scifact(rows: list[dict], pred: np.ndarray, k: int, gold: dict) -> 
         chosen = {}
         if p != NEI:
             for e in r["evidence"][:k]:
-                if int(np.argmax(e["logits"])) != NEI and len(chosen) < 3:
+                if int(np.argmax(e["logits"])) != NEI and len(chosen) < max_abstracts:
                     # the rationale = the 3 sentences the picker ranked best (not the first 3 in
                     # reading order), since the official rules keep only 3 sentences
                     chosen[e["source"]] = (LABELS[p], e.get("ranked_ids", e["sentence_ids"])[:3])
@@ -573,7 +656,7 @@ def report_baseline(cfg: dict, unseen: set[str]) -> dict:
 def main() -> None:
     """Command line."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["selector", "retrieve", "collect", "add_ranks", "train", "evaluate"])
+    parser.add_argument("command", choices=["selector", "retrieve", "collect", "add_ranks", "rationale", "train", "evaluate"])
     parser.add_argument("--config", default="configs/default.yaml")
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--epochs", type=int, default=None)
@@ -599,6 +682,8 @@ def main() -> None:
         cmd_retrieve(args, cfg)
     elif args.command == "collect":
         cmd_collect(args, cfg)
+    elif args.command == "rationale":
+        cmd_rationale(args, cfg)
     elif args.command == "add_ranks":
         cmd_add_ranks(args, cfg)
     elif args.command == "train":

@@ -60,3 +60,6 @@ Two Kaggle runs (GPU T4), 23-24 Nov 2026.
   `predictions_session7_ensemble.jsonl` (the ensemble on the test claims).
 - `french_review.json` (22 Dec 2026): my blind review of the French set, from
   `annotation/french_review.xlsx` filled by hand, `scripts/french_review.py score`.
+- `session7.json`, part `rationale` (22 Dec 2026, CPU): how many abstracts and which sentences are
+  given as evidence, chosen on dev, from the 5 seed logits files and the new picker;
+  `figures/session7.png` from `scripts/make_figures.py`.

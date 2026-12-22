@@ -66,7 +66,7 @@ frame my calibration and stress tests.
 
 **Where this project stands.** My small verifier is not meant to beat MultiVerS or MiniCheck; the
 aim is diagnostic, one stage and one oracle condition at a time. My claim-level scores are not
-comparable with published abstract-level SciFact results (Section 3.1).
+comparable with published abstract-level SciFact results (Section 3.1; Table A9 adds those metrics).
 
 ## 3. Methodology
 
@@ -646,6 +646,8 @@ beats the default (2e-5, 5 epochs) by 0.003, less than the seed noise, so I kept
 | 2e-5 | 0.829 | 0.855 |
 | 5e-5 | **0.858** | 0.855 |
 
+<div style="page-break-before: always"></div>
+
 Table A9 – After the hand-in (session 7, 21-22 December; `scripts/session7.py`, `results/session7.json`).
 Nothing above uses these runs. Same 300 test claims, open setting, every setting chosen on dev. Abs.,
 Abs.+R and Sent. are the official SciFact metrics (Wadden et al., 2020): abstract level with the right
@@ -662,6 +664,7 @@ leaderboard numbers.
 | Report verifier, sentences per abstract chosen on dev | 0.612 | 0.537 | 0.303 | 0.697 | 0.679 |
 | New recipe, 5 seeds (mean) | 0.561 | 0.540 | 0.335 | 0.714 ± 0.011 | 0.676 ± 0.023 |
 | New recipe, ensemble of the 5 seeds | 0.567 | 0.544 | 0.336 | 0.715 | 0.684 |
+| Same, one abstract given as evidence | 0.611 | 0.584 | 0.375 | 0.715 | 0.684 |
 
 The new recipe follows my error analysis. I fine-tuned the sentence picker (the MiniLM cross-encoder)
 on the rationales of my train split: on the gold abstracts of the test claims, its F1 for 3 sentences
@@ -670,7 +673,10 @@ trained on sentences chosen by a lexical rule. So I retrained the verifier with 
 hard negatives from the gold abstract (its non-rationale sentences the picker ranks highest, labelled
 NEI), with five seeds on a Kaggle T4. Every seed beats the main run (0.698 to 0.727), most on unseen
 abstracts, but no single comparison is significant (McNemar p = 0.21 for the ensemble). bge-base did
-not beat bge-small after reranking on dev. ClaimGuard is now close to these systems at the abstract
-level but weaker at the sentence level, because it passes three sentences on instead of the exact
-rationale. On 22 December I also labelled the French set again without seeing its labels: agreement
+not beat bge-small after reranking on dev. The last row changes no verdict, only the evidence given:
+on dev, giving one abstract instead of up to three was best on the average of the three metrics, and
+it puts ClaimGuard above ParagraphJoint trained on SciFact only at the abstract level. It stays
+weaker at the sentence level, because it gives three sentences instead of the exact rationale. On 22 December I also labelled the French set again without seeing its labels: agreement
 0.98, Cohen's kappa 0.97; the one disagreement (`fr-16-r`, a threshold claim) is ambiguous, not wrong.
+
+![Figure A3 – Session 7: official SciFact metrics next to published systems on the same 300 claims (left), and test macro-F1 of each seed of the report and of the new recipe (right).](../results/figures/session7.png){width=72%}
